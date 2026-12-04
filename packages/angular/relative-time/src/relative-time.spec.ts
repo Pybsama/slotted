@@ -97,7 +97,9 @@ describe('SlRelativeTime', () => {
       [provideSlotted({ locale: 'pt-BR' })],
     );
 
+    // language: pt-BR
     expect(words(root.querySelector('time'))).toBe('há 3 horas');
+    // language: en-US
   });
 
   it('takes the application defaults, and an explicit input wins over them', () => {

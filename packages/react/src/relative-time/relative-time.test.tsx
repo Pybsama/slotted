@@ -95,7 +95,9 @@ describe('RelativeTime', () => {
       </SlottedProvider>,
     );
 
+    // language: pt-BR
     expect(words(screen.getByTestId('t'))).toBe('há 3 horas');
+    // language: en-US
   });
 
   it('takes the application defaults, and an explicit prop wins over them', () => {

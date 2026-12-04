@@ -40,7 +40,9 @@ describe('formatRelativeTime', () => {
 
   it('takes the style and the locale', () => {
     expect(at(-3 * HOUR, { style: 'short' }).text).toBe('3 hr. ago');
+    // language: pt-BR
     expect(at(-3 * HOUR, { locale: 'pt-BR' }).text).toBe('há 3 horas');
+    // language: en-US
   });
 
   /** Past the threshold a date reads better than "5 weeks ago". */
