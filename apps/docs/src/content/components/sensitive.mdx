@@ -1,0 +1,66 @@
+---
+title: Sensitive
+description: Covers a value with a mosaic until the reader reveals it.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## A value kept from the screen
+
+`Sensitive` in React and `slSensitive` in Angular cover one value with a mosaic drawn in the ink of the text. The value keeps its box while hidden: it is laid out and not painted, so the sentence, the cell or the card around it does not move when it is revealed. The mosaic is the control. Pressing it reveals the value in place, and pressing it again covers it.
+
+<Example name="balance" />
+
+## Covering part of a value
+
+Wrap only the part that identifies the record. The last four digits of a card and the prefix of a key stay readable, so a reader can tell two records apart without revealing either.
+
+<Example name="partial" />
+
+## A column of values
+
+Each value starts its mosaic at a column taken from its `label`, so the rows of a table do not repeat one pattern. The same label draws the same pattern on the server and in the browser.
+
+<Example name="table" wide />
+
+## Toned text
+
+The mosaic takes the color of the text around it, so a figure in the danger or success tone keeps its tone while it is hidden.
+
+<Example name="tone" />
+
+## One switch for every value
+
+`SensitivePrivacyProvider` in React and `provideSensitivePrivacy` in Angular hold one privacy mode for every value inside. A change of mode resets each value to it, and a value revealed on its own stays revealed until the mode changes again. Without a provider every value starts hidden. Keeping the choice between visits is the application's job: this example stores it in `localStorage`.
+
+<Example name="privacy" />
+
+## Shown while held
+
+`reveal="hold"` shows the value from the press to the release, by pointer or by Space and Enter. The press holds while the pointer drifts off the value. `reveal="none"` draws only the mosaic and leaves the control to the application.
+
+<Example name="hold" />
+
+## Hidden again after a while
+
+`hideAfter` covers a revealed value again after the milliseconds it states. The change is reported with the reason `timeout`, so an application can tell it from a reader's press.
+
+<Example name="timeout" />
+
+## The locale names the mask
+
+The mask is a toggle button named "Show" and the label, from the catalog of the locale in force. In Portuguese it reads "Mostrar saldo".
+
+<Example name="locale" />
+
+## Defaults for an application
+
+`SensitiveDefaultsProvider` in React and `provideSensitiveDefaults` in Angular state `reveal` and `hideAfter` once. A value that states its own still wins, and a nested provider overrides only what it names.
+
+<Example name="defaults" />
+
+## What it protects against
+
+The hidden value is left out of the accessibility tree, a selection and a copy, but it stays in the document. `Sensitive` keeps a value from a screen shared in a meeting or read over a shoulder. It does not keep a value from someone who can read the page source. A value that must not reach the browser is not sent until the reader asks for it.
