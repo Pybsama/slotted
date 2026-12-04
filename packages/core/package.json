@@ -144,6 +144,10 @@
       "types": "./dist/types/meter/index.d.ts",
       "import": "./dist/meter.js"
     },
+    "./rolling-number": {
+      "types": "./dist/types/rolling-number/index.d.ts",
+      "import": "./dist/rolling-number.js"
+    },
     "./selector-key": {
       "types": "./dist/types/selector-key/index.d.ts",
       "import": "./dist/selector-key.js"

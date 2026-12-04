@@ -35,6 +35,7 @@ export default defineConfig({
         'media-viewer': resolve(import.meta.dirname, 'src/media-viewer/index.ts'),
         highlight: resolve(import.meta.dirname, 'src/highlight/index.ts'),
         identity: resolve(import.meta.dirname, 'src/identity/index.ts'),
+        'rolling-number': resolve(import.meta.dirname, 'src/rolling-number/index.ts'),
         'selector-key': resolve(import.meta.dirname, 'src/selector-key/index.ts'),
         i18n: resolve(import.meta.dirname, 'src/i18n/index.ts'),
         'i18n/pt-BR': resolve(import.meta.dirname, 'src/i18n/locales/pt-BR.ts'),

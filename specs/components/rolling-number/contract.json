@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 5,
+  "family": "rolling-number",
+  "ui": "rolling-number",
+  "catalog": {
+    "group": "Data display",
+    "summary": "A number whose changed digits roll to the new value."
+  },
+  "axes": {
+    "trend": ["auto", "up", "down"]
+  },
+  "messagesReason": "The family writes no word of its own. Every character it draws comes from Intl.NumberFormat in the locale in force: the digits, the separators, the currency and the percent sign; the minus sign is the mark U+2212, the same in every language.",
+  "members": {
+    "rollingNumber": {
+      "nativeElement": "data",
+      "defaults": {
+        "trend": "auto",
+        "animated": true
+      },
+      "capabilities": ["content"],
+      "states": ["default"],
+      "parts": ["root", "text", "number", "digit", "strip", "symbol"]
+    }
+  },
+  "scenarios": {
+    "rollingNumber": [
+      "playground",
+      "kpi",
+      "magnitude",
+      "negative",
+      "currency",
+      "decimal",
+      "trend",
+      "interrupt",
+      "reduced",
+      "locale",
+      "composition",
+      "accessibility"
+    ]
+  }
+}
