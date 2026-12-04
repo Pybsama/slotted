@@ -276,6 +276,10 @@
       "types": "./dist/types/text/index.d.ts",
       "import": "./dist/text.js"
     },
+    "./ticker": {
+      "types": "./dist/types/ticker/index.d.ts",
+      "import": "./dist/ticker.js"
+    },
     "./timeline": {
       "types": "./dist/types/timeline/index.d.ts",
       "import": "./dist/timeline.js"

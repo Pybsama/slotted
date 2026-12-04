@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 5,
+  "family": "relative-time",
+  "ui": "relative-time",
+  "catalog": {
+    "group": "Data display",
+    "summary": "An instant written relative to now, kept current."
+  },
+  "axes": {
+    "format": ["long", "short", "narrow"],
+    "numeric": ["auto", "always"]
+  },
+  "messagesReason": "The family writes no word of its own. The distance comes from Intl.RelativeTimeFormat and the dates from Intl.DateTimeFormat, both in the locale in force.",
+  "members": {
+    "relativeTime": {
+      "nativeElement": "time",
+      "defaults": {
+        "format": "long",
+        "numeric": "auto",
+        "absoluteAfter": 7,
+        "live": true
+      },
+      "capabilities": ["content"],
+      "states": ["default"],
+      "parts": ["root", "full"]
+    }
+  },
+  "scenarios": {
+    "relativeTime": [
+      "playground",
+      "feed",
+      "future",
+      "formats",
+      "threshold",
+      "table",
+      "locale",
+      "live",
+      "server",
+      "content",
+      "composition",
+      "accessibility"
+    ]
+  }
+}

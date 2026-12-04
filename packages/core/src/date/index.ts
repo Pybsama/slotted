@@ -231,3 +231,11 @@ export { presetValue, relativeDays } from './relative';
 export type { PickerPreset } from './relative';
 export { monthGrid, visibleMonths, yearPage } from './grid';
 export type { CalendarDay, CalendarWeek, MonthGridOptions } from './grid';
+export { formatRelativeTime, instantOf } from './relative-time';
+export type {
+  RelativeTimeDisplay,
+  RelativeTimeInput,
+  RelativeTimeNumeric,
+  RelativeTimeRequest,
+  RelativeTimeStyle,
+} from './relative-time';
