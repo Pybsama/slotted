@@ -1,0 +1,68 @@
+---
+title: Rolling Number
+description: Draws a number whose changed digits roll to the new value.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## A figure that reports on its own
+
+`RollingNumber` in React and `slRollingNumber` in Angular draw one number. When `value` changes, each digit that changed rolls to its new value and each digit that did not stays still. The root is the HTML `data` element, and its `value` attribute holds the number.
+
+<Example name="kpi" />
+
+## Gaining and losing places
+
+A digit keeps its column by its place: the ones stay the ones when 9 becomes 10,000. The new places roll up from 0, and the group separator appears with them. A new place enters at its full width, so the width of the number changes once, at the start of the roll.
+
+<Example name="magnitude" />
+
+## Crossing zero
+
+The sign is a symbol, not a column, and is drawn with the minus sign U+2212. `signDisplay` in `format` decides when a sign is drawn.
+
+<Example name="negative" />
+
+## A currency
+
+`format` takes the options of `Intl.NumberFormat`. The currency, the group separators and the decimal separator do not roll; only the digits do. The digits are tabular, so the number keeps its width while its digits roll.
+
+<Example name="currency" />
+
+## Decimals and units
+
+Each fraction digit has its own column, keyed by its place after the separator. A unit or a percent sign is a symbol.
+
+<Example name="decimal" />
+
+## Which way the digits roll
+
+`trend="auto"`, the default, rolls up when the number rises and down when it falls, and a digit passes through 9 to 0 rather than back. `up` rolls every change upward, like an odometer; `down` rolls every change downward, like a countdown.
+
+<Example name="trend" />
+
+## A change during a roll
+
+A value that arrives while the digits roll starts each column from where its strip stands on screen, so no digit jumps back.
+
+<Example name="interrupt" />
+
+## Without motion
+
+The roll lasts the theme's `--slotted-duration-long` with the standard easing. Under `prefers-reduced-motion` the theme resolves no duration, and every number is replaced in one step. `animated={false}` in React and `[animated]="false"` in Angular do the same for one number.
+
+<Example name="reduced" />
+
+## The locale writes the number
+
+The locale comes from the provider in force: `SlottedProvider` in React, `provideSlotted` in Angular. The digits that roll are the locale's numbering system: ar-EG rolls Arabic-Indic digits. The separators and the currency sit where the locale puts them, and the number is isolated for bidirectional text.
+
+<Example name="locale" />
+
+## Defaults for an application
+
+`RollingNumberDefaultsProvider` in React and `provideRollingNumberDefaults` in Angular state the format, the trend and `animated` once. A number that states its own value for any of them still wins, and a nested provider overrides only what it names.
+
+<Example name="defaults" />
