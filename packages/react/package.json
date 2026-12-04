@@ -430,6 +430,10 @@
       "types": "./dist/types/select/index.d.ts",
       "import": "./dist/select.js"
     },
+    "./sensitive": {
+      "types": "./dist/types/sensitive/index.d.ts",
+      "import": "./dist/sensitive.js"
+    },
     "./side-navigation": {
       "types": "./dist/types/side-navigation/index.d.ts",
       "import": "./dist/side-navigation.js"

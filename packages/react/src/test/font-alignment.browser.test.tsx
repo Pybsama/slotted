@@ -120,6 +120,7 @@ import { Rating, RatingSummary } from '../rating';
 import { RelativeTime } from '../relative-time';
 import { RollingNumber } from '../rolling-number';
 import { SavedViews } from '../saved-views';
+import { Sensitive } from '../sensitive';
 import {
   Section,
   SectionActions,
@@ -1422,6 +1423,36 @@ describe('the columns of a rolling number', () => {
         inkSpan(painted, container.querySelector(selector)!.getBoundingClientRect()).bottom;
 
       return bottom('[data-part="number"]') - bottom('[data-testid="words"]');
+    });
+
+    expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+  });
+});
+
+/**
+ * Text against text (guide cases 4 and 6): a sensitive value is an inline
+ * block whose value keeps its box while hidden, so once revealed its digits
+ * stand on the baseline of the words beside it, and the words after it do
+ * not move.
+ */
+describe('a sensitive value inside a sentence', () => {
+  it.each(FONTS)('stands on the baseline of its sentence in %s', async (font) => {
+    withFace(font);
+    const { container } = render(
+      <div style={{ padding: 16, fontSize: 20 }}>
+        <span data-testid="words">PAID</span>{' '}
+        <Sensitive label="balance" defaultRevealed>
+          <span data-testid="value">980</span>
+        </Sensitive>
+      </div>,
+    );
+
+    const offset = await atPixelRatio(2, async () => {
+      const painted = await paint();
+      const bottom = (selector: string) =>
+        inkSpan(painted, container.querySelector(selector)!.getBoundingClientRect()).bottom;
+
+      return bottom('[data-testid="value"]') - bottom('[data-testid="words"]');
     });
 
     expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
