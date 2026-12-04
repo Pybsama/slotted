@@ -118,6 +118,7 @@ import {
 import { Radio, RadioGroup } from '../radio-group';
 import { Rating, RatingSummary } from '../rating';
 import { RelativeTime } from '../relative-time';
+import { RollingNumber } from '../rolling-number';
 import { SavedViews } from '../saved-views';
 import {
   Section,
@@ -1394,6 +1395,33 @@ describe('an instant inside a sentence', () => {
         inkSpan(painted, container.querySelector(selector)!.getBoundingClientRect()).bottom;
 
       return bottom('[data-ui="relative-time"]') - bottom('[data-testid="words"]');
+    });
+
+    expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+  });
+});
+
+/**
+ * Text against text (guide cases 4 and 6): each digit column of a rolling
+ * number is an inline block whose invisible resting glyph sets its baseline.
+ * The drawn digits stand on the baseline of the words beside them. "980" has
+ * no separator, whose comma would reach below the line.
+ */
+describe('the columns of a rolling number', () => {
+  it.each(FONTS)('stand on the baseline of their sentence in %s', async (font) => {
+    withFace(font);
+    const { container } = render(
+      <div style={{ padding: 16, fontSize: 20 }}>
+        <span data-testid="words">PAID</span> <RollingNumber value={980} animated={false} />
+      </div>,
+    );
+
+    const offset = await atPixelRatio(2, async () => {
+      const painted = await paint();
+      const bottom = (selector: string) =>
+        inkSpan(painted, container.querySelector(selector)!.getBoundingClientRect()).bottom;
+
+      return bottom('[data-part="number"]') - bottom('[data-testid="words"]');
     });
 
     expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);

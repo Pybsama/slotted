@@ -402,6 +402,10 @@
       "types": "./dist/types/result-state/index.d.ts",
       "import": "./dist/result-state.js"
     },
+    "./rolling-number": {
+      "types": "./dist/types/rolling-number/index.d.ts",
+      "import": "./dist/rolling-number.js"
+    },
     "./roving-focus": {
       "types": "./dist/types/roving-focus/index.d.ts",
       "import": "./dist/roving-focus.js"
