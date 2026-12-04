@@ -1,0 +1,68 @@
+---
+title: Relative Time
+description: Writes an instant relative to now, such as "3 hours ago", and keeps the words current.
+---
+
+<Example name="basic" />
+
+<Installation />
+
+## An activity feed
+
+`RelativeTime` in React and `slRelativeTime` in Angular write one instant as its distance from now. `value` takes a `Date`, milliseconds since the epoch, or an ISO 8601 text. The root is the HTML `time` element: its `datetime` attribute holds the instant, and its `title` holds the weekday, date, time and zone. Units are truncated, not rounded: "1 minute ago" holds from 60 to 119 seconds.
+
+<Example name="feed" wide />
+
+## The future
+
+An instant ahead of now reads "in 2 hours" and "tomorrow". It counts down to now and then reads as the past, with no input changing.
+
+<Example name="future" wide />
+
+## How long the words are
+
+`format` sets the length of the words: `long` writes "3 hours ago", `short` "3 hr. ago", `narrow` "3h ago". Use `short` or `narrow` in a column with no room.
+
+<Example name="formats" />
+
+## When the date itself is written
+
+`absoluteAfter` is the number of days after which the date replaces the distance, 7 by default. The date is the short month and the day, with the year only outside the current year. `null` keeps the distance at any age.
+
+<Example name="threshold" />
+
+## In a table cell
+
+The words never wrap, so a narrow column keeps one line per row. Align the column to the end, so the words of every row end on one vertical line.
+
+<Example name="table" wide />
+
+## The locale writes the words
+
+The locale comes from the provider in force: `SlottedProvider` in React, `provideSlotted` in Angular. It writes the words, the digits and the words for yesterday and tomorrow. The instant is isolated for bidirectional text, so Arabic keeps its own order inside a left-to-right row.
+
+<Example name="locale" wide />
+
+## Kept current
+
+The words change at the instant they stop being true. One timer serves every instant on the page, set for the earliest change. A hidden tab holds no timer, and its instants catch up when it is shown again. `live={false}` in React and `[live]="false"` in Angular draw the words once.
+
+<Example name="live" />
+
+## A clock stated by the server
+
+Without `now`, the first paint is the date itself, which the server and the hydrating browser agree on; the browser writes the distance once it runs. `now` states the clock of the first paint, so a server writes the distance and the browser draws the same words. With `live` off the words stay at that clock.
+
+<Example name="server" />
+
+## Extreme content
+
+`absoluteAfter={null}` writes an instant more than a year ahead as "next year". `numeric="always"` writes "1 day ago" in place of "yesterday". A `value` that names no instant draws the placeholder the application gives: `placeholder` in React, projected content in Angular.
+
+<Example name="content" />
+
+## Defaults for an application
+
+`RelativeTimeDefaultsProvider` in React and `provideRelativeTimeDefaults` in Angular state the format, the threshold, `live` and the time zone once. An instant that states its own value for any of them still wins, and a nested provider overrides only what it names.
+
+<Example name="defaults" />
