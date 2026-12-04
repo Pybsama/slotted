@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 5,
+  "family": "sensitive",
+  "ui": "sensitive",
+  "catalog": {
+    "group": "Data display",
+    "summary": "A value covered by a mosaic until the reader reveals it."
+  },
+  "axes": {
+    "reveal": ["toggle", "hold", "none"]
+  },
+  "messages": ["reveal"],
+  "stateAttributes": {
+    "revealed": "data-revealed"
+  },
+  "stateModel": {
+    "revealed": {
+      "controlled": "revealed",
+      "uncontrolled": "defaultRevealed",
+      "request": "onRevealedChange",
+      "reasons": ["pointer", "keyboard", "timeout", "programmatic"]
+    }
+  },
+  "members": {
+    "sensitive": {
+      "nativeElement": "span",
+      "defaults": {
+        "reveal": "toggle",
+        "defaultRevealed": false,
+        "hideAfter": null
+      },
+      "capabilities": ["revealed", "content"],
+      "states": ["default", "revealed"],
+      "parts": ["root", "value", "mask"]
+    }
+  },
+  "scenarios": {
+    "sensitive": [
+      "playground",
+      "balance",
+      "partial",
+      "table",
+      "privacy",
+      "hold",
+      "timeout",
+      "locale",
+      "composition",
+      "accessibility"
+    ]
+  }
+}

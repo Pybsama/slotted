@@ -67,6 +67,7 @@ import * as ratingModule from './messages/rating';
 import * as savedViewsModule from './messages/saved-views';
 import * as scrollAreaModule from './messages/scroll-area';
 import * as selectModule from './messages/select';
+import * as sensitiveModule from './messages/sensitive';
 import * as sideNavigationModule from './messages/side-navigation';
 import * as skeletonModule from './messages/skeleton';
 import * as sparklineModule from './messages/sparkline';
@@ -155,6 +156,7 @@ export type { RatingMessages } from './messages/rating';
 export type { SavedViewsMessages } from './messages/saved-views';
 export type { ScrollAreaMessages } from './messages/scroll-area';
 export type { SelectMessages } from './messages/select';
+export type { SensitiveMessages } from './messages/sensitive';
 export type { SideNavigationMessages } from './messages/side-navigation';
 export type { SkeletonMessages } from './messages/skeleton';
 export type { SparklineMessages } from './messages/sparkline';
@@ -243,6 +245,7 @@ export { ratingMessages } from './messages/rating';
 export { savedViewsMessages } from './messages/saved-views';
 export { scrollAreaMessages } from './messages/scroll-area';
 export { selectMessages } from './messages/select';
+export { sensitiveMessages } from './messages/sensitive';
 export { sideNavigationMessages } from './messages/side-navigation';
 export { skeletonMessages } from './messages/skeleton';
 export { sparklineMessages } from './messages/sparkline';
@@ -333,6 +336,7 @@ export interface SlottedMessages {
   readonly savedViews: savedViewsModule.SavedViewsMessages;
   readonly scrollArea: scrollAreaModule.ScrollAreaMessages;
   readonly select: selectModule.SelectMessages;
+  readonly sensitive: sensitiveModule.SensitiveMessages;
   readonly sideNavigation: sideNavigationModule.SideNavigationMessages;
   readonly skeleton: skeletonModule.SkeletonMessages;
   readonly sparkline: sparklineModule.SparklineMessages;
@@ -424,6 +428,7 @@ export const EN_US: SlottedMessages = {
   savedViews: savedViewsModule.en,
   scrollArea: scrollAreaModule.en,
   select: selectModule.en,
+  sensitive: sensitiveModule.en,
   sideNavigation: sideNavigationModule.en,
   skeleton: skeletonModule.en,
   sparkline: sparklineModule.en,

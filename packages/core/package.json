@@ -244,6 +244,10 @@
       "types": "./dist/types/scroll-spy/index.d.ts",
       "import": "./dist/scroll-spy.js"
     },
+    "./sensitive": {
+      "types": "./dist/types/sensitive/index.d.ts",
+      "import": "./dist/sensitive.js"
+    },
     "./slider": {
       "types": "./dist/types/slider/index.d.ts",
       "import": "./dist/slider.js"
