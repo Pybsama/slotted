@@ -117,6 +117,7 @@ import {
 } from '../page-header';
 import { Radio, RadioGroup } from '../radio-group';
 import { Rating, RatingSummary } from '../rating';
+import { RelativeTime } from '../relative-time';
 import { SavedViews } from '../saved-views';
 import {
   Section,
@@ -1367,6 +1368,35 @@ describe('the parts of an amount', () => {
     for (const offset of offsets) {
       expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
     }
+  });
+});
+
+/**
+ * Text against text (guide case 4): an instant written inside a sentence sits
+ * on the sentence's baseline. The clipped full date is out of the flow and
+ * moves nothing. "Mar 12" and "PAID" are capitals and digits, which end at the
+ * baseline.
+ */
+describe('an instant inside a sentence', () => {
+  it.each(FONTS)('stands on the baseline of its sentence in %s', async (font) => {
+    withFace(font);
+    const instant = Date.UTC(2026, 2, 12, 6);
+    const { container } = render(
+      <div style={{ padding: 16, fontSize: 20 }}>
+        <span data-testid="words">PAID</span>{' '}
+        <RelativeTime value={instant} now={instant} absoluteAfter={0} live={false} />
+      </div>,
+    );
+
+    const offset = await atPixelRatio(2, async () => {
+      const painted = await paint();
+      const bottom = (selector: string) =>
+        inkSpan(painted, container.querySelector(selector)!.getBoundingClientRect()).bottom;
+
+      return bottom('[data-ui="relative-time"]') - bottom('[data-testid="words"]');
+    });
+
+    expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
   });
 });
 

@@ -394,6 +394,10 @@
       "types": "./dist/types/rating/index.d.ts",
       "import": "./dist/rating.js"
     },
+    "./relative-time": {
+      "types": "./dist/types/relative-time/index.d.ts",
+      "import": "./dist/relative-time.js"
+    },
     "./result-state": {
       "types": "./dist/types/result-state/index.d.ts",
       "import": "./dist/result-state.js"

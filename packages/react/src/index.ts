@@ -82,6 +82,7 @@ export * from './page-header';
 export * from './pagination';
 export * from './popover';
 export * from './press-selection';
+export * from './relative-time';
 export * from './roving-focus';
 export * from './progress-indicator';
 export * from './prompt-composer';
