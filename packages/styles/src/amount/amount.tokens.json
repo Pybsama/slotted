@@ -1,0 +1,21 @@
+[
+  "--slotted-amount-color",
+  "--slotted-amount-danger-color",
+  "--slotted-amount-display-font-weight",
+  "--slotted-amount-font-size-lg",
+  "--slotted-amount-font-size-md",
+  "--slotted-amount-font-size-sm",
+  "--slotted-amount-font-size-xl",
+  "--slotted-amount-secondary-color",
+  "--slotted-amount-secondary-font-size",
+  "--slotted-amount-success-color",
+  "--slotted-font-size-2xl",
+  "--slotted-font-size-4xl",
+  "--slotted-font-size-md",
+  "--slotted-font-size-sm",
+  "--slotted-font-weight-semibold",
+  "--slotted-letter-spacing-tighter",
+  "--slotted-text-muted",
+  "--slotted-tone-danger-text",
+  "--slotted-tone-success-text"
+]

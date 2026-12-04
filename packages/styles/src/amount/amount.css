@@ -1,0 +1,122 @@
+@layer slotted.components {
+  /**
+   * ── A sum of money ─────────────────────────────────────────────────────
+   *
+   * A `data` element whose `value` is the number and whose content is the
+   * number as the locale writes it. It is text, not a control: nothing here
+   * is focusable or answers hover, so the family has no interaction state and
+   * no motion. A new value replaces the old one at once; a value that should
+   * be seen changing is `rolling-number`'s.
+   *
+   * `size="inherit"`, the default, takes the type around it: a sum in a
+   * sentence or a table cell is set like the words beside it.
+   */
+  [data-ui-amount] {
+    --_ink: var(--slotted-amount-color, currentcolor);
+    --_secondary-ink: var(--slotted-amount-secondary-color, var(--_ink));
+    --_secondary-size: var(--slotted-amount-secondary-font-size, 1em);
+
+    color: var(--_ink);
+    /* A column of sums aligns digit under digit only when every digit has the
+       width of a nought. A large figure that reads loose this way sets
+       `font-variant-numeric` on its own root. */
+    font-variant-numeric: tabular-nums;
+    /* A sum is one run. In a right-to-left sentence the sign and the currency
+       are neutral characters and would drift to the far end; isolated, the
+       run is laid out by its own content and never reorders the words around
+       it. */
+    unicode-bidi: isolate;
+    /* A sum never breaks inside itself: `R$` on one line and `1.480,00` on
+       the next is two amounts to the eye. */
+    white-space: nowrap;
+  }
+
+  /* The steps of the type scale a heading-sized balance takes. The weight
+     rises with the two display steps, where regular figures read thin. */
+  [data-ui-amount][data-size='sm'] {
+    font-size: var(--slotted-amount-font-size-sm, var(--slotted-font-size-sm, 0.8125rem));
+  }
+
+  [data-ui-amount][data-size='md'] {
+    font-size: var(--slotted-amount-font-size-md, var(--slotted-font-size-md, 0.875rem));
+  }
+
+  [data-ui-amount][data-size='lg'] {
+    font-size: var(--slotted-amount-font-size-lg, var(--slotted-font-size-2xl, 1.25rem));
+    font-weight: var(
+      --slotted-amount-display-font-weight,
+      var(--slotted-font-weight-semibold, 600)
+    );
+  }
+
+  [data-ui-amount][data-size='xl'] {
+    font-size: var(--slotted-amount-font-size-xl, var(--slotted-font-size-4xl, 2rem));
+    font-weight: var(
+      --slotted-amount-display-font-weight,
+      var(--slotted-font-weight-semibold, 600)
+    );
+    letter-spacing: var(--slotted-letter-spacing-tighter, -0.03em);
+  }
+
+  /**
+   * The tone a sign earns under the valence the consumer stated. Neutral is
+   * the ink around it, never muted: a sum that went nowhere is still a sum.
+   * The sign is drawn in every tone, so the meaning never rests on color.
+   */
+  [data-ui-amount][data-tone='success'] {
+    --_ink: var(--slotted-amount-success-color, var(--slotted-tone-success-text));
+  }
+
+  [data-ui-amount][data-tone='danger'] {
+    --_ink: var(--slotted-amount-danger-color, var(--slotted-tone-danger-text));
+  }
+
+  /**
+   * `emphasis="integer"`: the whole units carry the figure, and the currency,
+   * the separator, the cents and the compact suffix annotate it, a step down
+   * and in the muted ink. They stay on the integer's baseline.
+   */
+  [data-ui-amount][data-emphasis='integer'] {
+    --_secondary-ink: var(--slotted-amount-secondary-color, var(--slotted-text-muted));
+    --_secondary-size: var(--slotted-amount-secondary-font-size, 0.75em);
+  }
+
+  [data-ui-amount]
+    > :is([data-part-currency], [data-part-decimal], [data-part-fraction], [data-part-compact]) {
+    color: var(--_secondary-ink);
+    font-size: var(--_secondary-size);
+  }
+
+  /* The secondary ink is the theme's muted text, whose ratio holds on a
+     surface; on a toned sum the annotation keeps the tone instead. */
+  [data-ui-amount][data-tone]:not([data-tone='neutral']) {
+    --_secondary-ink: var(--_ink);
+  }
+
+  /**
+   * The separator and the zeros a short fraction does not have, drawn in the
+   * same font so they take the exact width the column's other sums give
+   * them, and then hidden. `visibility` keeps the box; the copy and the ear
+   * skip it.
+   */
+  [data-ui-amount] > [data-part-pad] {
+    font-size: var(--_secondary-size);
+    user-select: none;
+    visibility: hidden;
+  }
+
+  /**
+   * The whole value a compact figure rounds, for the ear only. Clipped rather
+   * than removed (truncation never removes content from the DOM), and left
+   * out of a copy, which takes what the eye saw.
+   */
+  [data-ui-amount] > [data-part-full] {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    user-select: none;
+    white-space: nowrap;
+  }
+}

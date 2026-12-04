@@ -1,0 +1,455 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. Every
+  scene below is what both bindings emit for the matching example in
+  apps/docs/examples/<framework>/amount/; when either changes, this file is
+  re-read against it.
+-->
+
+<!-- Each currency keeps its minor units: BRL, USD, JPY, BHD, EUR. -->
+<section data-scene="currencies">
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="189.9"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">R$</span
+    ><span data-part="integer" data-part-integer="">189</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">90</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="34.5"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">34</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">50</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="5200"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">¥</span
+    ><span data-part="integer" data-part-integer="">5,200</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="13.125"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">BHD</span>&nbsp;<span
+      data-part="integer"
+      data-part-integer=""
+      >13</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">125</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="31.9"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">€</span
+    ><span data-part="integer" data-part-integer="">31</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">90</span></data
+  >
+</section>
+
+<!-- signDisplay="exceptZero": a rise, a fall drawn with U+2212, and an unsigned zero. -->
+<section data-scene="sign">
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="120"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="sign" data-part-sign="">+</span
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">120</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">00</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="-4.35"
+    data-sign="negative"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="sign" data-part-sign="">−</span
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">4</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">35</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="0"
+    data-sign="zero"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">0</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">00</span></data
+  >
+</section>
+
+<!-- currencySign="accounting": the parentheses are the sign part. -->
+<section data-scene="accounting">
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="18400"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">18,400</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">00</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="-2150.75"
+    data-sign="negative"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="sign" data-part-sign="">(</span
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">2,150</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">75</span
+    ><span data-part="sign" data-part-sign="">)</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="16249.25"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">16,249</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">25</span></data
+  >
+</section>
+
+<!-- notation="compact" at size lg: the parts are hidden and the whole value is read. -->
+<section data-scene="compact">
+  <data
+    title="$4,831,220.40"
+    data-emphasis="none"
+    data-part="root"
+    data-size="lg"
+    data-ui="amount"
+    value="4831220.4"
+    data-sign="positive"
+    data-tone="neutral"
+    data-compact=""
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="" aria-hidden="true">$</span
+    ><span data-part="integer" data-part-integer="" aria-hidden="true">4</span
+    ><span data-part="decimal" data-part-decimal="" aria-hidden="true">.</span
+    ><span data-part="fraction" data-part-fraction="" aria-hidden="true">8</span
+    ><span data-part="compact" data-part-compact="" aria-hidden="true">M</span
+    ><span data-part="full" data-part-full="">$4,831,220.40</span></data
+  >
+  <data
+    title="$2,290,400.00"
+    data-emphasis="none"
+    data-part="root"
+    data-size="lg"
+    data-ui="amount"
+    value="2290400"
+    data-sign="positive"
+    data-tone="neutral"
+    data-compact=""
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="" aria-hidden="true">$</span
+    ><span data-part="integer" data-part-integer="" aria-hidden="true">2</span
+    ><span data-part="decimal" data-part-decimal="" aria-hidden="true">.</span
+    ><span data-part="fraction" data-part-fraction="" aria-hidden="true">3</span
+    ><span data-part="compact" data-part-compact="" aria-hidden="true">M</span
+    ><span data-part="full" data-part-full="">$2,290,400.00</span></data
+  >
+  <data
+    title="$918,735.15"
+    data-emphasis="none"
+    data-part="root"
+    data-size="lg"
+    data-ui="amount"
+    value="918735.15"
+    data-sign="positive"
+    data-tone="neutral"
+    data-compact=""
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="" aria-hidden="true">$</span
+    ><span data-part="integer" data-part-integer="" aria-hidden="true">919</span
+    ><span data-part="compact" data-part-compact="" aria-hidden="true">K</span
+    ><span data-part="full" data-part-full="">$918,735.15</span></data
+  >
+</section>
+
+<!-- emphasis="integer" at size xl: currency, separator and cents a step down. -->
+<section data-scene="emphasis">
+  <data
+    data-emphasis="integer"
+    data-part="root"
+    data-size="xl"
+    data-ui="amount"
+    value="128406.9"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">128,406</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">90</span></data
+  >
+</section>
+
+<!-- goodWhen up and down: success, danger, success. -->
+<section data-scene="tone">
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="18240"
+    data-sign="positive"
+    data-tone="success"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="sign" data-part-sign="">+</span
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">18,240</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">00</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="3120.4"
+    data-sign="positive"
+    data-tone="danger"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="sign" data-part-sign="">+</span
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">3,120</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">40</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="-940"
+    data-sign="negative"
+    data-tone="success"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="sign" data-part-sign="">−</span
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">940</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">00</span></data
+  >
+</section>
+
+<!-- alignFraction="3": the reserved separator and zeros are the pad part. -->
+<section data-scene="column">
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="12480.5"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">EUR</span>&nbsp;<span
+      data-part="integer"
+      data-part-integer=""
+      >12,480</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">50</span
+    ><span data-part="pad" data-part-pad="" aria-hidden="true">0</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="1864000"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">JPY</span>&nbsp;<span
+      data-part="integer"
+      data-part-integer=""
+      >1,864,000</span
+    ><span data-part="pad" data-part-pad="" aria-hidden="true">.000</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="-320.75"
+    data-sign="negative"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="sign" data-part-sign="">−</span
+    ><span data-part="currency" data-part-currency="">USD</span>&nbsp;<span
+      data-part="integer"
+      data-part-integer=""
+      >320</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">75</span
+    ><span data-part="pad" data-part-pad="" aria-hidden="true">0</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="inherit"
+    data-ui="amount"
+    value="845.125"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">BHD</span>&nbsp;<span
+      data-part="integer"
+      data-part-integer=""
+      >845</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">125</span></data
+  >
+</section>
+
+<!-- The four steps of the type scale: sm, md, lg, xl. -->
+<section data-scene="sizes">
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="sm"
+    data-ui="amount"
+    value="2099.32"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">2,099</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">32</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="md"
+    data-ui="amount"
+    value="2099.32"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">2,099</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">32</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="lg"
+    data-ui="amount"
+    value="2099.32"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">2,099</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">32</span></data
+  >
+  <data
+    data-emphasis="none"
+    data-part="root"
+    data-size="xl"
+    data-ui="amount"
+    value="2099.32"
+    data-sign="positive"
+    data-tone="neutral"
+    data-part-root=""
+    data-ui-amount=""
+    ><span data-part="currency" data-part-currency="">$</span
+    ><span data-part="integer" data-part-integer="">2,099</span
+    ><span data-part="decimal" data-part-decimal="">.</span
+    ><span data-part="fraction" data-part-fraction="">32</span></data
+  >
+</section>

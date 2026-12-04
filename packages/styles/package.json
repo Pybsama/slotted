@@ -35,6 +35,8 @@
     "./action-sheet/tokens.json": "./src/action-sheet/action-sheet.tokens.json",
     "./alert/alert.css": "./src/alert/alert.css",
     "./alert/tokens.json": "./src/alert/alert.tokens.json",
+    "./amount/amount.css": "./src/amount/amount.css",
+    "./amount/tokens.json": "./src/amount/amount.tokens.json",
     "./app-shell/app-shell.css": "./src/app-shell/app-shell.css",
     "./app-shell/tokens.json": "./src/app-shell/app-shell.tokens.json",
     "./aspect-ratio/aspect-ratio.css": "./src/aspect-ratio/aspect-ratio.css",
