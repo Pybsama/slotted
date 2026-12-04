@@ -1,0 +1,106 @@
+@layer slotted.components {
+  /**
+   * ── A number whose changed digits roll ─────────────────────────────────
+   *
+   * A `data` element set like the text around it: no size, no weight and no
+   * focus of its own. The digits are tabular, so a column keeps its width
+   * while its strip rolls and the number never jitters.
+   */
+  [data-ui-rolling-number] {
+    color: var(--slotted-rolling-number-color, currentcolor);
+    font-variant-numeric: tabular-nums;
+    /* "−1,234 €" in a right-to-left sentence keeps its own order. */
+    unicode-bidi: isolate;
+    white-space: nowrap;
+  }
+
+  /**
+   * The number as it is read and copied. Clipped rather than removed; the
+   * drawn columns are hidden from assistive technology and left out of a copy.
+   */
+  [data-ui-rolling-number] > [data-part-text] {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /**
+   * The columns are inline blocks, which the bidirectional algorithm reads as
+   * neutral: laid out left to right in the order Intl wrote them, as Intl's
+   * digits are, with a symbol's own letters kept in their order.
+   */
+  [data-ui-rolling-number] > [data-part-number] {
+    direction: ltr;
+    unicode-bidi: isolate;
+    user-select: none;
+  }
+
+  [data-ui-rolling-number] [data-part-symbol] {
+    unicode-bidi: isolate;
+  }
+
+  /**
+   * A column. Its resting glyph, invisible and in the flow, gives it the width
+   * and the baseline of the same glyph written as text; the strip rolls over
+   * it and is clipped to the line.
+   */
+  [data-ui-rolling-number] [data-part-digit] {
+    clip-path: inset(0);
+    display: inline-block;
+    position: relative;
+  }
+
+  [data-ui-rolling-number] [data-part-digit]::before {
+    content: attr(data-glyph);
+    visibility: hidden;
+  }
+
+  /* 0–9 twice, one line each; a cell is 5% of the strip. */
+  [data-ui-rolling-number] [data-part-strip] {
+    display: flex;
+    flex-direction: column;
+    inset-block-start: 0;
+    inset-inline: 0;
+    position: absolute;
+    text-align: center;
+  }
+
+  [data-ui-rolling-number] [data-digit='1'] > [data-part-strip] {
+    transform: translateY(-5%);
+  }
+
+  [data-ui-rolling-number] [data-digit='2'] > [data-part-strip] {
+    transform: translateY(-10%);
+  }
+
+  [data-ui-rolling-number] [data-digit='3'] > [data-part-strip] {
+    transform: translateY(-15%);
+  }
+
+  [data-ui-rolling-number] [data-digit='4'] > [data-part-strip] {
+    transform: translateY(-20%);
+  }
+
+  [data-ui-rolling-number] [data-digit='5'] > [data-part-strip] {
+    transform: translateY(-25%);
+  }
+
+  [data-ui-rolling-number] [data-digit='6'] > [data-part-strip] {
+    transform: translateY(-30%);
+  }
+
+  [data-ui-rolling-number] [data-digit='7'] > [data-part-strip] {
+    transform: translateY(-35%);
+  }
+
+  [data-ui-rolling-number] [data-digit='8'] > [data-part-strip] {
+    transform: translateY(-40%);
+  }
+
+  [data-ui-rolling-number] [data-digit='9'] > [data-part-strip] {
+    transform: translateY(-45%);
+  }
+}

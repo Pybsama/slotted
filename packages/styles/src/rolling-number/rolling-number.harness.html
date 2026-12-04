@@ -1,0 +1,460 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. Every
+  scene below is what both bindings emit for the matching example in
+  apps/docs/examples/<framework>/rolling-number/; when either changes, this file is
+  re-read against it.
+-->
+
+<!-- Four places and a group separator, at rest. -->
+<section data-scene="basic">
+  <data
+    value="1284"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">1,284</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-digit="1" data-glyph="1" data-key="i3" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">,</span
+      ><span data-digit="2" data-glyph="2" data-key="i2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="8" data-glyph="8" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="4" data-glyph="4" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ></span
+    ></data
+  >
+</section>
+
+<!-- signDisplay="exceptZero": the plus sign is a symbol. -->
+<section data-scene="negative">
+  <data
+    value="12"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">+12</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-part="symbol" data-part-symbol="">+</span
+      ><span data-digit="1" data-glyph="1" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="2" data-glyph="2" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ></span
+    ></data
+  >
+</section>
+
+<!-- A currency: the dollar sign and the comma do not roll. -->
+<section data-scene="currency">
+  <data
+    value="184200"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">$184,200</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-part="symbol" data-part-symbol="">$</span
+      ><span data-digit="1" data-glyph="1" data-key="i5" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="8" data-glyph="8" data-key="i4" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="4" data-glyph="4" data-key="i3" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">,</span
+      ><span data-digit="2" data-glyph="2" data-key="i2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ></span
+    ></data
+  >
+</section>
+
+<!-- A unit and a percent: fraction columns keyed f1, f2. -->
+<section data-scene="decimal">
+  <data
+    value="12.48"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">12.48 kg</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-digit="1" data-glyph="1" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="2" data-glyph="2" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">.</span
+      ><span data-digit="4" data-glyph="4" data-key="f1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="8" data-glyph="8" data-key="f2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol=""> </span
+      ><span data-part="symbol" data-part-symbol="">kg</span></span
+    ></data
+  >
+  <data
+    value="0.974"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">97.4%</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-digit="9" data-glyph="9" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="7" data-glyph="7" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">.</span
+      ><span data-digit="4" data-glyph="4" data-key="f1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">%</span></span
+    ></data
+  >
+</section>
+
+<!-- en-US, pt-BR, de-DE and ar-EG: the locale's digits in the strips. -->
+<section data-scene="locale">
+  <data
+    value="1480.5"
+    lang="en-US"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">€1,480.50</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-part="symbol" data-part-symbol="">€</span
+      ><span data-digit="1" data-glyph="1" data-key="i3" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">,</span
+      ><span data-digit="4" data-glyph="4" data-key="i2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="8" data-glyph="8" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">.</span
+      ><span data-digit="5" data-glyph="5" data-key="f1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="f2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ></span
+    ></data
+  >
+  <data
+    value="1480.5"
+    lang="pt-BR"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">€&nbsp;1.480,50</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-part="symbol" data-part-symbol="">€</span
+      ><span data-part="symbol" data-part-symbol="">&nbsp;</span
+      ><span data-digit="1" data-glyph="1" data-key="i3" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">.</span
+      ><span data-digit="4" data-glyph="4" data-key="i2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="8" data-glyph="8" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">,</span
+      ><span data-digit="5" data-glyph="5" data-key="f1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="f2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ></span
+    ></data
+  >
+  <data
+    value="1480.5"
+    lang="de-DE"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">1.480,50&nbsp;€</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-digit="1" data-glyph="1" data-key="i3" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">.</span
+      ><span data-digit="4" data-glyph="4" data-key="i2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="8" data-glyph="8" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">,</span
+      ><span data-digit="5" data-glyph="5" data-key="f1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-digit="0" data-glyph="0" data-key="f2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span
+          ><span>6</span><span>7</span><span>8</span><span>9</span><span>0</span><span>1</span
+          ><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span
+          ><span>8</span><span>9</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">&nbsp;</span
+      ><span data-part="symbol" data-part-symbol="">€</span></span
+    ></data
+  >
+  <data
+    value="1480.5"
+    lang="ar-EG"
+    data-part="root"
+    data-trend="auto"
+    data-ui="rolling-number"
+    data-part-root=""
+    data-ui-rolling-number=""
+    ><span data-part="text" data-part-text="">‏١٬٤٨٠٫٥٠&nbsp;€</span
+    ><span aria-hidden="true" data-part="number" data-part-number=""
+      ><span data-part="symbol" data-part-symbol="">‏</span
+      ><span data-digit="1" data-glyph="١" data-key="i3" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>٠</span><span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span
+          ><span>٦</span><span>٧</span><span>٨</span><span>٩</span><span>٠</span><span>١</span
+          ><span>٢</span><span>٣</span><span>٤</span><span>٥</span><span>٦</span><span>٧</span
+          ><span>٨</span><span>٩</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">٬</span
+      ><span data-digit="4" data-glyph="٤" data-key="i2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>٠</span><span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span
+          ><span>٦</span><span>٧</span><span>٨</span><span>٩</span><span>٠</span><span>١</span
+          ><span>٢</span><span>٣</span><span>٤</span><span>٥</span><span>٦</span><span>٧</span
+          ><span>٨</span><span>٩</span></span
+        ></span
+      ><span data-digit="8" data-glyph="٨" data-key="i1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>٠</span><span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span
+          ><span>٦</span><span>٧</span><span>٨</span><span>٩</span><span>٠</span><span>١</span
+          ><span>٢</span><span>٣</span><span>٤</span><span>٥</span><span>٦</span><span>٧</span
+          ><span>٨</span><span>٩</span></span
+        ></span
+      ><span data-digit="0" data-glyph="٠" data-key="i0" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>٠</span><span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span
+          ><span>٦</span><span>٧</span><span>٨</span><span>٩</span><span>٠</span><span>١</span
+          ><span>٢</span><span>٣</span><span>٤</span><span>٥</span><span>٦</span><span>٧</span
+          ><span>٨</span><span>٩</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">٫</span
+      ><span data-digit="5" data-glyph="٥" data-key="f1" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>٠</span><span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span
+          ><span>٦</span><span>٧</span><span>٨</span><span>٩</span><span>٠</span><span>١</span
+          ><span>٢</span><span>٣</span><span>٤</span><span>٥</span><span>٦</span><span>٧</span
+          ><span>٨</span><span>٩</span></span
+        ></span
+      ><span data-digit="0" data-glyph="٠" data-key="f2" data-part="digit" data-part-digit=""
+        ><span data-part="strip" data-part-strip=""
+          ><span>٠</span><span>١</span><span>٢</span><span>٣</span><span>٤</span><span>٥</span
+          ><span>٦</span><span>٧</span><span>٨</span><span>٩</span><span>٠</span><span>١</span
+          ><span>٢</span><span>٣</span><span>٤</span><span>٥</span><span>٦</span><span>٧</span
+          ><span>٨</span><span>٩</span></span
+        ></span
+      ><span data-part="symbol" data-part-symbol="">&nbsp;</span
+      ><span data-part="symbol" data-part-symbol="">€</span></span
+    ></data
+  >
+</section>
