@@ -1,0 +1,110 @@
+@layer slotted.components {
+  /**
+   * ── A value covered by a mosaic ────────────────────────────────────────
+   *
+   * The value keeps its box while hidden: it is laid out and not painted,
+   * so the sentence, the cell or the card around it never moves when it is
+   * revealed. The mask lies over that box and draws the mosaic. The mask
+   * is the control: no button stands beside the value.
+   */
+  [data-ui-sensitive] {
+    border-radius: var(--slotted-sensitive-radius, 0.2em);
+    display: inline-block;
+    max-inline-size: 100%;
+    position: relative;
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+
+  [data-ui-sensitive] > [data-part-value] {
+    transition: opacity var(--slotted-duration-short) var(--slotted-easing-standard);
+    unicode-bidi: isolate;
+  }
+
+  /* Laid out and not painted: not drawn, not selectable, not read. */
+  [data-ui-sensitive]:not([data-revealed]) > [data-part-value] {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  [data-ui-sensitive] > [data-part-mask] {
+    appearance: none;
+    background: none;
+    border: 0;
+    border-radius: inherit;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+  }
+
+  [data-ui-sensitive][data-reveal='none'] > [data-part-mask] {
+    cursor: auto;
+    pointer-events: none;
+  }
+
+  /**
+   * The mosaic: square cells half a line of type wide, two rows centred on
+   * the line, touching, in the ink of the text. Every cell takes the base
+   * ink, and eight sparse grids of 2 to 19 columns each deepen some cells,
+   * so the pattern reads as noise rather than a repeat. The outer corners
+   * are rounded and nothing else is cut. Each value starts at its own
+   * column (`--slotted-sensitive-offset`, set from its label), so a column
+   * of values does not repeat one pattern.
+   */
+  [data-ui-sensitive] > [data-part-mask]::before {
+    --_cell: 0.5em;
+    --_ink: var(--slotted-sensitive-ink, color-mix(in oklab, currentcolor 20%, transparent));
+    --_spot: var(--slotted-sensitive-spot, color-mix(in oklab, currentcolor 8%, transparent));
+    --_offset: calc(var(--slotted-sensitive-offset, 0) * var(--_cell));
+
+    background:
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(1 * var(--_cell) - var(--_offset)) 0 / calc(2 * var(--_cell)) calc(2 * var(--_cell)),
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(0 * var(--_cell) - var(--_offset)) calc(1 * var(--_cell)) / calc(3 * var(--_cell))
+        calc(2 * var(--_cell)),
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(2 * var(--_cell) - var(--_offset)) 0 / calc(5 * var(--_cell)) calc(2 * var(--_cell)),
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(4 * var(--_cell) - var(--_offset)) calc(1 * var(--_cell)) / calc(7 * var(--_cell))
+        calc(2 * var(--_cell)),
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(7 * var(--_cell) - var(--_offset)) 0 / calc(11 * var(--_cell)) calc(2 * var(--_cell)),
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(3 * var(--_cell) - var(--_offset)) calc(1 * var(--_cell)) / calc(13 * var(--_cell))
+        calc(2 * var(--_cell)),
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(9 * var(--_cell) - var(--_offset)) calc(1 * var(--_cell)) / calc(17 * var(--_cell))
+        calc(2 * var(--_cell)),
+      conic-gradient(from 270deg at var(--_cell) var(--_cell), var(--_spot) 25%, transparent 0)
+        calc(12 * var(--_cell) - var(--_offset)) 0 / calc(19 * var(--_cell)) calc(2 * var(--_cell)),
+      linear-gradient(var(--_ink), var(--_ink));
+    border-radius: var(--slotted-sensitive-radius, 0.2em);
+    content: '';
+    inset-block: calc(50% - 0.5em);
+    inset-inline: 0;
+    position: absolute;
+    transition: opacity var(--slotted-duration-short) var(--slotted-easing-standard);
+  }
+
+  /* Pointed at, the spots deepen: the mosaic answers before it is pressed. */
+  [data-ui-sensitive]:not([data-reveal='none']) > [data-part-mask]:hover:not(:disabled)::before {
+    --_spot: var(
+      --slotted-sensitive-spot-hover,
+      color-mix(in oklab, currentcolor 11%, transparent)
+    );
+  }
+
+  [data-ui-sensitive][data-revealed] > [data-part-mask]::before {
+    opacity: 0;
+  }
+
+  [data-ui-sensitive] > [data-part-mask]:focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color);
+    outline-offset: var(--slotted-sensitive-ring-offset, 2px);
+  }
+}

@@ -1,0 +1,118 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. Every
+  scene below is what both bindings emit for the matching example in
+  apps/docs/examples/<framework>/sensitive/; when either changes, this file is
+  re-read against it.
+-->
+
+<!-- Hidden in a sentence: the value laid out and not painted, the mosaic over it. -->
+<section data-scene="basic">
+  <span
+    data-part="root"
+    data-reveal="toggle"
+    data-ui="sensitive"
+    style="--slotted-sensitive-offset: 4"
+    data-part-root=""
+    data-ui-sensitive=""
+    ><span aria-hidden="true" data-part="value" data-part-value="">$48,213.07</span
+    ><button
+      aria-label="Show balance"
+      aria-pressed="false"
+      data-part="mask"
+      data-part-mask=""
+      type="button"
+    ></button
+  ></span>
+</section>
+
+<!-- Part of a value: the first is revealed, the second still hidden. -->
+<section data-scene="partial">
+  <span
+    data-part="root"
+    data-reveal="toggle"
+    data-ui="sensitive"
+    style="--slotted-sensitive-offset: 1"
+    data-part-root=""
+    data-ui-sensitive=""
+    ><span aria-hidden="true" data-part="value" data-part-value="">4242 4242 4242</span
+    ><button
+      aria-label="Show card number"
+      aria-pressed="false"
+      data-part="mask"
+      data-part-mask=""
+      type="button"
+    ></button
+  ></span>
+  <span
+    data-part="root"
+    data-reveal="toggle"
+    data-ui="sensitive"
+    style="--slotted-sensitive-offset: 3"
+    data-part-root=""
+    data-ui-sensitive=""
+    ><span aria-hidden="true" data-part="value" data-part-value="">51HxQ2eLkd83JsPq0Z</span
+    ><button
+      aria-label="Show live secret key"
+      aria-pressed="false"
+      data-part="mask"
+      data-part-mask=""
+      type="button"
+    ></button
+  ></span>
+</section>
+
+<!-- Toned text: the mosaic takes the ink of the text around it. -->
+<section data-scene="tone">
+  <span
+    data-part="root"
+    data-reveal="toggle"
+    data-ui="sensitive"
+    style="--slotted-sensitive-offset: 4"
+    data-part-root=""
+    data-ui-sensitive=""
+    ><span aria-hidden="true" data-part="value" data-part-value="">$18,240.00</span
+    ><button
+      aria-label="Show overdue total"
+      aria-pressed="false"
+      data-part="mask"
+      data-part-mask=""
+      type="button"
+    ></button
+  ></span>
+  <span
+    data-part="root"
+    data-reveal="toggle"
+    data-ui="sensitive"
+    style="--slotted-sensitive-offset: 5"
+    data-part-root=""
+    data-ui-sensitive=""
+    ><span aria-hidden="true" data-part="value" data-part-value="">$96,410.55</span
+    ><button
+      aria-label="Show collected total"
+      aria-pressed="false"
+      data-part="mask"
+      data-part-mask=""
+      type="button"
+    ></button
+  ></span>
+</section>
+
+<!-- reveal="hold": the mask is still a toggle button, revealed while held. -->
+<section data-scene="hold">
+  <span
+    data-part="root"
+    data-reveal="hold"
+    data-ui="sensitive"
+    style="--slotted-sensitive-offset: 4"
+    data-part-root=""
+    data-ui-sensitive=""
+    ><span aria-hidden="true" data-part="value" data-part-value="">4471-09</span
+    ><button
+      aria-label="Show alarm code"
+      aria-pressed="false"
+      data-part="mask"
+      data-part-mask=""
+      type="button"
+    ></button
+  ></span>
+</section>

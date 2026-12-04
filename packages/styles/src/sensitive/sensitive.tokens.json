@@ -1,0 +1,12 @@
+[
+  "--slotted-duration-short",
+  "--slotted-easing-standard",
+  "--slotted-focus-ring-color",
+  "--slotted-focus-ring-width",
+  "--slotted-sensitive-ink",
+  "--slotted-sensitive-offset",
+  "--slotted-sensitive-radius",
+  "--slotted-sensitive-ring-offset",
+  "--slotted-sensitive-spot",
+  "--slotted-sensitive-spot-hover"
+]
