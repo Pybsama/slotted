@@ -1,3 +1,13 @@
+export { amountTone, formatAmount } from './amount-display';
+export type {
+  AmountDisplay,
+  AmountDisplayPart,
+  AmountDisplayPartType,
+  AmountDisplayRequest,
+  AmountGoodWhen,
+  AmountSign,
+  AmountTone,
+} from './amount-display';
 export {
   amountFromUnit,
   createCurrencyFormat,

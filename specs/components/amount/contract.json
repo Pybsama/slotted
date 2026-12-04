@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 5,
+  "family": "amount",
+  "ui": "amount",
+  "catalog": {
+    "group": "Data display",
+    "summary": "Sum of money in one currency, formatted by locale."
+  },
+  "axes": {
+    "size": ["inherit", "sm", "md", "lg", "xl"],
+    "emphasis": ["none", "integer"],
+    "goodWhen": ["none", "up", "down"],
+    "currencyDisplay": ["symbol", "narrowSymbol", "code", "name", "none"],
+    "signDisplay": ["auto", "always", "exceptZero", "negative", "never"],
+    "currencySign": ["standard", "accounting"],
+    "notation": ["standard", "compact"],
+    "compactDisplay": ["short", "long"],
+    "unit": ["major", "minor"]
+  },
+  "messagesReason": "The family writes no word of its own. Every character it draws comes from Intl.NumberFormat in the locale in force: the currency, the separators, the compact suffix and the spoken full value; the minus sign is the mark U+2212, the same in every language.",
+  "members": {
+    "amount": {
+      "nativeElement": "data",
+      "defaults": {
+        "size": "inherit",
+        "emphasis": "none",
+        "goodWhen": "none",
+        "currencyDisplay": "symbol",
+        "signDisplay": "auto",
+        "currencySign": "standard",
+        "notation": "standard",
+        "compactDisplay": "short",
+        "unit": "major"
+      },
+      "capabilities": ["appearance", "size", "content"],
+      "states": ["default"],
+      "parts": [
+        "root",
+        "sign",
+        "currency",
+        "integer",
+        "decimal",
+        "fraction",
+        "compact",
+        "pad",
+        "full"
+      ]
+    }
+  },
+  "scenarios": {
+    "amount": [
+      "playground",
+      "currencies",
+      "sign",
+      "accounting",
+      "unit",
+      "compact",
+      "emphasis",
+      "tone",
+      "column",
+      "sizes",
+      "locale",
+      "content",
+      "composition",
+      "accessibility"
+    ]
+  }
+}
