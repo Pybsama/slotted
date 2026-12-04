@@ -15,6 +15,7 @@ import {
 } from '../floating-panel';
 import { ActionBar, ActionBarAction, ActionBarActions, ActionBarStatus } from '../action-bar';
 import { Alert, AlertActions, AlertContent, AlertDescription, AlertTitle } from '../alert';
+import { Amount } from '../amount';
 import { Badge } from '../badge';
 import {
   Breadcrumb,
@@ -1333,6 +1334,39 @@ describe.each(CASES)('the text of a %s beside its mark', (...entry) => {
     const limit = (reading.mark === 'ink' ? 1 : 0.5) + 0.05;
 
     expect(Math.abs(offset), `offset ${String(offset)}`).toBeLessThanOrEqual(limit);
+  });
+});
+
+/**
+ * Text against text (guide cases 4 and 6): under integer emphasis the currency
+ * code and the cents are a step smaller than the whole units, and all three
+ * stand on one baseline. Capitals and digits end at the baseline, so the
+ * bottom of their ink is the baseline each part was drawn on, rounded to the
+ * pixel the browser chose for it. The value has no group separator, whose
+ * comma would reach below the line.
+ */
+describe('the parts of an amount', () => {
+  it.each(FONTS)('stand on one baseline in %s', async (font) => {
+    withFace(font);
+    const { container } = render(
+      <div style={{ padding: 16 }}>
+        <Amount value={406.9} currency="USD" currencyDisplay="code" size="xl" emphasis="integer" />
+      </div>,
+    );
+
+    const offsets = await atPixelRatio(2, async () => {
+      const painted = await paint();
+      const bottom = (part: string) =>
+        inkSpan(painted, container.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect())
+          .bottom;
+      const integer = bottom('integer');
+
+      return [bottom('currency') - integer, bottom('fraction') - integer];
+    });
+
+    for (const offset of offsets) {
+      expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+    }
   });
 });
 

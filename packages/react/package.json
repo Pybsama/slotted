@@ -50,6 +50,10 @@
       "types": "./dist/types/alert/index.d.ts",
       "import": "./dist/alert.js"
     },
+    "./amount": {
+      "types": "./dist/types/amount/index.d.ts",
+      "import": "./dist/amount.js"
+    },
     "./app-shell": {
       "types": "./dist/types/app-shell/index.d.ts",
       "import": "./dist/app-shell.js"
