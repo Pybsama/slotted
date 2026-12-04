@@ -1,0 +1,30 @@
+@layer slotted.components {
+  /**
+   * ── An instant, relative to now ────────────────────────────────────────
+   *
+   * A `time` element whose words change on their own. It is text, set like
+   * the words around it: no size, no weight and no focus of its own. The words
+   * change without motion, at the instant they stop being true.
+   */
+  [data-ui-relative-time] {
+    color: var(--slotted-relative-time-color, currentcolor);
+    /* "3 hours ago" in a right-to-left sentence keeps its own order. */
+    unicode-bidi: isolate;
+    /* "3 hours" on one line and "ago" on the next reads as two facts. */
+    white-space: nowrap;
+  }
+
+  /**
+   * The weekday, date, time and zone, for the ear. Clipped rather than
+   * removed, and left out of a copy, which takes the words the eye saw.
+   */
+  [data-ui-relative-time] > [data-part-full] {
+    block-size: 1px;
+    clip-path: inset(50%);
+    inline-size: 1px;
+    overflow: hidden;
+    position: absolute;
+    user-select: none;
+    white-space: nowrap;
+  }
+}

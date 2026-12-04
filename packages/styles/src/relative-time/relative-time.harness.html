@@ -1,0 +1,141 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. The
+  instants are fixed against a clock of 2026-03-12 09:30 UTC, as the server
+  example states it; when either binding changes, this file is re-read against it.
+-->
+
+<!-- One instant three and a half hours before the stated clock, in long, short and narrow. -->
+<section data-scene="formats">
+  <time
+    data-format="long"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2026-03-12T06:00:00.000Z"
+    title="Thursday, March 12, 2026 at 6:00 AM UTC"
+    data-part-root=""
+    data-ui-relative-time=""
+    >3 hours ago<span data-part="full" data-part-full="">
+      Thursday, March 12, 2026 at 6:00 AM UTC</span
+    ></time
+  >
+  <time
+    data-format="short"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2026-03-12T06:00:00.000Z"
+    title="Thursday, March 12, 2026 at 6:00 AM UTC"
+    data-part-root=""
+    data-ui-relative-time=""
+    >3 hr. ago<span data-part="full" data-part-full="">
+      Thursday, March 12, 2026 at 6:00 AM UTC</span
+    ></time
+  >
+  <time
+    data-format="narrow"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2026-03-12T06:00:00.000Z"
+    title="Thursday, March 12, 2026 at 6:00 AM UTC"
+    data-part-root=""
+    data-ui-relative-time=""
+    >3h ago<span data-part="full" data-part-full="">
+      Thursday, March 12, 2026 at 6:00 AM UTC</span
+    ></time
+  >
+</section>
+
+<!-- Past the threshold: the date itself, with the year outside the current one. -->
+<section data-scene="absolute">
+  <time
+    data-format="long"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2026-03-12T06:00:00.000Z"
+    title="Thursday, March 12, 2026 at 6:00 AM UTC"
+    data-absolute=""
+    data-part-root=""
+    data-ui-relative-time=""
+    >Mar 12<span data-part="full" data-part-full="">
+      Thursday, March 12, 2026 at 6:00 AM UTC</span
+    ></time
+  >
+  <time
+    data-format="long"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2023-12-05T06:00:00.000Z"
+    title="Tuesday, December 5, 2023 at 6:00 AM UTC"
+    data-absolute=""
+    data-part-root=""
+    data-ui-relative-time=""
+    >Dec 5, 2023<span data-part="full" data-part-full="">
+      Tuesday, December 5, 2023 at 6:00 AM UTC</span
+    ></time
+  >
+</section>
+
+<!-- numeric="auto" writes the word the locale has; "always" writes the number. -->
+<section data-scene="numeric">
+  <time
+    data-format="long"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2026-03-11T06:00:00.000Z"
+    title="Wednesday, March 11, 2026 at 6:00 AM UTC"
+    data-part-root=""
+    data-ui-relative-time=""
+    >yesterday<span data-part="full" data-part-full="">
+      Wednesday, March 11, 2026 at 6:00 AM UTC</span
+    ></time
+  >
+  <time
+    data-format="long"
+    data-numeric="always"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2026-03-11T06:00:00.000Z"
+    title="Wednesday, March 11, 2026 at 6:00 AM UTC"
+    data-part-root=""
+    data-ui-relative-time=""
+    >1 day ago<span data-part="full" data-part-full="">
+      Wednesday, March 11, 2026 at 6:00 AM UTC</span
+    ></time
+  >
+</section>
+
+<!-- ar-EG inside a left-to-right row: the words keep their own order and digits. -->
+<section data-scene="locale">
+  <time
+    data-format="long"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    datetime="2026-03-12T06:00:00.000Z"
+    title="الخميس، ١٢ مارس ٢٠٢٦ في ٦:٠٠ ص UTC"
+    lang="ar-EG"
+    data-part-root=""
+    data-ui-relative-time=""
+    >قبل ٣ ساعات<span data-part="full" data-part-full="">
+      الخميس، ١٢ مارس ٢٠٢٦ في ٦:٠٠ ص UTC</span
+    ></time
+  >
+</section>
+
+<!-- A value that names no instant: the placeholder the application gives. -->
+<section data-scene="placeholder">
+  <time
+    data-format="long"
+    data-numeric="auto"
+    data-part="root"
+    data-ui="relative-time"
+    data-part-root=""
+    data-ui-relative-time=""
+    >—</time
+  >
+</section>

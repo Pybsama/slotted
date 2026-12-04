@@ -203,6 +203,8 @@
     "./radio-group/tokens.json": "./src/radio-group/radio-group.tokens.json",
     "./rating/rating.css": "./src/rating/rating.css",
     "./rating/tokens.json": "./src/rating/rating.tokens.json",
+    "./relative-time/relative-time.css": "./src/relative-time/relative-time.css",
+    "./relative-time/tokens.json": "./src/relative-time/relative-time.tokens.json",
     "./result-state/result-state.css": "./src/result-state/result-state.css",
     "./result-state/tokens.json": "./src/result-state/result-state.tokens.json",
     "./saved-views/saved-views.css": "./src/saved-views/saved-views.css",
