@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 5,
+  "family": "tracker",
+  "ui": "tracker",
+  "catalog": {
+    "group": "Data display",
+    "summary": "A row of blocks, one status per period."
+  },
+  "axes": {
+    "size": ["sm", "md", "lg"],
+    "status": ["success", "warning", "danger", "info", "unknown"]
+  },
+  "statusTones": {
+    "success": "success",
+    "warning": "warning",
+    "danger": "danger",
+    "info": "accent",
+    "unknown": "secondary"
+  },
+  "messages": ["success", "warning", "danger", "info", "unknown", "item", "group"],
+  "members": {
+    "tracker": {
+      "nativeElement": "div",
+      "defaults": {
+        "size": "md"
+      },
+      "capabilities": ["size", "content"],
+      "states": ["default"],
+      "parts": ["root", "header", "label", "summary", "bar", "row", "cell", "legend"]
+    }
+  },
+  "scenarios": {
+    "tracker": [
+      "playground",
+      "uptime",
+      "narrow",
+      "missing",
+      "builds",
+      "sizes",
+      "activate",
+      "locale",
+      "composition",
+      "accessibility"
+    ]
+  }
+}

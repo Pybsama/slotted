@@ -320,6 +320,10 @@
       "types": "./dist/types/tour/index.d.ts",
       "import": "./dist/tour.js"
     },
+    "./tracker": {
+      "types": "./dist/types/tracker/index.d.ts",
+      "import": "./dist/tracker.js"
+    },
     "./tree-branches": {
       "types": "./dist/types/tree-branches/index.d.ts",
       "import": "./dist/tree-branches.js"

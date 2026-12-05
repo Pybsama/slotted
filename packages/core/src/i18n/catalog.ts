@@ -88,6 +88,7 @@ import * as toastModule from './messages/toast';
 import * as toolbarModule from './messages/toolbar';
 import * as topNavigationModule from './messages/top-navigation';
 import * as tourModule from './messages/tour';
+import * as trackerModule from './messages/tracker';
 import * as transferModule from './messages/transfer';
 import * as treeModule from './messages/tree';
 import * as uploadModule from './messages/upload';
@@ -177,6 +178,7 @@ export type { ToastMessages } from './messages/toast';
 export type { ToolbarMessages } from './messages/toolbar';
 export type { TopNavigationMessages } from './messages/top-navigation';
 export type { TourMessages } from './messages/tour';
+export type { TrackerMessages } from './messages/tracker';
 export type { TransferMessages } from './messages/transfer';
 export type { TreeMessages } from './messages/tree';
 export type { UploadMessages } from './messages/upload';
@@ -266,6 +268,7 @@ export { toastMessages } from './messages/toast';
 export { toolbarMessages } from './messages/toolbar';
 export { topNavigationMessages } from './messages/top-navigation';
 export { tourMessages } from './messages/tour';
+export { trackerMessages } from './messages/tracker';
 export { transferMessages } from './messages/transfer';
 export { treeMessages } from './messages/tree';
 export { uploadMessages } from './messages/upload';
@@ -357,6 +360,7 @@ export interface SlottedMessages {
   readonly toolbar: toolbarModule.ToolbarMessages;
   readonly topNavigation: topNavigationModule.TopNavigationMessages;
   readonly tour: tourModule.TourMessages;
+  readonly tracker: trackerModule.TrackerMessages;
   readonly transfer: transferModule.TransferMessages;
   readonly tree: treeModule.TreeMessages;
   readonly upload: uploadModule.UploadMessages;
@@ -449,6 +453,7 @@ export const EN_US: SlottedMessages = {
   toolbar: toolbarModule.en,
   topNavigation: topNavigationModule.en,
   tour: tourModule.en,
+  tracker: trackerModule.en,
   transfer: transferModule.en,
   tree: treeModule.en,
   upload: uploadModule.en,

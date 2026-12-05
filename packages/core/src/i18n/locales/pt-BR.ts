@@ -90,6 +90,7 @@ import { ptBR as toast } from './pt-BR/toast';
 import { ptBR as toolbar } from './pt-BR/toolbar';
 import { ptBR as topNavigation } from './pt-BR/top-navigation';
 import { ptBR as tour } from './pt-BR/tour';
+import { ptBR as tracker } from './pt-BR/tracker';
 import { ptBR as transfer } from './pt-BR/transfer';
 import { ptBR as tree } from './pt-BR/tree';
 import { ptBR as upload } from './pt-BR/upload';
@@ -180,6 +181,7 @@ export const PT_BR: SlottedMessages = {
   toolbar,
   topNavigation,
   tour,
+  tracker,
   transfer,
   tree,
   upload,
