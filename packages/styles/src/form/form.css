@@ -292,4 +292,137 @@
       border-inline-start-color: Highlight;
     }
   }
+
+  /**
+   * ── The dialog that asks before leaving unsaved changes ────────────────
+   *
+   * The dialog is the dialog family's; the form owns its list, which reads as
+   * a receipt of what would be lost: one row per field, the label on the
+   * start side, what it was and what it is on the end side, one line each.
+   * Discard stands apart at the start of the footer, away from the two
+   * answers that keep the work.
+   */
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]:has([data-part-leave-changes])
+    > [data-part-footer]
+    > :first-child {
+    margin-inline-end: auto;
+  }
+
+  /*
+   * Narrow: one full-width column, the save on top and discard last, so no
+   * answer lands alone on a second row of the footer.
+   */
+  @container slotted-dialog (max-inline-size: 30rem) {
+    [data-ui-dialog]
+      > [data-part-viewport]
+      > [data-part-content]:has([data-part-leave-changes])
+      > [data-part-footer] {
+      align-items: stretch;
+      flex-direction: column-reverse;
+
+      > :first-child {
+        margin-inline-end: 0;
+      }
+    }
+  }
+
+  [data-part-leave-changes] {
+    background: var(--slotted-form-leave-background, var(--slotted-surface-sunken));
+    border: var(--slotted-border-width-thin) solid var(--slotted-border-subtle);
+    border-radius: var(--slotted-radius-md);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    > [data-part-leave-change] {
+      align-items: baseline;
+      column-gap: var(--slotted-space-4);
+      display: grid;
+      grid-template-columns: fit-content(50%) minmax(0, 1fr);
+      padding: var(--slotted-space-2) var(--slotted-space-3);
+      white-space: nowrap;
+    }
+
+    > [data-part-leave-change] + [data-part-leave-change] {
+      border-block-start: var(--slotted-border-width-thin) solid var(--slotted-border-subtle);
+    }
+
+    > [data-more] {
+      color: var(--slotted-text-muted);
+      display: block;
+      font-size: var(--slotted-font-size-sm);
+    }
+  }
+
+  /* Narrow: the values take a line of their own under the label, still end-aligned, before either is cut. */
+  @container slotted-dialog (max-inline-size: 30rem) {
+    [data-part-leave-changes] > [data-part-leave-change] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  [data-part-leave-change] > [data-leave-label] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Values end-aligned on one vertical line, each cut to its share of the row. */
+  [data-part-leave-change] > [data-leave-values] {
+    align-items: baseline;
+    display: flex;
+    font-variant-numeric: tabular-nums;
+    gap: var(--slotted-space-2);
+    justify-content: end;
+    min-inline-size: 0;
+
+    > del,
+    > ins {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    > del {
+      color: var(--slotted-text-muted);
+      flex: 0 1 auto;
+      text-decoration-thickness: 1px; /* literal: a hairline strike that does not cross out the glyphs */
+    }
+
+    > ins {
+      flex: 0 1 auto;
+      font-weight: var(--slotted-font-weight-semibold);
+      text-decoration: none;
+    }
+
+    /* An empty value is named, not struck: nothing was there to cross out. */
+    > [data-empty] {
+      color: var(--slotted-text-muted);
+      font-style: italic;
+      font-weight: inherit;
+      text-decoration: none;
+    }
+
+    > [data-leave-arrow] {
+      color: var(--slotted-text-muted);
+      flex: none;
+    }
+
+    /* The arrow points from the old value to the new one in either reading direction. */
+    > [data-leave-arrow]:dir(rtl) {
+      scale: -1 1;
+    }
+  }
+
+  /* Reserved: the dialog never grows when a save fails. */
+  [data-part-leave-error] {
+    color: var(--slotted-tone-danger-text);
+    font-size: var(--slotted-font-size-sm);
+    margin: var(--slotted-space-3) 0 0;
+    min-block-size: 1lh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }

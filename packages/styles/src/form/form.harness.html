@@ -439,3 +439,220 @@
     </div>
   </form>
 </section>
+
+<!-- The leave dialog: each change on one line, the old value struck, an empty one named, the error line held empty. Read while open; it holds a layer, so it declares data-fixed. -->
+<section data-scene="leave" data-fixed>
+  <div
+    data-full-screen="never"
+    data-modal=""
+    data-mount="active"
+    data-outside-press="none"
+    data-part="root"
+    data-placement="center"
+    data-presentation="dialog"
+    data-scroll="content"
+    data-size="sm"
+    data-surface="panel"
+    data-tone="danger"
+    data-ui="dialog"
+    data-part-root=""
+    data-ui-dialog=""
+    data-open=""
+    style="--slotted-layer-depth: 0"
+  >
+    <div data-part="backdrop" data-part-backdrop=""></div>
+    <div data-part="viewport" data-part-viewport="">
+      <div
+        aria-modal="true"
+        data-part="content"
+        id="_form-leave-R_5_trigger-content"
+        role="alertdialog"
+        data-part-content=""
+        aria-describedby="_form-leave-R_5_description"
+        aria-labelledby="_form-leave-R_5_title"
+      >
+        <header data-part="header" data-part-header="">
+          <h2 data-part="title" data-part-title="" id="_form-leave-R_5_title">
+            Leave without saving?
+          </h2>
+          <p data-part="description" data-part-description="" id="_form-leave-R_5_description">
+            2 changes are not saved.
+          </p>
+        </header>
+        <div data-part="body" data-part-body="">
+          <ul aria-label="Unsaved changes" data-part="leave-changes" data-part-leave-changes="">
+            <li
+              aria-label="Credit limit: 5000 to 7500"
+              data-part="leave-change"
+              data-part-leave-change=""
+            >
+              <span aria-hidden="true" data-leave-label="" title="Credit limit">Credit limit</span
+              ><span aria-hidden="true" data-leave-values=""
+                ><del title="5000">5000</del><span data-leave-arrow="">→</span
+                ><ins title="7500">7500</ins></span
+              >
+            </li>
+            <li
+              aria-label="Purchase order: Empty to PO-118"
+              data-part="leave-change"
+              data-part-leave-change=""
+            >
+              <span aria-hidden="true" data-leave-label="" title="Purchase order"
+                >Purchase order</span
+              ><span aria-hidden="true" data-leave-values=""
+                ><del data-empty="" title="Empty">Empty</del><span data-leave-arrow="">→</span
+                ><ins title="PO-118">PO-118</ins></span
+              >
+            </li>
+          </ul>
+          <p data-part="leave-error" data-part-leave-error="" role="alert"></p>
+        </div>
+        <footer data-part="footer" data-part-footer="">
+          <button
+            data-part="root"
+            data-ui="button"
+            data-tone="danger"
+            data-variant="ghost"
+            data-size="md"
+            data-justify="center"
+            type="button"
+            data-part-root=""
+            data-ui-button=""
+          >
+            <span data-part="label" data-part-label="">Discard changes</span></button
+          ><button
+            data-part="root"
+            data-ui="button"
+            data-tone="secondary"
+            data-variant="outline"
+            data-size="md"
+            data-justify="center"
+            type="button"
+            data-part-root=""
+            data-ui-button=""
+          >
+            <span data-part="label" data-part-label="">Keep editing</span></button
+          ><button
+            data-part="root"
+            data-ui="button"
+            data-tone="accent"
+            data-variant="solid"
+            data-size="md"
+            data-justify="center"
+            type="button"
+            data-part-root=""
+            data-ui-button=""
+          >
+            <span data-part="label" data-part-label="">Save and leave</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A failed save: the error line speaks in the room it always held. Read while open; it holds a layer, so it declares data-fixed. -->
+<section data-scene="leave-failed" data-fixed>
+  <div
+    data-full-screen="never"
+    data-modal=""
+    data-mount="active"
+    data-outside-press="none"
+    data-part="root"
+    data-placement="center"
+    data-presentation="dialog"
+    data-scroll="content"
+    data-size="sm"
+    data-surface="panel"
+    data-tone="danger"
+    data-ui="dialog"
+    data-part-root=""
+    data-ui-dialog=""
+    data-open=""
+    style="--slotted-layer-depth: 0"
+  >
+    <div data-part="backdrop" data-part-backdrop=""></div>
+    <div data-part="viewport" data-part-viewport="">
+      <div
+        aria-modal="true"
+        data-part="content"
+        id="_form-leave-failed-R_5_trigger-content"
+        role="alertdialog"
+        data-part-content=""
+        aria-describedby="_form-leave-failed-R_5_description"
+        aria-labelledby="_form-leave-failed-R_5_title"
+      >
+        <header data-part="header" data-part-header="">
+          <h2 data-part="title" data-part-title="" id="_form-leave-failed-R_5_title">
+            Leave without saving?
+          </h2>
+          <p
+            data-part="description"
+            data-part-description=""
+            id="_form-leave-failed-R_5_description"
+          >
+            1 change is not saved.
+          </p>
+        </header>
+        <div data-part="body" data-part-body="">
+          <ul aria-label="Unsaved changes" data-part="leave-changes" data-part-leave-changes="">
+            <li
+              aria-label="Delivery window: 8:00 to 12:00 to 13:00 to 17:00"
+              data-part="leave-change"
+              data-part-leave-change=""
+            >
+              <span aria-hidden="true" data-leave-label="" title="Delivery window"
+                >Delivery window</span
+              ><span aria-hidden="true" data-leave-values=""
+                ><del title="8:00 to 12:00">8:00 to 12:00</del><span data-leave-arrow="">→</span
+                ><ins title="13:00 to 17:00">13:00 to 17:00</ins></span
+              >
+            </li>
+          </ul>
+          <p data-part="leave-error" data-part-leave-error="" role="alert">
+            The changes could not be saved. Try again.
+          </p>
+        </div>
+        <footer data-part="footer" data-part-footer="">
+          <button
+            data-part="root"
+            data-ui="button"
+            data-tone="danger"
+            data-variant="ghost"
+            data-size="md"
+            data-justify="center"
+            type="button"
+            data-part-root=""
+            data-ui-button=""
+          >
+            <span data-part="label" data-part-label="">Discard changes</span></button
+          ><button
+            data-part="root"
+            data-ui="button"
+            data-tone="secondary"
+            data-variant="outline"
+            data-size="md"
+            data-justify="center"
+            type="button"
+            data-part-root=""
+            data-ui-button=""
+          >
+            <span data-part="label" data-part-label="">Keep editing</span></button
+          ><button
+            data-part="root"
+            data-ui="button"
+            data-tone="accent"
+            data-variant="solid"
+            data-size="md"
+            data-justify="center"
+            type="button"
+            data-part-root=""
+            data-ui-button=""
+          >
+            <span data-part="label" data-part-label="">Save and leave</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+  </div>
+</section>
