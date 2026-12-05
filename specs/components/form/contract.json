@@ -81,7 +81,20 @@
     "errors.max",
     "errors.minlength",
     "errors.maxlength",
-    "errors.pattern"
+    "errors.pattern",
+    "leave.title",
+    "leave.description",
+    "leave.changes",
+    "leave.change",
+    "leave.more",
+    "leave.empty",
+    "leave.on",
+    "leave.off",
+    "leave.secret",
+    "leave.stay",
+    "leave.discard",
+    "leave.save",
+    "leave.saveFailed"
   ],
   "imperative": ["validate", "submit", "reset", "focusFirstError"],
   "stateAttributes": {
@@ -125,7 +138,10 @@
         "summary-list",
         "summary-item",
         "actions",
-        "aside"
+        "aside",
+        "leave-changes",
+        "leave-change",
+        "leave-error"
       ]
     }
   },
@@ -140,6 +156,7 @@
       "states",
       "content",
       "composition",
+      "leave",
       "accessibility"
     ]
   }

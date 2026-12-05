@@ -164,7 +164,7 @@ test('names when validation runs, and lets it be turned off', () => {
   assert.equal(member.defaults.validate, 'submit');
 });
 
-test('draws seven parts, and no message family of its own', () => {
+test('draws ten parts, and no message family of its own', () => {
   assert.deepEqual(Object.keys(contract.members), ['form']);
   assert.deepEqual(member.parts, [
     'root',
@@ -174,6 +174,9 @@ test('draws seven parts, and no message family of its own', () => {
     'summary-item',
     'actions',
     'aside',
+    'leave-changes',
+    'leave-change',
+    'leave-error',
   ]);
   assert.ok(!member.parts.includes('field'), 'the field family owns a field');
   assert.ok(!member.parts.includes('message'), 'inline-message and alert already say a thing once');
@@ -229,6 +232,28 @@ test('declares one scenario per demonstration the reference page owes', () => {
     'states',
     'content',
     'composition',
+    'leave',
     'accessibility',
   ]);
+});
+
+/**
+ * Leaving with unsaved changes asks in an alert dialog that lists what would
+ * be lost, field by field, and offers three exits: keep editing, discard,
+ * and save before leaving.
+ */
+test('asks before leaving unsaved changes, with the changes and three exits', () => {
+  assert.equal(member.defaults.guardUnsaved, false);
+  for (const key of [
+    'title',
+    'description',
+    'changes',
+    'change',
+    'stay',
+    'discard',
+    'save',
+    'saveFailed',
+  ]) {
+    assert.ok(contract.messages.includes(`leave.${key}`), `leave.${key}`);
+  }
 });
