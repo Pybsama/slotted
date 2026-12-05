@@ -1,0 +1,54 @@
+---
+title: Tracker
+description: Draws a row of blocks, one status per period.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## A period at a glance
+
+`Tracker` in React and `slTracker` in Angular draw one block per item, oldest first, in an equal share of the width. Each item carries a `key`, a `status` (`success`, `warning`, `danger`, `info` or `unknown`), a `label` and an optional `detail`. Pointing at a block shows its label and its detail, or its status word when it has no detail. The summary is the application's figure; `trackerShare` returns the share of periods in `success` or `info` among those with a reading.
+
+## A narrow container
+
+When the row has no room for one block per item, each block stands for consecutive items and takes the worst status among them, so one failed day is never averaged away. The tooltip names the first and the last period of the block. The smallest block is 4 pixels wide, and the grouping is measured again when the container is resized.
+
+<Example name="narrow" />
+
+## Periods with no reading
+
+An item in `unknown` is drawn as an empty slot with a hairline, so a gap in monitoring never reads as a quiet day. `trackerShare` leaves it out of the share.
+
+<Example name="missing" wide />
+
+## Builds, deploys, any period
+
+A period is whatever the items are. Here each block is one build of a branch, named by its number and its result.
+
+<Example name="builds" wide />
+
+## Sizes
+
+`sm` fits a table row, `md` a card and `lg` a status page. Only the height of the blocks changes.
+
+<Example name="sizes" wide />
+
+## Opening a period
+
+`onActivate` in React, and `activatable` with `(activate)` in Angular, make each block answer a press, Enter and Space with the items it stands for. The application opens their detail: a drawer, a page or a line of text, as here.
+
+<Example name="activate" wide />
+
+## The locale names the blocks
+
+The status words come from the catalog of the locale in force. The labels, the summary and the legend are the application's, written in its language.
+
+<Example name="locale" wide />
+
+## Defaults for an application
+
+`TrackerDefaultsProvider` in React and `provideTrackerDefaults` in Angular state the size once. A tracker that states its own size still wins.
+
+<Example name="defaults" wide />
