@@ -1,0 +1,89 @@
+/*
+ * Registered as a length, so 1em resolves against the timer's font here and
+ * reaches the ring as pixels; unregistered, it would resolve against the
+ * progress indicator's own smaller control font.
+ */
+@property --_timer-ring-size {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+@layer slotted.components {
+  /**
+   * ── A countdown to a deadline, or a stopwatch ──────────────────────────
+   *
+   * The value changes every second in place: its digits are tabular, so the
+   * text keeps its width and nothing beside it moves. Its color follows the
+   * thresholds the application states, and a paused timer breathes so it is
+   * not read as running.
+   */
+  [data-ui-timer] {
+    --_ink: var(--slotted-timer-color, currentcolor);
+
+    /* The value sets the baseline, so the timer sits on its sentence's line. */
+    align-items: baseline;
+    color: var(--_ink);
+    display: inline-flex;
+    gap: var(--slotted-timer-gap, 0.375em);
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+
+  [data-ui-timer] [data-part-value] {
+    font-variant-numeric: tabular-nums;
+    transition: color var(--slotted-duration-short) var(--slotted-easing-standard);
+  }
+
+  [data-ui-timer][data-tone='warning'] {
+    --_ink: var(--slotted-timer-warning, var(--slotted-tone-warning-text));
+  }
+
+  [data-ui-timer][data-tone='danger'] {
+    --_ink: var(--slotted-timer-danger, var(--slotted-tone-danger-text));
+  }
+
+  /**
+   * The ring is drawn at the height of the text it stands beside, a cap
+   * height and a little more, so it never pushes the line apart. Its stroke is
+   * thickened in proportion, or it would read as a hairline at that size.
+   */
+  [data-ui-timer] > [data-part-ring] {
+    --_timer-ring-size: var(--slotted-timer-ring-size, 1em);
+    --slotted-progress-indicator-size: var(--_timer-ring-size);
+    --slotted-progress-indicator-stroke: var(--slotted-timer-ring-stroke, 9);
+
+    display: inline-flex;
+    flex: none;
+    /*
+     * With no text, the ring's baseline is its bottom edge, so it stands on
+     * the digits' baseline; the shift puts its centre half a cap height above
+     * it, on the centre of the digits' ink in any font, without moving the
+     * line.
+     */
+    translate: 0 calc(var(--_timer-ring-size) / 2 - 0.5cap);
+  }
+
+  /**
+   * Paused, the value fades in and out, slowly, as a stopped clock blinks.
+   * Under reduced motion it holds still, faded.
+   */
+  [data-ui-timer][data-paused] [data-part-value] {
+    animation: slotted-timer-paused
+      var(--slotted-timer-paused-period, var(--slotted-duration-loop-slow))
+      var(--slotted-easing-standard) infinite alternate;
+  }
+
+  @keyframes slotted-timer-paused {
+    to {
+      opacity: var(--slotted-timer-paused-opacity, 0.45);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-timer][data-paused] [data-part-value] {
+      animation: none;
+      opacity: var(--slotted-timer-paused-opacity, 0.45);
+    }
+  }
+}

@@ -1,0 +1,15 @@
+[
+  "--slotted-duration-loop-slow",
+  "--slotted-duration-short",
+  "--slotted-easing-standard",
+  "--slotted-timer-color",
+  "--slotted-timer-danger",
+  "--slotted-timer-gap",
+  "--slotted-timer-paused-opacity",
+  "--slotted-timer-paused-period",
+  "--slotted-timer-ring-size",
+  "--slotted-timer-ring-stroke",
+  "--slotted-timer-warning",
+  "--slotted-tone-danger-text",
+  "--slotted-tone-warning-text"
+]

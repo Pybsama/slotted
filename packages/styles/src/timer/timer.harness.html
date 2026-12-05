@@ -1,0 +1,129 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. Every
+  scene below is what both bindings emit for the matching example in
+  apps/docs/examples/<framework>/timer/; when either changes, this file is
+  re-read against it.
+-->
+
+<!-- Three deadlines against one target: neutral, then warning and danger as the time left shrinks. -->
+<section data-scene="sla">
+  <span
+    aria-label="Reply to #4821 due"
+    data-format="digital"
+    data-part="root"
+    data-ui="timer"
+    role="timer"
+    data-part-root=""
+    data-ui-timer=""
+    ><span data-part="value" data-part-value="">1:13:51</span></span
+  >
+  <span
+    aria-label="Reply to #4817 due"
+    data-format="digital"
+    data-part="root"
+    data-ui="timer"
+    role="timer"
+    data-part-root=""
+    data-ui-timer=""
+    data-tone="warning"
+    ><span data-part="value" data-part-value="">21:51</span></span
+  >
+  <span
+    aria-label="Reply to #4809 due"
+    data-format="digital"
+    data-part="root"
+    data-ui="timer"
+    role="timer"
+    data-part-root=""
+    data-ui-timer=""
+    data-tone="danger"
+    ><span data-part="value" data-part-value="">05:51</span></span
+  >
+</section>
+
+<!-- A countdown on hold: data-paused, the value breathing between full and faded. -->
+<section data-scene="paused">
+  <span
+    aria-label="Wave 12 closes in"
+    data-format="digital"
+    data-part="root"
+    data-paused=""
+    data-ui="timer"
+    role="timer"
+    data-part-root=""
+    data-ui-timer=""
+    ><span data-part="value" data-part-value="">25:00</span></span
+  >
+</section>
+
+<!-- Past the deadline: a minus sign in digits, overdue in words, data-overdue and the danger tone. -->
+<section data-scene="overdue">
+  <span
+    aria-label="Carrier pickup"
+    data-format="digital"
+    data-part="root"
+    data-ui="timer"
+    role="timer"
+    data-part-root=""
+    data-ui-timer=""
+    data-complete=""
+    data-overdue=""
+    data-tone="danger"
+    ><span data-part="value" data-part-value="">−12:06</span></span
+  >
+  <span
+    aria-label="Carrier pickup"
+    data-format="words"
+    data-part="root"
+    data-ui="timer"
+    role="timer"
+    data-part-root=""
+    data-ui-timer=""
+    data-complete=""
+    data-overdue=""
+    data-tone="danger"
+    ><span data-part="value" data-part-value="">12 min 6 sec overdue</span></span
+  >
+</section>
+
+<!-- A ring before the value, at the height of the text, draining with the share left. -->
+<section data-scene="ring">
+  <span
+    aria-label="Approve within"
+    data-format="digital"
+    data-part="root"
+    data-ui="timer"
+    role="timer"
+    data-part-root=""
+    data-ui-timer=""
+    ><span aria-hidden="true" data-part="ring" data-part-ring=""
+      ><span
+        aria-hidden="true"
+        data-part="root"
+        data-part-root=""
+        data-shape="circular"
+        data-size="sm"
+        data-tone="accent"
+        data-ui="progress-indicator"
+        data-ui-progress-indicator=""
+        style="--slotted-progress-indicator-percent: 99.99"
+        ><svg aria-hidden="true" focusable="false" viewBox="0 0 48 48">
+          <circle
+            cx="24"
+            cy="24"
+            data-part="track"
+            data-part-track=""
+            pathLength="100"
+            r="20"
+          ></circle>
+          <circle
+            cx="24"
+            cy="24"
+            data-part="indicator"
+            data-part-indicator=""
+            pathLength="100"
+            r="20"
+          ></circle></svg></span></span
+    ><span data-part="value" data-part-value="">01:00</span></span
+  >
+</section>

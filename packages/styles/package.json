@@ -271,6 +271,8 @@
     "./time-range-picker/tokens.json": "./src/time-range-picker/time-range-picker.tokens.json",
     "./timeline/timeline.css": "./src/timeline/timeline.css",
     "./timeline/tokens.json": "./src/timeline/timeline.tokens.json",
+    "./timer/timer.css": "./src/timer/timer.css",
+    "./timer/tokens.json": "./src/timer/timer.tokens.json",
     "./toast/toast.css": "./src/toast/toast.css",
     "./toast/tokens.json": "./src/toast/toast.tokens.json",
     "./toggle-group/toggle-group.css": "./src/toggle-group/toggle-group.css",
