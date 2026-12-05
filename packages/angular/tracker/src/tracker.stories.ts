@@ -94,7 +94,7 @@ class TrackerActivateDemo {
   imports: [...PARTS],
   providers: [provideSlotted({ locale: 'pt-BR', catalogs: { 'pt-BR': PT_BR } })],
   template: `<div slTracker [items]="month" lang="pt-BR">
-    <div slTrackerHeader><span slTrackerLabel>Português</span></div>
+    <div slTrackerHeader><span slTrackerLabel>pt-BR</span></div>
     <div slTrackerBar></div>
   </div>`,
 })
@@ -242,7 +242,7 @@ export const Locale: Story = {
     template: scene(
       'Two locales',
       'The pt-BR blocks are named in Portuguese.',
-      `<div slTracker [items]="month"><div slTrackerHeader><span slTrackerLabel>English</span></div><div slTrackerBar></div></div><sb-tracker-in-portuguese></sb-tracker-in-portuguese>`,
+      `<div slTracker [items]="month"><div slTrackerHeader><span slTrackerLabel>en-US</span></div><div slTrackerBar></div></div><sb-tracker-in-portuguese></sb-tracker-in-portuguese>`,
     ),
   }),
 };

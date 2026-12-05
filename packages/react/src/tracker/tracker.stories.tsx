@@ -259,14 +259,14 @@ export const Locale: Story = {
     <Scene label={'Two locales'} note={'The pt-BR blocks are named in Portuguese.'}>
       <Tracker items={MONTH}>
         <TrackerHeader>
-          <TrackerLabel>English</TrackerLabel>
+          <TrackerLabel>en-US</TrackerLabel>
         </TrackerHeader>
         <TrackerBar />
       </Tracker>
       <SlottedProvider locale="pt-BR" catalogs={{ 'pt-BR': PT_BR }}>
         <Tracker items={MONTH} lang="pt-BR">
           <TrackerHeader>
-            <TrackerLabel>Português</TrackerLabel>
+            <TrackerLabel>pt-BR</TrackerLabel>
           </TrackerHeader>
           <TrackerBar />
         </Tracker>

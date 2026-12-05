@@ -28,17 +28,17 @@ const UPTIME = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
 }).format(trackerShare(DAYS) ?? 0);
 
-/* The application writes the labels in its language; the status words come from the catalog. */
+/* The dates come from Intl in the locale; the status words come from the catalog. */
 export default function TrackerLocale() {
   return (
     <SlottedProvider locale="pt-BR" catalogs={{ 'pt-BR': PT_BR }}>
       <Tracker items={DAYS} lang="pt-BR">
         <TrackerHeader>
-          <TrackerLabel>API de pedidos</TrackerLabel>
-          <TrackerSummary>{UPTIME} disponível</TrackerSummary>
+          <TrackerLabel>Northwind</TrackerLabel>
+          <TrackerSummary>{UPTIME}</TrackerSummary>
         </TrackerHeader>
         <TrackerBar />
-        <TrackerLegend start="há 30 dias" end="Hoje" />
+        <TrackerLegend start={DAYS[0]!.label} end={DAYS.at(-1)!.label} />
       </Tracker>
     </SlottedProvider>
   );

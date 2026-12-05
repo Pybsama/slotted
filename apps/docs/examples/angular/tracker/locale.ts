@@ -29,7 +29,7 @@ const UPTIME = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 1,
 }).format(trackerShare(DAYS) ?? 0);
 
-/* The application writes the labels in its language; the status words come from the catalog. */
+/* The dates come from Intl in the locale; the status words come from the catalog. */
 @Component({
   selector: 'app-tracker-locale',
   imports: [
@@ -44,15 +44,17 @@ const UPTIME = new Intl.NumberFormat('pt-BR', {
   template: `
     <div slTracker [items]="days" lang="pt-BR">
       <div slTrackerHeader>
-        <span slTrackerLabel>API de pedidos</span>
-        <span slTrackerSummary>{{ uptime }} disponível</span>
+        <span slTrackerLabel>Northwind</span>
+        <span slTrackerSummary>{{ uptime }}</span>
       </div>
       <div slTrackerBar></div>
-      <div slTrackerLegend start="há 30 dias" end="Hoje"></div>
+      <div slTrackerLegend [start]="start" [end]="end"></div>
     </div>
   `,
 })
 export class TrackerLocale {
   protected readonly days = DAYS;
   protected readonly uptime = UPTIME;
+  protected readonly start = DAYS[0]!.label;
+  protected readonly end = DAYS.at(-1)!.label;
 }
