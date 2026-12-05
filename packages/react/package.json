@@ -434,6 +434,10 @@
       "types": "./dist/types/sensitive/index.d.ts",
       "import": "./dist/sensitive.js"
     },
+    "./session-timeout": {
+      "types": "./dist/types/session-timeout/index.d.ts",
+      "import": "./dist/session-timeout.js"
+    },
     "./side-navigation": {
       "types": "./dist/types/side-navigation/index.d.ts",
       "import": "./dist/side-navigation.js"

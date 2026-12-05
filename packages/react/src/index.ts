@@ -97,6 +97,7 @@ export * from './section';
 export * from './segmented-control';
 export * from './select';
 export * from './sensitive';
+export * from './session-timeout';
 export * from './side-navigation';
 export * from './skeleton';
 export * from './slider';
