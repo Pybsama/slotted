@@ -123,6 +123,7 @@ export * from './toggle-group';
 export * from './toolbar';
 export * from './tooltip';
 export * from './top-navigation';
+export * from './tracker';
 export * from './tree';
 export * from './typography';
 export * from './upload';

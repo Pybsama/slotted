@@ -152,6 +152,14 @@ import { Timeline, TimelineItem } from '../timeline';
 import { Toggle } from '../toggle';
 import { ToggleGroup, ToggleGroupItem } from '../toggle-group';
 import { Toolbar } from '../toolbar';
+import {
+  Tracker,
+  TrackerBar,
+  TrackerHeader,
+  TrackerLabel,
+  TrackerLegend,
+  TrackerSummary,
+} from '../tracker';
 import { Transfer } from '../transfer';
 import { Tree, TreeNode } from '../tree';
 import { Wizard, WizardStep } from '../wizard';
@@ -1456,6 +1464,55 @@ describe('a sensitive value inside a sentence', () => {
     });
 
     expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+  });
+});
+
+/**
+ * Text against text (guide case 4): the label of a tracker and its summary
+ * stand on one baseline, even when the application draws the label larger,
+ * and the words of the legend start and end where the bar does. "HEH" and
+ * "980" are capitals and digits, which end at the baseline.
+ */
+describe('the header and legend of a tracker', () => {
+  const items = Array.from({ length: 30 }, (_, index) => ({
+    key: String(index),
+    status: 'success' as const,
+    label: String(index),
+  }));
+
+  it.each(FONTS)('stand on the baseline and the ends of the bar in %s', async (font) => {
+    withFace(font);
+    const { container } = render(
+      <div style={{ padding: 16, inlineSize: 320 }}>
+        <Tracker items={items}>
+          <TrackerHeader>
+            <TrackerLabel style={{ fontSize: 20 }}>HEH</TrackerLabel>
+            <TrackerSummary>980</TrackerSummary>
+          </TrackerHeader>
+          <TrackerBar />
+          <TrackerLegend start="HEH" end="HEH" />
+        </Tracker>
+      </div>,
+    );
+
+    const [baseline, start, end] = await atPixelRatio(2, async () => {
+      const painted = await paint();
+      const bottom = (part: string) =>
+        inkSpan(painted, container.querySelector(`[data-part="${part}"]`)!.getBoundingClientRect())
+          .bottom;
+      const legend = container.querySelectorAll('[data-part="legend"] > span');
+      const cells = container.querySelectorAll('[data-part="cell"]');
+
+      return [
+        bottom('summary') - bottom('label'),
+        textBox(legend[0]!, true).left - cells[0]!.getBoundingClientRect().left,
+        cells[cells.length - 1]!.getBoundingClientRect().right - textBox(legend[1]!, true).right,
+      ];
+    });
+
+    expect(Math.abs(baseline!), `baseline ${baseline!.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+    expect(Math.abs(start!), `start ${start!.toFixed(2)}`).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(end!), `end ${end!.toFixed(2)}`).toBeLessThanOrEqual(0.5);
   });
 });
 

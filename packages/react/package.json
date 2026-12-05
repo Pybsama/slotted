@@ -558,6 +558,10 @@
       "types": "./dist/types/transfer/index.d.ts",
       "import": "./dist/transfer.js"
     },
+    "./tracker": {
+      "types": "./dist/types/tracker/index.d.ts",
+      "import": "./dist/tracker.js"
+    },
     "./tree": {
       "types": "./dist/types/tree/index.d.ts",
       "import": "./dist/tree.js"
