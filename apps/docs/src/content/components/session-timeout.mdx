@@ -1,0 +1,50 @@
+---
+title: Session timeout
+description: Warns before a session ends for inactivity, with a dial of the time left.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## After inactivity
+
+`SessionTimeout` in React and `sl-session-timeout` in Angular watch the pointer, the keyboard, the wheel and scrolling. After `idleTimeout` milliseconds without any of them, an alert dialog opens for `warningDuration`, one minute by default and never less than 20 seconds. Activity before the warning starts the idle time again; activity during the warning does not dismiss it. "Stay signed in" holds the focus and renews the session, as Escape does. "Sign out" ends it. `onExpire` in React and `(expire)` in Angular receive why the session ended: `timeout`, `signOut`, or `elsewhere`.
+
+The examples on this page compress the times: the warning opens after 10 seconds and lasts 20.
+
+## The dial
+
+Sixty ticks surround the digits, one for each second of a minute's face. The ticks still lit are the share of the warning left, and the dial empties clockwise from twelve. The next tick to go out is longer and heavier. With 30% of the warning left, and no later than 15 seconds before the end, dial and digits turn to the warning tone; the last 10 seconds are in the danger tone. `warnAt` and `dangerAt` move those points, and `format="words"` writes the time left in words.
+
+## A server deadline
+
+`expiresAt` is the end the server gives the session, such as the expiry of a token. The warning opens ahead of it whatever the activity. The renewal, `onExtend` in React and `extendSession` in Angular, returns the new deadline.
+
+<Example name="deadline" wide />
+
+## A renewal that fails
+
+While the renewal runs, "Stay signed in" shows that it is loading, "Sign out" waits and the dial fades. A rejected renewal keeps the warning open and fills the error line, which holds its height from the start, so the dialog does not grow.
+
+<Example name="renew" wide />
+
+## Across tabs
+
+Tabs of one origin share the session on a broadcast channel, `slotted-session` by default. Activity in one tab counts in all of them, a renewal in one renews all, and signing out in one ends all, with `elsewhere` as the reason in the others. `channel={null}` keeps the session to one tab. Open this page in a second tab, sign in to the example in both, and leave one alone.
+
+<Example name="tabs" wide />
+
+## The locale writes the words
+
+Every word comes from the catalog of the locale in force: the title, the description, the caption, the buttons, the error and the announcements. `messages` lays the application's own words over the catalog.
+
+<Example name="locale" wide />
+
+## An own look
+
+The default warning is one composition of parts. In React, children of `SessionTimeout` replace it: `SessionTimeoutTimer`, `SessionTimeoutDial`, `SessionTimeoutTitle`, `SessionTimeoutDescription`, `SessionTimeoutError`, `SessionTimeoutStay` and `SessionTimeoutSignOut`, laid out with the dialog's own parts and any markup of the application. Each part brings the catalog's words and its behavior, and `useSessionTimeoutContext()` reads the session for anything else. In Angular, `slSessionWatch` on an alert dialog of the application opens it for the warning and answers its buttons. The parts and the template read the session from `#session="slSessionWatch"`.
+
+<Example name="custom" wide />
+
+Without any dialog, `useSessionTimeout()` in React and `slSessionWatch` on any element in Angular give the session alone: its phase, its end, whether a renewal runs or failed, and `extend()` and `signOut()`. Both say the time left to assistive technology, so a warning drawn by the application stays audible.
