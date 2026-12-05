@@ -117,6 +117,7 @@ export * from './time-field';
 export * from './time-picker';
 export * from './time-range-picker';
 export * from './timeline';
+export * from './timer';
 export * from './toast';
 export * from './toggle';
 export * from './toggle-group';

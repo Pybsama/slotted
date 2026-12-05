@@ -3,7 +3,7 @@ import { setFilter } from '@slotted/core/filter';
 import { emptyGridView, serializeGridView } from '@slotted/core/grid';
 import { render } from '@testing-library/react';
 import { useEffect } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { ActionSheet, ActionSheetContent, ActionSheetItem, ActionSheetList } from '../action-sheet';
@@ -160,6 +160,7 @@ import {
   TrackerLegend,
   TrackerSummary,
 } from '../tracker';
+import { Timer, TimerRing } from '../timer';
 import { Transfer } from '../transfer';
 import { Tree, TreeNode } from '../tree';
 import { Wizard, WizardStep } from '../wizard';
@@ -1464,6 +1465,43 @@ describe('a sensitive value inside a sentence', () => {
     });
 
     expect(Math.abs(offset), `offset ${offset.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+  });
+});
+
+/**
+ * Text against text and mark against text (guide cases 4 and 1): a timer's
+ * digits stand on the baseline of the sentence it sits in, and its ring is
+ * centred on the digits' ink, not on the line box.
+ */
+describe('a timer with a ring inside a sentence', () => {
+  it.each(FONTS)('keeps the baseline and centres the ring in %s', async (font) => {
+    withFace(font);
+    const { container } = render(
+      <div
+        style={{ padding: 16, fontSize: 20, '--slotted-tone-accent-text': '#000' } as CSSProperties}
+      >
+        <span data-testid="words">PAID</span>{' '}
+        <Timer duration={300_000} defaultRunning={false}>
+          <TimerRing />
+        </Timer>
+      </div>,
+    );
+
+    const [baseline, centre] = await atPixelRatio(2, async () => {
+      const painted = await paint();
+      const ink = (selector: string) =>
+        inkSpan(painted, container.querySelector(selector)!.getBoundingClientRect());
+      const value = ink('[data-part="value"]');
+      const ring = ink('[data-part="ring"]');
+
+      return [
+        value.bottom - ink('[data-testid="words"]').bottom,
+        (ring.top + ring.bottom) / 2 - (value.top + value.bottom) / 2,
+      ];
+    });
+
+    expect(Math.abs(baseline), `baseline ${baseline.toFixed(2)}`).toBeLessThanOrEqual(1.05);
+    expect(Math.abs(centre), `ring ${centre.toFixed(2)}`).toBeLessThanOrEqual(1.05);
   });
 });
 
