@@ -39,6 +39,21 @@ export interface FormSubmitRequest {
 }
 
 /** The four actions a consumer cannot express by passing a value. */
+/**
+ * A router's blocker: React Router's `useBlocker` names its state `state`,
+ * TanStack Router's names it `status`; both hold `proceed` and `reset` while
+ * a navigation is blocked.
+ */
+export interface FormLeaveBlocker {
+  readonly state?: string | undefined;
+  readonly status?: string | undefined;
+  readonly proceed?: (() => void) | undefined;
+  readonly reset?: (() => void) | undefined;
+}
+
+/** How a save asked for by the leave dialog ended. */
+export type FormSaveOutcome = 'saved' | 'invalid' | 'failed';
+
 export interface FormHandle {
   /** Runs constraint validation now and publishes what it found. */
   validate(): FormErrors;
@@ -105,10 +120,16 @@ export interface FormProps extends Omit<ComponentPropsWithRef<'form'>, 'onSubmit
   /** Where focus goes after a failed submit. Defaults to the provider, then `summary`. */
   errorFocus?: FormErrorFocus | undefined;
   /**
-   * Registers a `beforeunload` guard while anything in the form has been
-   * edited. Off by default: a guard nobody asked for is a trap.
+   * Asks before the reader leaves while anything in the form has been edited.
+   * `true` holds closing the tab, and the links and back button the reader
+   * uses (through the Navigation API), in a dialog that lists the changes. A
+   * router's blocker (`useBlocker` of React Router or TanStack Router) hands
+   * the router's own navigations to the same dialog instead. Off by default: a
+   * guard nobody asked for is a trap.
    */
-  guardUnsaved?: boolean | undefined;
+  guardUnsaved?: boolean | FormLeaveBlocker | undefined;
+  /** Called when the form goes from untouched to edited and back, as a router's blocker needs. */
+  onDirtyChange?: ((dirty: boolean) => void) | undefined;
   /** Reaches `validate()`, `submit()`, `reset()` and `focusFirstError()`. */
   handle?: Ref<FormHandle> | undefined;
   /**

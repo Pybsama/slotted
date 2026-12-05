@@ -41,6 +41,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     states: States,
     content: Content,
     composition: Composition,
+    leave: Leave,
     accessibility: Accessibility,
   }) as never;
 
@@ -423,9 +424,61 @@ export const Composition: Story = {
       <Scene
         label="Reached from outside, and guarded"
         layout="stack"
-        note="The handle reaches the four actions a value cannot express. guardUnsaved registers a beforeunload while anything has been edited — type something and try to reload the frame."
+        note="The handle reaches the four actions a value cannot express. guardUnsaved asks before leaving edited work — type something and try to reload the frame."
       >
         <Handled />
+      </Scene>
+    </Grid>
+  ),
+};
+
+function LeaveDemo({ fail }: { fail: boolean }) {
+  const [attempts, setAttempts] = useState(0);
+
+  async function handleSubmit() {
+    setAttempts((count) => count + 1);
+    await new Promise((resolve) => setTimeout(resolve, 800));
+
+    if (fail && attempts % 2 === 0) throw new Error('Network error');
+  }
+
+  return (
+    <Form guardUnsaved onSubmit={handleSubmit}>
+      <Stack gap={6}>
+        <Field>
+          <FieldLabel>Customer name</FieldLabel>
+          <TextField defaultValue="Northwind Traders" name="customer" />
+        </Field>
+        <Field>
+          <FieldLabel>Credit limit</FieldLabel>
+          <TextField defaultValue="5000" name="limit" />
+        </Field>
+      </Stack>
+      <FormActions align="between">
+        <a href="?leave=customers">Back to customers</a>
+        <Button type="submit">Save customer</Button>
+      </FormActions>
+    </Form>
+  );
+}
+
+export const Leave: Story = {
+  parameters: scenario('leave'),
+  render: () => (
+    <Grid columns={2}>
+      <Scene
+        label="Edit, then follow the link"
+        layout="stack"
+        note="The dialog lists each change with what it was and what it is. Keep editing holds the focus and answers Escape; Discard changes follows the link."
+      >
+        <LeaveDemo fail={false} />
+      </Scene>
+      <Scene
+        label="The first save fails"
+        layout="stack"
+        note="Save and leave loads, then the error line speaks in the space it always held; the second save leaves."
+      >
+        <LeaveDemo fail />
       </Scene>
     </Grid>
   ),

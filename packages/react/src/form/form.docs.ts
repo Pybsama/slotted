@@ -78,6 +78,27 @@ const anatomy: AnatomyRow[] = [
     purpose:
       'What the form says about the whole record — a live preview, a summary in words, a help panel. From a form 75rem wide it stands beside the column of fields, --slotted-form-aside-size (20rem) wide at the end, and sticks under --slotted-page-sticky-top while the fields scroll; below that it follows in source order, so write it after the last field. With or without it, the fields, the summary and the actions stand at most --slotted-form-measure (40rem) wide.',
   },
+  {
+    part: 'leave-changes',
+    element: 'ul',
+    required: false,
+    purpose:
+      'The list the leave dialog draws under guardUnsaved: what a reader would lose, one row per edited field in document order, at most four rows and then a count of the rest. It is labelled “Unsaved changes”.',
+  },
+  {
+    part: 'leave-change',
+    element: 'li',
+    required: false,
+    purpose:
+      'One change on one line: the field’s label on the start side, the value it had struck through and the value it holds on the end side, each cut with an ellipsis rather than wrapped. A screen reader hears it as one sentence (“Credit limit: 5000 to 7500”); a password reads “Changed” and never shows a value. formChanges() of @slotted/core/form returns the same rows for a dialog of the application’s own.',
+  },
+  {
+    part: 'leave-error',
+    element: 'p[role=alert]',
+    required: false,
+    purpose:
+      'The line that says a save asked for by “Save and leave” failed. It is always there and holds one line of height, so the dialog never grows when it speaks.',
+  },
 ];
 
 const scenes: ReferenceSceneMeta[] = [
@@ -226,7 +247,7 @@ const form = useFormState();
   {
     id: 'composition',
     title: 'Setting it once, reaching past it, and guarding it',
-    note: 'The provider carries the six decisions an application takes once; the handle reaches the four actions a value cannot express; guardUnsaved registers a beforeunload while anything has been edited, which a bare form does not offer.',
+    note: 'The provider carries the six decisions an application takes once; the handle reaches the four actions a value cannot express; guardUnsaved asks before a reader leaves edited work, which a bare form does not offer.',
     snippet: defineSnippet({
       id: 'form-react-composition',
       language: 'tsx',
@@ -238,6 +259,27 @@ const form = useFormState();
 </FormDefaultsProvider>;
 
 <Button onClick={() => handle.current?.validate()}>Check fields</Button>;`,
+    }),
+  },
+  {
+    id: 'leave',
+    title: 'Leaving with unsaved changes',
+    note: 'guardUnsaved asks before a reader loses work. Closing or reloading the tab gets the browser’s own prompt. A link or the back button the reader uses is held through the Navigation API and answered in an alert dialog that lists each change, with three exits: Keep editing (focused, and Escape), Discard changes, and Save and leave, which submits the form and leaves only when the save succeeds. A navigation the application starts in code is left to its router: hand the router’s blocker to guardUnsaved, and the router’s own navigations open the same dialog.',
+    snippet: defineSnippet({
+      id: 'form-react-leave',
+      language: 'tsx',
+      label: 'Guarded by itself, or through a router’s blocker',
+      source: `<Form guardUnsaved onSubmit={save}>
+  …
+</Form>;
+
+// React Router
+const [dirty, setDirty] = useState(false);
+const blocker = useBlocker(dirty);
+
+<Form guardUnsaved={blocker} onDirtyChange={setDirty} onSubmit={save}>
+  …
+</Form>;`,
     }),
   },
   {
@@ -264,6 +306,11 @@ const events: EventRow[] = [
     name: 'onErrorsChange',
     payload: '(errors: FormErrors, request: ChangeRequest<FormErrors>)',
     when: 'Before the error map moves. The request carries the new map, the map it replaces, the reason — "submit" for validation running, "keyboard" for a field changing and dropping its own error, "clear" for a reset, "programmatic" for validate() — the originating event, and cancel(). A request for the map the family already holds is not emitted.',
+  },
+  {
+    name: 'onDirtyChange',
+    payload: '(dirty: boolean) => void',
+    when: 'When the form turns from untouched to edited, and back after a reset. A router’s blocker reads it to decide whether to block.',
   },
   {
     name: 'onSubmit',
@@ -351,10 +398,10 @@ export const REACT_FORM_DOCS = {
       ],
       [
         'guardUnsaved',
-        'boolean',
+        'boolean | FormLeaveBlocker',
         'false',
         'Form',
-        'Registers a beforeunload while anything in the form has been edited. Off by default: a page that refuses to close after one character is a trap.',
+        'Asks before the reader leaves while anything in the form has been edited: the browser’s prompt on closing the tab, and a dialog listing the changes for a link or the back button. A router’s blocker (useBlocker of React Router or TanStack Router) hands the router’s navigations to the same dialog. Off by default: a page that refuses to close after one character is a trap.',
       ],
       [
         'loading',

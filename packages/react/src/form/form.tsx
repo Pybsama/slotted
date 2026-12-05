@@ -4,7 +4,6 @@ import '@slotted/styles/form/form.css';
 import {
   collectValidity,
   hasErrors,
-  isDirty,
   mergeErrors,
   namedControls,
   normalizeErrors,
@@ -28,8 +27,10 @@ import type { FormEvent, ReactNode } from 'react';
 
 import { useMessages } from '../i18n';
 import { FormContext, useFormDefaults } from './form-context';
+import { FormLeaveDialog } from './form-leave-dialog';
 import { FormSummary } from './form-parts';
-import type { FormErrorInput, FormProps, FormRootProps } from './form.types';
+import type { FormErrorInput, FormProps, FormRootProps, FormSaveOutcome } from './form.types';
+import { useLeaveGuard } from './use-leave-guard';
 
 const sameErrors = (a: FormErrors, b: FormErrors) => {
   const names = Object.keys(a);
@@ -77,6 +78,7 @@ export function Form({
   loading = false,
   messages,
   nativeValidation,
+  onDirtyChange,
   onErrorsChange,
   onSubmit,
   ref,
@@ -113,6 +115,9 @@ export function Form({
   const [entries, setEntries] = useState<readonly FormErrorEntry[]>([]);
   /** Set when a move should be followed by the focus a failed submit moves. */
   const focusAfter = useRef(false);
+  /** The leave dialog's save, waiting for the submit it asked for to end. */
+  const saveOutcome = useRef<((outcome: FormSaveOutcome) => void) | null>(null);
+  const submitFired = useRef(false);
 
   const request = useCallback(
     (next: FormErrors, reason: ChangeReason, source: unknown) => {
@@ -186,11 +191,18 @@ export function Form({
   const submit = useCallback(
     async (event: FormEvent<HTMLFormElement>) => {
       const form = event.currentTarget;
+      const report = (outcome: FormSaveOutcome) => {
+        saveOutcome.current?.(outcome);
+        saveOutcome.current = null;
+      };
+
+      submitFired.current = true;
       setSubmitted(true);
 
       /* A second submit while one is pending is refused. */
       if (submitting) {
         event.preventDefault();
+        report('failed');
         return;
       }
 
@@ -200,11 +212,15 @@ export function Form({
       if (hasErrors(found)) {
         event.preventDefault();
         publish(found, 'submit', event);
+        report('invalid');
         return;
       }
 
       publish({}, 'submit', event);
-      if (onSubmit === undefined) return;
+      if (onSubmit === undefined) {
+        report('saved');
+        return;
+      }
 
       event.preventDefault();
       const data = new FormData(form);
@@ -217,6 +233,7 @@ export function Form({
       const answer = onSubmit(values, { event, values });
       if (!(answer instanceof Promise)) {
         if (answer !== undefined) publish(normalizeErrors(answer), 'submit', event);
+        report(answer !== undefined && hasErrors(normalizeErrors(answer)) ? 'invalid' : 'saved');
         return;
       }
 
@@ -224,6 +241,11 @@ export function Form({
       try {
         const settled = await answer;
         if (settled !== undefined) publish(normalizeErrors(settled), 'submit', event);
+        report(settled !== undefined && hasErrors(normalizeErrors(settled)) ? 'invalid' : 'saved');
+      } catch (error) {
+        /* A save the leave dialog asked for says it failed; any other rejection is the application's. */
+        if (saveOutcome.current === null) throw error;
+        report('failed');
       } finally {
         setOwnSubmitting(false);
       }
@@ -291,22 +313,28 @@ export function Form({
 
   /**
    * The guard nobody else ships. It is off by default, because a page that
-   * refuses to close after a reader typed one character is a trap, and it is
-   * removed as soon as the form is submitted or reset.
+   * refuses to close after a reader typed one character is a trap.
    */
-  useEffect(() => {
-    if (!guardUnsaved) return;
-    const form = formRef.current;
-    if (form === null) return;
+  const leave = useLeaveGuard({
+    formRef,
+    guard: guardUnsaved,
+    submitting,
+    onDirtyChange,
+    save: onSubmit === undefined ? undefined : saveForLeave,
+  });
 
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (submitting || !isDirty(form)) return;
-      event.preventDefault();
-    };
-
-    window.addEventListener('beforeunload', onBeforeUnload);
-    return () => window.removeEventListener('beforeunload', onBeforeUnload);
-  }, [guardUnsaved, submitting]);
+  function saveForLeave() {
+    return new Promise<FormSaveOutcome>((resolve) => {
+      saveOutcome.current = resolve;
+      submitFired.current = false;
+      formRef.current?.requestSubmit();
+      /* Native validation that refuses the submit fires no submit event. */
+      if (!submitFired.current) {
+        saveOutcome.current = null;
+        resolve('invalid');
+      }
+    });
+  }
 
   useImperativeHandle(
     handle,
@@ -383,6 +411,7 @@ export function Form({
           else if (ref !== null && ref !== undefined) ref.current = element;
         }}
       />
+      {guardUnsaved !== false && <FormLeaveDialog leave={leave} messages={messages} />}
     </FormContext.Provider>
   );
 }
