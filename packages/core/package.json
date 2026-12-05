@@ -248,6 +248,10 @@
       "types": "./dist/types/sensitive/index.d.ts",
       "import": "./dist/sensitive.js"
     },
+    "./session-timeout": {
+      "types": "./dist/types/session-timeout/index.d.ts",
+      "import": "./dist/session-timeout.js"
+    },
     "./slider": {
       "types": "./dist/types/slider/index.d.ts",
       "import": "./dist/slider.js"

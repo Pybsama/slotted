@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 5,
+  "family": "session-timeout",
+  "ui": "session-timeout",
+  "catalog": {
+    "group": "Feedback",
+    "summary": "Warns before an idle session ends, and extends it."
+  },
+  "messages": [
+    "title",
+    "description",
+    "timeLeft",
+    "remaining",
+    "stay",
+    "signOut",
+    "extendFailed",
+    "announcement"
+  ],
+  "stateAttributes": {
+    "loading": "data-loading"
+  },
+  "members": {
+    "sessionTimeout": {
+      "nativeElement": "div",
+      "defaults": {
+        "warningDuration": 60000,
+        "channel": "slotted-session"
+      },
+      "capabilities": ["live", "content"],
+      "states": ["default", "loading"],
+      "parts": ["root", "dial", "caption", "error"]
+    }
+  },
+  "scenarios": {
+    "sessionTimeout": [
+      "playground",
+      "idle",
+      "deadline",
+      "renew",
+      "tabs",
+      "locale",
+      "custom",
+      "accessibility"
+    ]
+  }
+}

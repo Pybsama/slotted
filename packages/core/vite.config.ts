@@ -61,6 +61,7 @@ export default defineConfig({
         recurrence: resolve(import.meta.dirname, 'src/recurrence/index.ts'),
         'scroll-spy': resolve(import.meta.dirname, 'src/scroll-spy/index.ts'),
         sensitive: resolve(import.meta.dirname, 'src/sensitive/index.ts'),
+        'session-timeout': resolve(import.meta.dirname, 'src/session-timeout/index.ts'),
         slider: resolve(import.meta.dirname, 'src/slider/index.ts'),
         sparkline: resolve(import.meta.dirname, 'src/sparkline/index.ts'),
         state: resolve(import.meta.dirname, 'src/state/index.ts'),

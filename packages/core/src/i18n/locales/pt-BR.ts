@@ -70,6 +70,7 @@ import { ptBR as savedViews } from './pt-BR/saved-views';
 import { ptBR as scrollArea } from './pt-BR/scroll-area';
 import { ptBR as select } from './pt-BR/select';
 import { ptBR as sensitive } from './pt-BR/sensitive';
+import { ptBR as sessionTimeout } from './pt-BR/session-timeout';
 import { ptBR as sideNavigation } from './pt-BR/side-navigation';
 import { ptBR as skeleton } from './pt-BR/skeleton';
 import { ptBR as sparkline } from './pt-BR/sparkline';
@@ -162,6 +163,7 @@ export const PT_BR: SlottedMessages = {
   scrollArea,
   select,
   sensitive,
+  sessionTimeout,
   sideNavigation,
   skeleton,
   sparkline,
