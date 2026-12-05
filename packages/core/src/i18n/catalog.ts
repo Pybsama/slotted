@@ -84,6 +84,7 @@ import * as timeFieldModule from './messages/time-field';
 import * as timePickerModule from './messages/time-picker';
 import * as timeRangePickerModule from './messages/time-range-picker';
 import * as timelineModule from './messages/timeline';
+import * as timerModule from './messages/timer';
 import * as toastModule from './messages/toast';
 import * as toolbarModule from './messages/toolbar';
 import * as topNavigationModule from './messages/top-navigation';
@@ -174,6 +175,7 @@ export type { TimeFieldMessages } from './messages/time-field';
 export type { TimePickerMessages } from './messages/time-picker';
 export type { TimeRangePickerMessages } from './messages/time-range-picker';
 export type { TimelineMessages } from './messages/timeline';
+export type { TimerMessages } from './messages/timer';
 export type { ToastMessages } from './messages/toast';
 export type { ToolbarMessages } from './messages/toolbar';
 export type { TopNavigationMessages } from './messages/top-navigation';
@@ -264,6 +266,7 @@ export { timeFieldMessages } from './messages/time-field';
 export { timePickerMessages } from './messages/time-picker';
 export { timeRangePickerMessages } from './messages/time-range-picker';
 export { timelineMessages } from './messages/timeline';
+export { timerMessages } from './messages/timer';
 export { toastMessages } from './messages/toast';
 export { toolbarMessages } from './messages/toolbar';
 export { topNavigationMessages } from './messages/top-navigation';
@@ -356,6 +359,7 @@ export interface SlottedMessages {
   readonly timePicker: timePickerModule.TimePickerMessages;
   readonly timeRangePicker: timeRangePickerModule.TimeRangePickerMessages;
   readonly timeline: timelineModule.TimelineMessages;
+  readonly timer: timerModule.TimerMessages;
   readonly toast: toastModule.ToastMessages;
   readonly toolbar: toolbarModule.ToolbarMessages;
   readonly topNavigation: topNavigationModule.TopNavigationMessages;
@@ -449,6 +453,7 @@ export const EN_US: SlottedMessages = {
   timePicker: timePickerModule.en,
   timeRangePicker: timeRangePickerModule.en,
   timeline: timelineModule.en,
+  timer: timerModule.en,
   toast: toastModule.en,
   toolbar: toolbarModule.en,
   topNavigation: topNavigationModule.en,

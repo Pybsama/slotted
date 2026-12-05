@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 5,
+  "family": "timer",
+  "ui": "timer",
+  "catalog": {
+    "group": "Data display",
+    "summary": "A countdown to a deadline, or a stopwatch."
+  },
+  "axes": {
+    "format": ["digital", "words"]
+  },
+  "thresholdTones": {
+    "warning": "warning",
+    "danger": "danger"
+  },
+  "messages": ["left", "overdue", "ended", "announcement"],
+  "stateAttributes": {
+    "complete": "data-complete"
+  },
+  "stateModel": {
+    "playback": {
+      "controlled": "running",
+      "uncontrolled": "defaultRunning",
+      "request": "onRunningChange",
+      "reasons": ["timeout", "programmatic"]
+    }
+  },
+  "members": {
+    "timer": {
+      "nativeElement": "span",
+      "defaults": {
+        "format": "digital",
+        "defaultRunning": true,
+        "warnAt": null,
+        "dangerAt": null
+      },
+      "capabilities": ["playback", "content"],
+      "states": ["default", "complete"],
+      "parts": ["root", "value", "ring"]
+    }
+  },
+  "scenarios": {
+    "timer": [
+      "playground",
+      "sla",
+      "otp",
+      "stopwatch",
+      "paused",
+      "overdue",
+      "background",
+      "ring",
+      "locale",
+      "composition",
+      "accessibility"
+    ]
+  }
+}

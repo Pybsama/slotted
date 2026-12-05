@@ -86,6 +86,7 @@ import { ptBR as timeField } from './pt-BR/time-field';
 import { ptBR as timePicker } from './pt-BR/time-picker';
 import { ptBR as timeRangePicker } from './pt-BR/time-range-picker';
 import { ptBR as timeline } from './pt-BR/timeline';
+import { ptBR as timer } from './pt-BR/timer';
 import { ptBR as toast } from './pt-BR/toast';
 import { ptBR as toolbar } from './pt-BR/toolbar';
 import { ptBR as topNavigation } from './pt-BR/top-navigation';
@@ -177,6 +178,7 @@ export const PT_BR: SlottedMessages = {
   timePicker,
   timeRangePicker,
   timeline,
+  timer,
   toast,
   toolbar,
   topNavigation,

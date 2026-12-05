@@ -72,6 +72,7 @@ export default defineConfig({
         'text-stream': resolve(import.meta.dirname, 'src/text-stream/index.ts'),
         ticker: resolve(import.meta.dirname, 'src/ticker/index.ts'),
         timeline: resolve(import.meta.dirname, 'src/timeline/index.ts'),
+        timer: resolve(import.meta.dirname, 'src/timer/index.ts'),
         toast: resolve(import.meta.dirname, 'src/toast/index.ts'),
         transfer: resolve(import.meta.dirname, 'src/transfer/index.ts'),
         carousel: resolve(import.meta.dirname, 'src/carousel/index.ts'),
