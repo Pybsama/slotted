@@ -69,6 +69,20 @@ Some actions cannot be a prop. React exposes `validate()`, `submit()`, `reset()`
 
 ## Unsaved changes
 
-`guardUnsaved` asks the browser to confirm leaving the page while a control holds a value that differs from its initial one. It is inactive while a submit is pending and after a reset, and is off by default: a page that refuses to close after one character is a trap. Type a note, then try to close or reload the tab.
+`guardUnsaved` asks before a reader loses work. Closing or reloading the tab gets the browser's own prompt. A link or the back button the reader uses is held through the Navigation API and answered in an alert dialog that lists each change: the field, what it was and what it is. Three exits follow: Keep editing (focused, and the answer to Escape), Discard changes, and Save and leave. The guard is inactive while a submit is pending, and off by default: a page that refuses to close after one character is a trap. Edit two fields, then follow the link.
 
-<Example name="guard" />
+<Example name="leave" />
+
+### A save that fails
+
+Save and leave submits the form and leaves only when the save succeeds. Errors from validation keep the reader editing. A rejected save (a promise from `onSubmit` in React, or the one given to `pending()` in Angular) keeps the dialog open and speaks in a line that was already there, so the dialog does not grow. The first save here fails.
+
+<Example name="leave-failed" />
+
+### Navigations of the application's router
+
+A navigation the application starts in code belongs to its router. In React, `guardUnsaved` takes the router's blocker (`useBlocker` of React Router or TanStack Router), and `onDirtyChange` tells the router when to block. In Angular, `canDeactivate: [canLeaveForm]` on the route asks the same dialog. Both open the dialog the form draws for a link. Edit a field, then press Orders.
+
+<Example name="leave-router" />
+
+For a dialog in the application's own look, `formChanges(form)` from `@slotted/core/form` returns the same rows: label, kind, value before and value after.
