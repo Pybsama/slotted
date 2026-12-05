@@ -1,0 +1,168 @@
+@layer slotted.components {
+  /**
+   * ── A row of blocks, one status per period ─────────────────────────────
+   *
+   * The header names the row and states its summary on one line, the bar
+   * draws one block per period (or per group of periods, when the width
+   * does not fit them all), and the legend writes where the period starts
+   * and ends. Every block takes an equal share of the row, so the bar is as
+   * wide as its container and the blocks never wrap.
+   */
+  [data-ui-tracker] {
+    --_gap: var(--slotted-tracker-gap, 2px);
+    --_radius: var(--slotted-tracker-radius, 2px);
+    --_cell-block: var(--slotted-tracker-cell-block-size, 2rem);
+    --_ink: var(--slotted-tracker-color, var(--slotted-text, CanvasText));
+    --_ink-muted: var(--slotted-tracker-color-muted, var(--slotted-text-muted, GrayText));
+
+    color: var(--_ink);
+    display: grid;
+    font-family: var(--slotted-font-family-sans, ui-sans-serif, system-ui, sans-serif);
+    min-inline-size: 0;
+    row-gap: var(--slotted-tracker-region-gap, var(--slotted-space-3, 0.375rem));
+  }
+
+  [data-ui-tracker][data-size='sm'] {
+    --_cell-block: var(--slotted-tracker-cell-block-size-sm, 1rem);
+  }
+
+  [data-ui-tracker][data-size='lg'] {
+    --_cell-block: var(--slotted-tracker-cell-block-size-lg, 2.75rem);
+  }
+
+  /* The name at the start and the summary at the end, on one baseline. */
+  [data-ui-tracker] > [data-part-header] {
+    align-items: baseline;
+    display: flex;
+    gap: var(--slotted-space-4, 0.5rem);
+    min-inline-size: 0;
+  }
+
+  [data-ui-tracker] [data-part-label] {
+    flex: 0 1 auto;
+    font-size: var(--slotted-font-size-sm, 0.8125rem);
+    font-weight: var(--slotted-font-weight-medium, 500);
+    line-height: var(--slotted-line-height-sm, 1.45);
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-ui-tracker] [data-part-summary] {
+    color: var(--_ink-muted);
+    flex: none;
+    font-size: var(--slotted-font-size-sm, 0.8125rem);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--slotted-line-height-sm, 1.45);
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
+
+  [data-ui-tracker] > [data-part-bar] {
+    min-inline-size: 0;
+  }
+
+  /* `--_cell-min` is read by the binding to count the blocks the row has room for. */
+  [data-ui-tracker] [data-part-row] {
+    --_cell-min: var(--slotted-tracker-cell-min, 4px);
+
+    display: flex;
+    gap: var(--_gap);
+  }
+
+  /**
+   * A block. Its tone is the status's solid fill; a period with no reading
+   * is an empty slot, the surface with a hairline, so it never reads as a
+   * quiet day.
+   */
+  [data-ui-tracker] [data-part-cell] {
+    background: var(--_fill);
+    block-size: var(--_cell-block);
+    border-radius: var(--_radius);
+    box-shadow: inset 0 0 0 var(--_edge-width, 0) var(--_edge, transparent);
+    flex: 1 1 0;
+    min-inline-size: 0;
+    outline-offset: 2px;
+    transition: opacity var(--slotted-duration-short) var(--slotted-easing-standard);
+  }
+
+  [data-ui-tracker] [data-part-cell][data-status='success'] {
+    --_fill: var(--slotted-tracker-success, var(--slotted-tone-success-solid));
+  }
+
+  [data-ui-tracker] [data-part-cell][data-status='warning'] {
+    --_fill: var(--slotted-tracker-warning, var(--slotted-tone-warning-solid));
+  }
+
+  [data-ui-tracker] [data-part-cell][data-status='danger'] {
+    --_fill: var(--slotted-tracker-danger, var(--slotted-tone-danger-solid));
+  }
+
+  [data-ui-tracker] [data-part-cell][data-status='info'] {
+    --_fill: var(--slotted-tracker-info, var(--slotted-tone-accent-solid));
+  }
+
+  [data-ui-tracker] [data-part-cell][data-status='unknown'] {
+    --_fill: var(--slotted-tracker-unknown, var(--slotted-tone-secondary-surface));
+    --_edge: var(--slotted-border-subtle);
+    --_edge-width: var(--slotted-border-width-thin, 1px);
+  }
+
+  /* Pointed at, the other blocks step back, so the one under the pointer reads alone. */
+  @media (hover: hover) {
+    [data-ui-tracker] [data-part-row]:hover > [data-part-cell]:not(:hover) {
+      opacity: var(--slotted-tracker-dimmed-opacity, 0.45);
+    }
+  }
+
+  [data-ui-tracker] [data-part-bar][data-activatable] [data-part-cell] {
+    cursor: pointer;
+  }
+
+  [data-ui-tracker] [data-part-cell]:focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color);
+  }
+
+  /* Where the period starts and ends, under the two ends of the bar. */
+  [data-ui-tracker] > [data-part-legend] {
+    color: var(--_ink-muted);
+    display: flex;
+    font-size: var(--slotted-font-size-xs, 0.75rem);
+    gap: var(--slotted-space-4, 0.5rem);
+    justify-content: space-between;
+    line-height: var(--slotted-line-height-xs, 1.4);
+    white-space: nowrap;
+  }
+
+  /**
+   * Forced colors drop every fill, so each status takes a system color of
+   * its own and the empty slot keeps its outline.
+   */
+  @media (forced-colors: active) {
+    [data-ui-tracker] [data-part-cell] {
+      forced-color-adjust: none;
+    }
+
+    [data-ui-tracker] [data-part-cell][data-status='success'] {
+      --_fill: CanvasText;
+    }
+
+    [data-ui-tracker] [data-part-cell][data-status='warning'] {
+      --_fill: Mark;
+    }
+
+    [data-ui-tracker] [data-part-cell][data-status='danger'] {
+      --_fill: Highlight;
+    }
+
+    [data-ui-tracker] [data-part-cell][data-status='info'] {
+      --_fill: LinkText;
+    }
+
+    [data-ui-tracker] [data-part-cell][data-status='unknown'] {
+      --_edge: GrayText;
+      --_fill: Canvas;
+    }
+  }
+}

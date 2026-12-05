@@ -289,6 +289,8 @@
     "./tooltip/tooltip.css": "./src/tooltip/tooltip.css",
     "./top-navigation/tokens.json": "./src/top-navigation/top-navigation.tokens.json",
     "./top-navigation/top-navigation.css": "./src/top-navigation/top-navigation.css",
+    "./tracker/tracker.css": "./src/tracker/tracker.css",
+    "./tracker/tokens.json": "./src/tracker/tracker.tokens.json",
     "./tree/tokens.json": "./src/tree/tree.tokens.json",
     "./tree/tree.css": "./src/tree/tree.css",
     "./typography/tokens.json": "./src/typography/typography.tokens.json",
