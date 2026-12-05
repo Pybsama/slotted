@@ -1,0 +1,66 @@
+---
+title: Timer
+description: Counts down to a deadline, or counts up like a stopwatch.
+---
+
+<Example name="basic" wide />
+
+<Installation />
+
+## A deadline
+
+`Timer` in React and `slTimer` in Angular count down to `deadline`, a `Date`, a number of milliseconds since the epoch, or an ISO 8601 text. The time is read from the clock, never added up from ticks, and the text changes on the second it states. Digits are tabular, so the width of the value holds while it counts. `label` names the timer for assistive technology and its announcements.
+
+## Thresholds
+
+`warnAt` and `dangerAt` take milliseconds left. Below each, the value takes the warning or the danger tone. A screen reader hears one polite announcement at each threshold and one at the end, never one per second.
+
+<Example name="sla" wide />
+
+## Past the deadline
+
+Once its deadline passes, a timer counts how late it is: a minus sign before the digits, or `overdue` in words, always in the danger tone. The first second after the deadline reads zero, with the root marked `data-complete`.
+
+<Example name="overdue" wide />
+
+## When a countdown ends
+
+`onComplete` in React and `(complete)` in Angular fire once, when the countdown reaches zero on screen. A deadline already past when the timer mounts does not fire it. Here the end enables a button, and a new deadline starts the count again.
+
+<Example name="otp" wide />
+
+## A countdown that pauses
+
+`duration` counts down a length of run time instead of a deadline. `running` makes the state controlled, and `defaultRunning` sets where an uncontrolled timer starts. Paused, the value fades in and out slowly, and stays still when the reader prefers reduced motion. At zero, a duration stops by itself, with `timeout` as the reason of the running change.
+
+<Example name="paused" wide />
+
+## A stopwatch
+
+Without `deadline` or `duration` the timer counts up while it runs. `warnAt` and `dangerAt` then take milliseconds run. In React a new `key` starts it from zero; in Angular, `reset()` on the timer exported as `slTimer` does.
+
+<Example name="stopwatch" wide />
+
+## A tab in the background
+
+A browser slows the timers of a hidden tab. The value is read from the clock, so it is right again as soon as the tab is shown.
+
+<Example name="background" wide />
+
+## A ring
+
+`TimerRing` in React and `span[slTimerRing]` in Angular draw the share of the countdown still left, at the height of the text, centred on the digits. The length must be known: a `duration`, or a `deadline` with `from`. Without it the ring draws nothing. The ring is hidden from assistive technology.
+
+<Example name="ring" />
+
+## Words and the locale
+
+`format="words"` writes the time as words, "4 min 12 sec left", from the catalog of the locale in force. Digits follow the locale's numbering system.
+
+<Example name="locale" />
+
+## Defaults for an application
+
+`TimerDefaultsProvider` in React and `provideTimerDefaults` in Angular state the format once. A timer that states its own format still wins.
+
+<Example name="defaults" wide />
