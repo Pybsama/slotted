@@ -32,6 +32,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     states: States,
     content: Content,
     composition: Composition,
+    leave: Leave,
     accessibility: Accessibility,
   }) as never;
 
@@ -357,6 +358,55 @@ export const Composition: Story = {
           'And set once for an application',
           'Two tokens carry what an application decides once: provideFormDefaults for how its forms behave, and provideFormErrorMessages for the sentence of a validator the application adds. The words come from the language in force.',
           `<form slForm validate="blur">${fields}${actions}</form>`,
+        ),
+    ),
+  }),
+};
+
+const leaveForm = (handler: string) => `<form slForm guardUnsaved (formSubmit)="${handler}">
+  <div slStack gap="6">
+    <div slField>
+      <label slFieldLabel>Customer name</label>
+      <div slTextField><input slTextFieldInput name="customer" value="Northwind Traders" /></div>
+    </div>
+    <div slField>
+      <label slFieldLabel>Credit limit</label>
+      <div slTextField><input slTextFieldInput name="limit" value="5000" /></div>
+    </div>
+  </div>
+  <div slFormActions align="between">
+    <a href="?leave=customers">Back to customers</a>
+    <button slButton type="submit">Save customer</button>
+  </div>
+</form>`;
+
+let leaveAttempts = 0;
+const wait = () => new Promise<void>((resolve) => setTimeout(resolve, 800));
+
+export const Leave: Story = {
+  parameters: scenario('leave'),
+  render: () => ({
+    props: {
+      save: () => wait(),
+      saveOnce: () => {
+        leaveAttempts += 1;
+
+        return wait().then(() => {
+          if (leaveAttempts % 2 === 1) throw new Error('Network error');
+        });
+      },
+    },
+    template: grid(
+      2,
+      scene(
+        'Edit, then follow the link',
+        'The dialog lists each change with what it was and what it is. Keep editing holds the focus and answers Escape; Discard changes follows the link.',
+        leaveForm('$event.pending(save())'),
+      ) +
+        scene(
+          'The first save fails',
+          'Save and leave loads, then the error line speaks in the space it always held; the second save leaves.',
+          leaveForm('$event.pending(saveOnce())'),
         ),
     ),
   }),

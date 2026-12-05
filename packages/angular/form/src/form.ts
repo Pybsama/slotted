@@ -21,6 +21,7 @@ import type { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { injectMessages } from '@slotted/angular/i18n';
 import {
   collectValidity,
+  createLeaveGuard,
   hasErrors,
   isDirty,
   mergeErrors,
@@ -35,6 +36,9 @@ import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 
 import { injectFormDefaults, injectFormErrorMessages, SlFormOwner } from './form-defaults';
+import { FormLeave, SlFormLeaves } from './form-leave';
+import type { FormSaveOutcome } from './form-leave';
+import { SlFormLeaveDialog } from './form-leave-dialog';
 import type {
   FormActionsAlign,
   FormErrorFocus,
@@ -160,11 +164,14 @@ export class SlFormSummary implements AfterViewInit {
   selector: 'form[slForm]',
   standalone: true,
   exportAs: 'slForm',
-  imports: [SlFormSummary],
+  imports: [SlFormLeaveDialog, SlFormSummary],
   template: `@if (showsOwnSummary()) {
       <div slFormSummary></div>
     }
-    <ng-content />`,
+    <ng-content />
+    @if (guardUnsaved()) {
+      <sl-form-leave-dialog [leave]="leave" [t]="t" />
+    }`,
   styleUrl: '../../../styles/src/form/form.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
@@ -218,8 +225,11 @@ export class SlForm implements SlFormOwner, OnInit {
    */
   readonly loading = input(false, { transform: booleanAttribute });
   /**
-   * Registers a `beforeunload` guard while anything in the form has been
-   * edited. Off by default: a guard nobody asked for is a trap.
+   * Asks before the reader leaves while anything in the form has been edited:
+   * closing the tab gets the browser's prompt; a link or the back button the
+   * reader uses (through the Navigation API), and a route left under
+   * `canDeactivate: [canLeaveForm]`, get a dialog that lists the changes. Off
+   * by default: a guard nobody asked for is a trap.
    */
   readonly guardUnsaved = input(false, { transform: booleanAttribute });
 
@@ -290,8 +300,23 @@ export class SlForm implements SlFormOwner, OnInit {
   /* The server has no window, and its document no form.elements. */
   private readonly browser = isPlatformBrowser(inject(PLATFORM_ID));
 
+  /** The held navigation, the changes it would lose and the dialog's answers. */
+  protected readonly leave: FormLeave = new FormLeave({
+    form: this.element,
+    blocks: () =>
+      this.guardUnsaved() &&
+      !this.submitting() &&
+      !this.leaveGuard?.released() &&
+      isDirty(this.element),
+    save: () => this.saveForLeave(),
+  });
+  private leaveGuard: ReturnType<typeof createLeaveGuard> | undefined;
+  /** The leave dialog's save, waiting for the submit it asked for to end. */
+  private saveOutcome: ((outcome: FormSaveOutcome) => void) | null = null;
+  private submitFired = false;
+
   constructor() {
-    if (this.browser) this.attachUnloadGuard();
+    if (this.browser) this.attachLeaveGuard();
   }
 
   ngOnInit() {
@@ -345,12 +370,14 @@ export class SlForm implements SlFormOwner, OnInit {
   }
 
   protected onSubmit(event: SubmitEvent) {
+    this.submitFired = true;
     this.submitted.set(true);
     this.readControls();
 
     if (this.submitting()) {
       /* A second submit while one is pending is refused. */
       event.preventDefault();
+      this.reportSave('failed');
       return;
     }
 
@@ -359,6 +386,7 @@ export class SlForm implements SlFormOwner, OnInit {
     if (hasErrors(found)) {
       event.preventDefault();
       this.publish(found, 'submit', event);
+      this.reportSave('invalid');
       return;
     }
 
@@ -372,21 +400,36 @@ export class SlForm implements SlFormOwner, OnInit {
       values[key] = all.length > 1 ? all : (all[0] as FormDataEntryValue);
     }
 
+    let waiting = false;
+
     this.formSubmit.emit({
       values,
       event,
-      errors: (errors) => this.publish(normalizeErrors(errors), 'submit', event),
+      errors: (errors) => {
+        this.publish(normalizeErrors(errors), 'submit', event);
+        if (hasErrors(normalizeErrors(errors))) this.reportSave('invalid');
+      },
       pending: (work) => {
+        waiting = true;
         this.ownSubmitting.set(true);
         void work
           .then((settled) => {
-            if (settled !== undefined && settled !== null) {
-              this.publish(normalizeErrors(settled), 'submit', event);
-            }
+            const answered =
+              settled === undefined || settled === null ? {} : normalizeErrors(settled);
+
+            if (settled !== undefined && settled !== null) this.publish(answered, 'submit', event);
+            this.reportSave(hasErrors(answered) ? 'invalid' : 'saved');
+          })
+          .catch((error: unknown) => {
+            /* A save the leave dialog asked for says it failed; any other rejection is the application's. */
+            if (this.saveOutcome === null) throw error;
+            this.reportSave('failed');
           })
           .finally(() => this.ownSubmitting.set(false));
       },
     });
+
+    if (!waiting) this.reportSave('saved');
   }
 
   protected onReset() {
@@ -533,15 +576,36 @@ export class SlForm implements SlFormOwner, OnInit {
    * The guard nobody else ships. It is off by default, because a page that
    * refuses to close after a reader typed one character is a trap.
    */
-  private attachUnloadGuard() {
-    const onBeforeUnload = (event: BeforeUnloadEvent) => {
-      if (!this.guardUnsaved() || this.submitting()) return;
-      if (!isDirty(this.element)) return;
-      event.preventDefault();
-    };
+  private attachLeaveGuard() {
+    this.leaveGuard = createLeaveGuard({
+      isDirty: () => this.leave.blocks(),
+      onLeave: (attempt) => this.leave.hold(attempt),
+    });
 
-    window.addEventListener('beforeunload', onBeforeUnload);
-    inject(DestroyRef).onDestroy(() => window.removeEventListener('beforeunload', onBeforeUnload));
+    const removeLeave = inject(SlFormLeaves).add(this.leave);
+
+    inject(DestroyRef).onDestroy(() => {
+      this.leaveGuard?.destroy();
+      removeLeave();
+    });
+  }
+
+  private saveForLeave() {
+    return new Promise<FormSaveOutcome>((resolve) => {
+      this.saveOutcome = resolve;
+      this.submitFired = false;
+      this.element.requestSubmit();
+      /* Native validation that refuses the submit fires no submit event. */
+      if (!this.submitFired) {
+        this.saveOutcome = null;
+        resolve('invalid');
+      }
+    });
+  }
+
+  private reportSave(outcome: FormSaveOutcome) {
+    this.saveOutcome?.(outcome);
+    this.saveOutcome = null;
   }
 }
 

@@ -80,6 +80,27 @@ const anatomy: AnatomyRow[] = [
     purpose:
       'What the form says about the whole record — a live preview, a summary in words, a help panel. From a form 75rem wide it stands beside the column of fields, --slotted-form-aside-size (20rem) wide at the end, and sticks under --slotted-page-sticky-top while the fields scroll; below that it follows in source order, so write it after the last field. With or without it, the fields, the summary and the actions stand at most --slotted-form-measure (40rem) wide.',
   },
+  {
+    part: 'leave-changes',
+    element: 'ul',
+    required: false,
+    purpose:
+      'The list the leave dialog draws under guardUnsaved: what a reader would lose, one row per edited field in document order, at most four rows and then a count of the rest. It is labelled “Unsaved changes”.',
+  },
+  {
+    part: 'leave-change',
+    element: 'li',
+    required: false,
+    purpose:
+      'One change on one line: the field’s label on the start side, the value it had struck through and the value it holds on the end side, each cut with an ellipsis rather than wrapped. A screen reader hears it as one sentence (“Credit limit: 5000 to 7500”); a password reads “Changed” and never shows a value. formChanges() of @slotted/core/form returns the same rows for a dialog of the application’s own.',
+  },
+  {
+    part: 'leave-error',
+    element: 'p[role=alert]',
+    required: false,
+    purpose:
+      'The line that says a save asked for by “Save and leave” failed. It is always there and holds one line of height, so the dialog never grows when it speaks.',
+  },
 ];
 
 const scenes: ReferenceSceneMeta[] = [
@@ -217,7 +238,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'composition',
     title: 'Setting it once, reaching past it, and guarding it',
-    note: 'Two injection tokens carry what an application decides once: how its forms behave, and the sentence of a validator the application adds. exportAs reaches the four actions a value cannot express, and guardUnsaved registers a beforeunload a bare form does not offer.',
+    note: 'Two injection tokens carry what an application decides once: how its forms behave, and the sentence of a validator the application adds. exportAs reaches the four actions a value cannot express, and guardUnsaved asks before a reader leaves edited work, which a bare form does not offer.',
     snippet: defineSnippet({
       id: 'form-angular-composition',
       language: 'ts',
@@ -228,6 +249,19 @@ const scenes: ReferenceSceneMeta[] = [
     ein: () => 'Invalid EIN.',
   }),
 ];`,
+    }),
+  },
+  {
+    id: 'leave',
+    title: 'Leaving with unsaved changes',
+    note: 'guardUnsaved asks before a reader loses work. Closing or reloading the tab gets the browser’s own prompt. A link or the back button the reader uses is held through the Navigation API, and a route left under canDeactivate: [canLeaveForm] waits the same way; both are answered in an alert dialog that lists each change, with three exits: Keep editing (focused, and Escape), Discard changes, and Save and leave, which submits the form and leaves only when the save succeeds. Save and leave reads the outcome from pending(): a rejected promise keeps the dialog open and says so.',
+    snippet: defineSnippet({
+      id: 'form-angular-leave',
+      language: 'angular',
+      label: 'A guarded form, and the route that waits for it',
+      source: `<form slForm guardUnsaved (formSubmit)="$event.pending(save($event.values))">…</form>
+
+<!-- routes: { path: 'customer/:id', component: CustomerPage, canDeactivate: [canLeaveForm] } -->`,
     }),
   },
   {
@@ -337,7 +371,7 @@ export const ANGULAR_FORM_DOCS = {
         'boolean',
         'false',
         'slForm',
-        'Registers a beforeunload while anything in the form has been edited. Off by default: a page that refuses to close after one character is a trap.',
+        'Asks before the reader leaves while anything in the form has been edited: the browser’s prompt on closing the tab, and a dialog listing the changes for a link, the back button, or a route left under canDeactivate: [canLeaveForm]. Off by default: a page that refuses to close after one character is a trap.',
       ],
       [
         'loading',

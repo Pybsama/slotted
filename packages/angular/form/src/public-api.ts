@@ -18,3 +18,6 @@ export type {
   FormValidate,
 } from './form-defaults';
 export { SlForm, SlFormSummary } from './form';
+export { canLeaveForm, FormLeave, SlFormLeaves } from './form-leave';
+export type { FormSaveOutcome } from './form-leave';
+export { SlFormLeaveChange, SlFormLeaveDialog } from './form-leave-dialog';
