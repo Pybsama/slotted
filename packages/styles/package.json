@@ -221,6 +221,8 @@
     "./select/tokens.json": "./src/select/select.tokens.json",
     "./sensitive/sensitive.css": "./src/sensitive/sensitive.css",
     "./sensitive/tokens.json": "./src/sensitive/sensitive.tokens.json",
+    "./session-timeout/session-timeout.css": "./src/session-timeout/session-timeout.css",
+    "./session-timeout/tokens.json": "./src/session-timeout/session-timeout.tokens.json",
     "./sheet/sheet.css": "./src/sheet/sheet.css",
     "./sheet/tokens.json": "./src/sheet/sheet.tokens.json",
     "./side-navigation/side-navigation.css": "./src/side-navigation/side-navigation.css",

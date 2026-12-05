@@ -1,0 +1,144 @@
+@layer slotted.components {
+  /**
+   * ── The warning of a session about to end ───────────────────────────────
+   *
+   * The dialog is the dialog family's; this sheet arranges the alert dialog
+   * whose body holds the session-timeout block, found with :has() so neither
+   * binding has to mark the panel. Time leads: a dial of sixty
+   * second-ticks around large digits, then the title and the reason, centred,
+   * then two actions of equal width. The header and the footer lose their
+   * separators, because the dial already divides the panel.
+   */
+  [data-ui-dialog]
+    > [data-part-viewport]
+    > [data-part-content]:has(> [data-part-body] > [data-ui-session-timeout]) {
+    > [data-part-body] {
+      padding-block: var(--slotted-space-7) var(--slotted-space-2);
+    }
+
+    > [data-part-footer] {
+      background: none;
+      border: 0;
+      display: grid;
+      gap: var(--slotted-space-3);
+      grid-template-columns: 1fr 1fr;
+      padding-block: var(--slotted-space-2) var(--slotted-space-6);
+    }
+  }
+
+  [data-ui-session-timeout][data-part-root] {
+    display: grid;
+    justify-items: center;
+    row-gap: var(--slotted-space-2);
+    text-align: center;
+
+    > [data-part-title] {
+      font-size: var(--slotted-font-size-lg);
+      font-weight: var(--slotted-font-weight-semibold);
+      margin: 0;
+    }
+
+    /* Descendant, not child: a binding may wrap the timer in a box-less element. */
+    [data-ui-timer] {
+      margin-block-end: var(--slotted-space-4);
+    }
+
+    > [data-part-description] {
+      color: var(--slotted-text-muted);
+      margin: 0 0 var(--slotted-space-2);
+      max-inline-size: 32ch;
+    }
+  }
+
+  /*
+   * A timer that holds the dial becomes the dial, wherever it is composed: a
+   * whole-pixel square in which the ticks, the digits and the caption share
+   * one cell. The tone of the ticks follows the timer's own thresholds.
+   */
+  [data-ui-timer]:has(> [data-part-dial]) {
+    --_tone: var(--slotted-session-timeout-tone, var(--slotted-tone-accent-solid));
+
+    block-size: var(
+      --slotted-session-timeout-dial-size,
+      144px
+    ); /* literal: the focal point, a whole-pixel square */
+    display: grid;
+    inline-size: var(--slotted-session-timeout-dial-size, 144px); /* literal: see block-size */
+    place-items: center;
+    position: relative;
+
+    &[data-tone='warning'] {
+      --_tone: var(--slotted-session-timeout-warning, var(--slotted-tone-warning-solid));
+    }
+
+    &[data-tone='danger'] {
+      --_tone: var(--slotted-session-timeout-danger, var(--slotted-tone-danger-solid));
+    }
+
+    > [data-part-value] {
+      font-size: var(--slotted-session-timeout-value-size, var(--slotted-font-size-3xl));
+      font-weight: var(--slotted-font-weight-semibold);
+      letter-spacing: -0.02em; /* literal: large digits tighten */
+      line-height: 1;
+      translate: 0 -9px; /* literal: lifts the digits so digits and caption centre together */
+    }
+  }
+
+  [data-ui-timer] > [data-part-dial] {
+    inset: 0;
+    position: absolute;
+
+    > svg {
+      block-size: 100%;
+      display: block;
+      inline-size: 100%;
+    }
+
+    line {
+      stroke: var(--slotted-border-subtle);
+      stroke-linecap: round;
+      stroke-width: 2;
+      transition: stroke var(--slotted-duration-short) var(--slotted-easing-standard);
+    }
+
+    line[data-major] {
+      stroke-width: 2.5; /* literal: the five-second marks read heavier */
+    }
+
+    line[data-on] {
+      stroke: var(--_tone);
+    }
+
+    /* The tick that goes out next is longer and heavier: the hand of the dial. */
+    line[data-head] {
+      stroke-width: 3; /* literal: the hand reads heaviest */
+    }
+
+    > [data-part-caption] {
+      color: var(--slotted-text-muted);
+      font-size: var(--slotted-font-size-xs);
+      inset-block-start: calc(50% + 4px); /* literal: under the lifted digits */
+      inset-inline: 0;
+      letter-spacing: 0.06em; /* literal: spaced capitals */
+      position: absolute;
+      text-transform: uppercase;
+    }
+  }
+
+  /* While the application renews the session, the dial steps back. */
+  [data-ui-session-timeout][data-loading] [data-ui-timer] {
+    opacity: var(--slotted-session-timeout-loading-opacity, 0.55);
+    transition: opacity var(--slotted-duration-short) var(--slotted-easing-standard);
+  }
+
+  /* Reserved: the dialog never grows when a renewal fails. */
+  [data-ui-session-timeout] > [data-part-error] {
+    color: var(--slotted-session-timeout-error-color, var(--slotted-tone-danger-text));
+    font-size: var(--slotted-font-size-sm);
+    max-inline-size: 100%;
+    min-block-size: 1lh;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
