@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 5,
+  "family": "phone-field",
+  "ui": "phone-field",
+  "catalog": {
+    "group": "Forms",
+    "summary": "Phone number with its country, kept in E.164."
+  },
+  "composes": {
+    "frame": "text-field",
+    "countries": "select"
+  },
+  "axes": {
+    "size": ["sm", "md", "lg"],
+    "variant": ["outline", "subtle", "plain"]
+  },
+  "messages": ["country", "countryDetected", "empty", "preferred", "allCountries", "search"],
+  "keyboard": [],
+  "stateModel": {
+    "value": {
+      "controlled": "value",
+      "uncontrolled": "defaultValue",
+      "request": "onValueChange",
+      "reasons": ["keyboard", "clear", "programmatic"]
+    },
+    "selection": {
+      "controlled": "country",
+      "uncontrolled": "defaultCountry",
+      "request": "onCountryChange",
+      "reasons": ["pointer", "keyboard", "programmatic"]
+    }
+  },
+  "stateAttributes": {
+    "disabled": "data-disabled",
+    "invalid": "data-invalid",
+    "readonly": "data-readonly"
+  },
+  "dataAttributes": {
+    "data-country": "the root and the country part carry the ISO code of the country in force"
+  },
+  "phone": {
+    "module": "@slotted/core/phone",
+    "peers": ["libphonenumber-js", "country-flag-icons"],
+    "value": "E.164",
+    "mask": "phoneMask(country), on @slotted/core/mask",
+    "paste": "a paste or a value that starts with + or 00 is read for its calling code: the country switches to the one the number belongs to and the national digits fill the field",
+    "defaultCountry": "the region of the locale in force when the plans know it, else US",
+    "validity": ["empty", "incomplete", "possible", "valid", "invalid"],
+    "search": "the country list searches by name in the locale, by calling code and by ISO code",
+    "flags": "an SVG string per ISO code, passed in; without them the button shows the ISO code"
+  },
+  "members": {
+    "phoneField": {
+      "nativeElement": "div",
+      "defaults": {
+        "size": "md",
+        "variant": "outline"
+      },
+      "capabilities": [
+        "value",
+        "selection",
+        "appearance",
+        "size",
+        "disabled",
+        "invalid",
+        "required",
+        "readOnly",
+        "wiring",
+        "mask"
+      ],
+      "states": ["default", "hover", "focus-visible", "disabled", "invalid", "readonly"],
+      "parts": ["root", "country", "flag", "dial", "option-name", "option-dial"]
+    }
+  },
+  "scenarios": {
+    "phoneField": [
+      "playground",
+      "brazil",
+      "united-states",
+      "paste",
+      "validity",
+      "preferred",
+      "flags",
+      "sizes",
+      "states",
+      "rtl"
+    ]
+  }
+}
