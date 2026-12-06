@@ -51,6 +51,51 @@
     flex: 1 1 auto;
   }
 
+  /**
+   * A set's chips stand in the field's leading slot, where an adornment
+   * stands otherwise: fixed and muted. Holding chips, the slot gives way and
+   * the segments, which take the rest of the row, do not, so the chips collapse into `+N` and a typed date
+   * keeps its room. This is the one rule that reaches into the field's parts:
+   * the chips are this family's, and the slot is the only place inside the
+   * frame they can stand.
+   */
+  [data-ui-date-picker] [data-ui-date-field] > [data-part-start]:has(> [data-part-tags]) {
+    color: inherit;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  [data-ui-date-picker]
+    [data-ui-date-field]:has(> [data-part-start] > [data-part-tags])
+    > [data-part-segments] {
+    /* Grows to the frame like a single date's, so the trigger stays at the
+       end; never shrinks, so the chips give way first. */
+    flex: 1 0 auto;
+  }
+
+  /**
+   * The row of chips, laid out as `select` lays out its own: one line, each
+   * chip at its width so the collapse can measure it, the first one giving
+   * way to its ellipsis, and at least a target tall so a remove control's
+   * halo is not cut at the chip's edge.
+   */
+  [data-ui-date-picker] [data-part-tags] {
+    align-items: center;
+    display: flex;
+    gap: var(--slotted-space-2, 0.25rem);
+    min-block-size: var(--slotted-target-min, 24px);
+    min-inline-size: 0;
+    overflow: hidden;
+  }
+
+  [data-ui-date-picker] [data-part-tags] > * {
+    flex: none;
+  }
+
+  [data-ui-date-picker] [data-part-tags] > :first-child {
+    flex-shrink: 1;
+  }
+
   [data-ui-date-picker][data-part-root][data-size='sm'] [data-part-control] {
     --_icon-size: var(--slotted-control-icon-size-sm, 14px);
     --_height: var(--slotted-control-height-sm, 30px);

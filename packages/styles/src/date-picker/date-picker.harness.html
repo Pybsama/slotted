@@ -127,6 +127,244 @@
   </div>
 </section>
 
+<!-- A set: its dates as chips in the field's leading slot, the empty segments after them. -->
+<section data-scene="multiple">
+  <div
+    today="[object Object]"
+    data-calendar="gregory"
+    data-part="root"
+    data-size="md"
+    data-ui="date-picker"
+    data-variant="outline"
+    data-part-root=""
+    data-ui-date-picker=""
+  >
+    <div data-part="control" data-part-control="">
+      <div
+        data-calendar="gregory"
+        data-part="root"
+        data-size="md"
+        data-ui="date-field"
+        data-variant="outline"
+        data-part-root=""
+        data-ui-date-field=""
+      >
+        <span data-part="start" data-part-start=""
+          ><span data-part="tags" data-part-tags="" style="--slotted-collapse-floor: 0px"
+            ><span
+              data-part="root"
+              data-part-root=""
+              data-size="sm"
+              data-ui="tag"
+              data-ui-tag=""
+              data-variant="soft"
+              ><span data-part="body" data-part-body=""
+                ><span data-part="label" data-part-label="">Dec 21</span></span
+              ><button
+                aria-label="Remove Dec 21"
+                data-part="remove"
+                data-part-remove=""
+                type="button"
+              >
+                <span
+                  aria-hidden="true"
+                  data-part="root"
+                  data-part-root=""
+                  data-ui="icon"
+                  data-ui-icon=""
+                  ><svg
+                    aria-hidden="true"
+                    focusable="false"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    data-part="glyph"
+                    data-part-glyph=""
+                    data-glyph="x"
+                  >
+                    <g>
+                      <path d="M18 6 6 18"></path>
+                      <path d="m6 6 12 12"></path>
+                    </g></svg
+                ></span></button></span
+            ><span
+              data-part="root"
+              data-part-root=""
+              data-size="sm"
+              data-ui="tag"
+              data-ui-tag=""
+              data-variant="soft"
+              ><span data-part="body" data-part-body=""
+                ><span data-part="label" data-part-label="">Jan 4, 2027</span></span
+              ><button
+                aria-label="Remove Jan 4, 2027"
+                data-part="remove"
+                data-part-remove=""
+                type="button"
+              >
+                <span
+                  aria-hidden="true"
+                  data-part="root"
+                  data-part-root=""
+                  data-ui="icon"
+                  data-ui-icon=""
+                  ><svg
+                    aria-hidden="true"
+                    focusable="false"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    data-part="glyph"
+                    data-part-glyph=""
+                    data-glyph="x"
+                  >
+                    <g>
+                      <path d="M18 6 6 18"></path>
+                      <path d="m6 6 12 12"></path>
+                    </g></svg
+                ></span></button></span
+            ><span
+              data-overflow=""
+              data-part="root"
+              data-part-root=""
+              data-size="sm"
+              data-ui="tag"
+              data-ui-tag=""
+              data-variant="soft"
+              hidden=""
+              ><span data-part="body" data-part-body=""
+                ><span data-part="label" data-part-label="">+1</span></span
+              ></span
+            ></span
+          ></span
+        >
+        <div
+          aria-labelledby="multipler1value"
+          data-part="segments"
+          data-part-segments=""
+          role="group"
+        >
+          <div
+            aria-label="month"
+            aria-valuemax="12"
+            aria-valuemin="1"
+            data-field="month"
+            data-part="segment"
+            data-part-segment=""
+            data-placeholder=""
+            autocapitalize="off"
+            autocorrect="off"
+            contenteditable="true"
+            enterkeyhint="next"
+            inputmode="numeric"
+            spellcheck="false"
+            role="spinbutton"
+            tabindex="0"
+          >
+            mm
+          </div>
+          <span aria-hidden="true" data-part="literal" data-part-literal="">/</span>
+          <div
+            aria-label="day"
+            aria-valuemax="31"
+            aria-valuemin="1"
+            data-field="day"
+            data-part="segment"
+            data-part-segment=""
+            data-placeholder=""
+            autocapitalize="off"
+            autocorrect="off"
+            contenteditable="true"
+            enterkeyhint="next"
+            inputmode="numeric"
+            spellcheck="false"
+            role="spinbutton"
+            tabindex="-1"
+          >
+            dd
+          </div>
+          <span aria-hidden="true" data-part="literal" data-part-literal="">/</span>
+          <div
+            aria-label="year"
+            aria-valuemax="9999"
+            aria-valuemin="1"
+            data-field="year"
+            data-part="segment"
+            data-part-segment=""
+            data-placeholder=""
+            autocapitalize="off"
+            autocorrect="off"
+            contenteditable="true"
+            enterkeyhint="next"
+            inputmode="numeric"
+            spellcheck="false"
+            role="spinbutton"
+            tabindex="-1"
+          >
+            yyyy
+          </div>
+        </div>
+        <span data-part="value-text" data-part-value-text="" hidden="" id="multipler1value"></span
+        ><span data-part="end" data-part-end=""
+          ><button
+            aria-expanded="false"
+            aria-haspopup="dialog"
+            aria-label="Change date, Monday, December 21, 2026 – Monday, January 4, 2027"
+            data-part="trigger"
+            data-part-trigger=""
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              data-part="root"
+              data-part-root=""
+              data-ui="icon"
+              data-ui-icon=""
+              ><svg
+                aria-hidden="true"
+                focusable="false"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                data-part="glyph"
+                data-part-glyph=""
+                data-glyph="calendar"
+              >
+                <g transform="translate(0 -1)">
+                  <path d="M8 2v4"></path>
+                  <path d="M16 2v4"></path>
+                  <path
+                    d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2Z"
+                  ></path>
+                  <path d="M3 10h18"></path>
+                </g></svg
+            ></span></button></span
+        ><input
+          data-part="hidden-input"
+          data-part-hidden-input=""
+          readonly=""
+          type="hidden"
+          value=""
+        />
+      </div>
+      <input type="hidden" value="2026-12-21" name="leave" /><input
+        type="hidden"
+        value="2027-01-04"
+        name="leave"
+      />
+    </div>
+  </div>
+</section>
+
 <section data-scene="panel">
   <div
     data-open=""
