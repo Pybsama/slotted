@@ -85,6 +85,36 @@ Validate when the form is submitted, then set `invalid` on the field and write t
 
 <Example name="validation" />
 
+## Masks
+
+`mask` holds what is typed to a pattern. Typing, pasting with or without separators, deleting in the middle, IME composition and undo all keep the caret where the reader expects. The presets in `@slotted/core/mask` set the touch keyboard and the autofill token, and `maskGuide` draws the slots left. Say the expected format in the field's description, because the guide is hidden from screen readers.
+
+<Example name="mask-cpf" />
+
+## Masks that follow the value
+
+`cpfCnpjMask` reads a CPF until a twelfth character or a letter is typed, then a CNPJ, including the alphanumeric CNPJ the Receita Federal issues from July 2026. The check digits are separate functions, `isValidCpf` and `isValidCnpj`, so the field can say when a complete value is not a real one.
+
+<Example name="mask-document" />
+
+## Mask presets
+
+CEP, Brazilian phone (landline and mobile), vehicle plate (old and Mercosul), card number (grouped by network) and IBAN. `isValidLuhn` and `isValidIban` check the last two.
+
+<Example name="mask-presets" wide />
+
+## Raw or formatted value
+
+By default `value` and `onValueChange` carry the characters without separators, which is what an API usually stores. `maskValue="formatted"` carries the value as it reads. A form posts the value as it reads either way.
+
+<Example name="mask-value" />
+
+## A mask of your own
+
+`defineTextMask` takes a pattern of fixed characters and regular expressions, one per slot. Fixed characters are written for the reader as they type. The pattern can depend on the value, which is how the CPF/CNPJ and phone presets switch length.
+
+<Example name="mask-custom" />
+
 ## Defaults for a section
 
 `TextFieldDefaultsProvider` in React and `provideTextFieldDefaults` in Angular set `size`, `variant` and `mono` once for every text field under them. A text field that states a value of its own keeps it, and inside a field the field's size wins over the provider's.
