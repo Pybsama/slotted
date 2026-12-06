@@ -153,6 +153,7 @@
   [data-ui-calendar] [data-part-header],
   [data-ui-calendar] [data-part-grids],
   [data-ui-calendar] [data-part-months],
+  [data-ui-calendar] [data-part-quarters],
   [data-ui-calendar] [data-part-years] {
     --_cell-size: clamp(
       var(--slotted-target-min, 24px),
@@ -199,7 +200,7 @@
     display: block;
     font: inherit;
     font-size: var(--slotted-font-size-md, 0.875rem);
-    font-weight: var(--slotted-font-weight-semibold, 600);
+    font-weight: var(--slotted-font-weight-semibold);
     grid-column: 2;
     justify-self: center;
     max-inline-size: 100%;
@@ -418,6 +419,7 @@
    * hundred times, which is what these two exist to prevent.
    */
   [data-ui-calendar] [data-part-months],
+  [data-ui-calendar] [data-part-quarters],
   [data-ui-calendar] [data-part-years] {
     display: grid;
     gap: var(--slotted-space-2, 0.25rem);
@@ -427,6 +429,98 @@
        the surface the reader is looking at. */
     inline-size: calc(var(--_cell-size) * var(--_columns));
     max-inline-size: 100%;
+  }
+
+  /**
+   * Four quarters, two to a row, each a tile of two lines: its name, and the
+   * months it holds below in the muted tone. The months are what tell a
+   * reader whose fiscal year they are not sure of which quarter holds June.
+   */
+  [data-ui-calendar] [data-part-quarters] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  [data-ui-calendar] [data-part-quarters] [data-part-period] {
+    block-size: var(
+      --slotted-calendar-quarter-block-size,
+      calc(var(--slotted-target-comfortable, 44px) * 1.5)
+    );
+    flex-direction: column;
+    gap: var(--slotted-space-1, 0.125rem);
+    line-height: var(--slotted-line-height-sm);
+  }
+
+  [data-ui-calendar] [data-part-period] [data-period-name] {
+    font-weight: var(--slotted-font-weight-semibold);
+  }
+
+  [data-ui-calendar] [data-part-period] [data-period-detail] {
+    color: var(--slotted-calendar-period-detail-color, var(--slotted-text-muted));
+    font-size: var(--slotted-font-size-xs);
+    /* The months under a chosen quarter stay a caption, not a second name. */
+    font-weight: var(--slotted-font-weight-regular);
+    max-inline-size: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /**
+   * A week picker answers the pointer with the whole row: the week a press
+   * would choose, in the pending band's weight, under the chosen week's own
+   * band where the two meet.
+   */
+  [data-ui-calendar][data-granularity='week']:not([data-disabled], [data-readonly])
+    [data-part-week]:hover
+    [data-part-cell]:not([data-in-range], [data-range-start], [data-range-end])::before {
+    background-color: var(
+      --slotted-calendar-preview-background,
+      color-mix(
+        in oklab,
+        var(--slotted-tone-accent-solid) calc(var(--slotted-highlight-tint-opacity, 0.075) * 100%),
+        transparent
+      )
+    );
+    content: '';
+    inset: var(--slotted-border-width-thin, 1px) 0;
+    position: absolute;
+  }
+
+  [data-ui-calendar][data-granularity='week']:not([data-disabled], [data-readonly])
+    [data-part-week]:hover
+    [data-part-cell]:first-of-type::before {
+    border-end-start-radius: var(--_day-radius);
+    border-start-start-radius: var(--_day-radius);
+  }
+
+  [data-ui-calendar][data-granularity='week']:not([data-disabled], [data-readonly])
+    [data-part-week]:hover
+    [data-part-cell]:last-of-type::before {
+    border-end-end-radius: var(--_day-radius);
+    border-start-end-radius: var(--_day-radius);
+  }
+
+  /**
+   * A month, a quarter or a year inside a run takes the band's tint and the
+   * accent's ink, as a day inside a run does; its two ends take the chosen
+   * fill. The cells keep their gap, so the run reads as tiles in one tone
+   * rather than one band.
+   */
+  [data-ui-calendar] [data-part-period][data-in-range] {
+    background-color: var(
+      --slotted-calendar-range-background,
+      color-mix(
+        in oklab,
+        var(--slotted-tone-accent-solid) calc(var(--slotted-highlight-tint-opacity, 0.075) * 200%),
+        transparent
+      )
+    );
+    color: var(--slotted-calendar-in-range-color, var(--slotted-tone-accent-text));
+  }
+
+  [data-ui-calendar] [data-part-period][data-selected] [data-period-detail] {
+    color: inherit;
+    opacity: 0.8;
   }
 
   [data-ui-calendar] [data-part-period] {
@@ -492,7 +586,7 @@
    */
   [data-ui-calendar] [data-part-day][data-today] {
     color: var(--slotted-calendar-today-color, var(--slotted-tone-accent-text));
-    font-weight: var(--slotted-font-weight-semibold, 600);
+    font-weight: var(--slotted-font-weight-semibold);
   }
 
   [data-ui-calendar]:not([data-layout='fill'])
@@ -802,6 +896,27 @@
     background-color: transparent;
   }
 
+  /**
+   * A month, a quarter or a year the bounds leave no day of: the refused
+   * day's ink and strike, and no answer to the pointer. The month span under
+   * a quarter's name takes the strike with it.
+   */
+  [data-ui-calendar] [data-part-period][data-unavailable] {
+    color: var(--slotted-calendar-unavailable-color, var(--slotted-disabled-foreground));
+    cursor: not-allowed;
+    text-decoration: line-through;
+    text-decoration-thickness: var(--slotted-border-width-thin, 1px);
+  }
+
+  [data-ui-calendar] [data-part-period][data-unavailable] [data-period-detail] {
+    color: inherit;
+  }
+
+  [data-ui-calendar]
+    [data-part-period][data-unavailable]:is(:hover, :active):not(:disabled):not([data-disabled]) {
+    background-color: transparent;
+  }
+
   /* A day that holds nothing to choose answers nothing, in the ink of any day. */
   [data-ui-calendar] [data-part-cell][data-inert] [data-part-day] {
     cursor: default;
@@ -821,7 +936,7 @@
   [data-ui-calendar] [data-part-period][data-selected] {
     background-color: var(--slotted-calendar-selected-background, var(--slotted-tone-accent-solid));
     color: var(--slotted-calendar-selected-color, var(--slotted-tone-accent-on-solid));
-    font-weight: var(--slotted-font-weight-semibold, 600);
+    font-weight: var(--slotted-font-weight-semibold);
   }
 
   [data-ui-calendar] [data-part-cell][data-over][data-selected] [data-part-day] {
@@ -968,6 +1083,8 @@
   [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-grid],
   [data-ui-popover][data-presentation='sheet'] [data-ui-calendar] [data-part-months],
   [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-months],
+  [data-ui-popover][data-presentation='sheet'] [data-ui-calendar] [data-part-quarters],
+  [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-quarters],
   [data-ui-popover][data-presentation='sheet'] [data-ui-calendar] [data-part-years],
   [data-ui-drawer][data-side='bottom'] [data-ui-calendar] [data-part-years] {
     inline-size: 100%;
