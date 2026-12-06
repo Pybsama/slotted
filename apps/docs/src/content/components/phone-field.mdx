@@ -1,0 +1,62 @@
+---
+title: Phone Field
+description: Takes a phone number with its country, formats it by the country's numbering plan as it is typed, and holds it in E.164.
+---
+
+<Example name="brazil" />
+
+<Installation />
+
+## A number and its country
+
+`PhoneField` in React and `sl-phone-field` in Angular hold the number in E.164 (`+5511987654321`) and show its national digits, formatted by the country's numbering plan as each digit lands. Brazil writes eleven digits as a mobile, `(11) 98765-4321`, and ten as a landline, `(11) 3456-7890`. The field takes its starting country from the calling code of `value` or `defaultValue`, else from `defaultCountry`, else from the region of the locale in force. The numbering plans come from `libphonenumber-js`, an optional peer dependency of `@slotted/core`.
+
+<Example name="brazil" />
+
+## Choosing a country
+
+The country is the start of the frame: a plain select whose search reads country names and calling codes, so `port` and `351` both reach Portugal. A new country keeps the digits typed and writes them under its own code. The names follow `locale`, written and sorted in that language.
+
+<Example name="united-states" />
+
+## A pasted international number
+
+A paste that starts with `+` or `00` moves the field to the country the number belongs to and fills the national digits, and a screen reader hears "Country set to United Kingdom +44". With `country` bound, the field asks through the country change event, and a cancelled request keeps the country in force.
+
+<Example name="paste" />
+
+## Possible and valid
+
+`phoneValidity` from `@slotted/core/phone` reads a number as `empty`, `incomplete`, `possible` or `valid`; anything else is `invalid`. A possible number has the right length and no carrier assigned to its prefix, which is the difference a length check misses. The error holds its line with `reserve`, so the form does not move when the message comes and goes.
+
+<Example name="validity" />
+
+## Preferred countries
+
+`preferredCountries` puts the countries a product serves first, under their own heading, in the order given; the full list follows. `countries` narrows the list to the ones a product accepts.
+
+<Example name="preferred" />
+
+## Flags
+
+`flags` takes an SVG string per ISO code, such as `import * as flags from 'country-flag-icons/string/3x2'`, or only the countries a product offers. The strings are inserted as markup, so they come from the product's own bundle. Without them the ISO code stands in the flag's place, in a box of one width, so the calling code beside it does not move as the country changes.
+
+<Example name="flags" />
+
+## Sizes
+
+The flag is sized from the line height of the code beside it, so it grows with the size; the code shares the typed number's baseline at every size.
+
+<Example name="sizes" />
+
+## Invalid, read-only and disabled
+
+The field takes its states from the surrounding field. Read-only keeps the number readable and the list closed; disabled takes both the country and the number out of the tab order.
+
+<Example name="states" />
+
+## Right to left
+
+On a right-to-left page the country stands at the start of the frame, on the right. The number and the code are written left to right on every page, and the number is aligned to the country.
+
+<Example name="rtl" />
