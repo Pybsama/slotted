@@ -12,6 +12,13 @@ import { plainDate } from './plain-date';
 const d = (day: number) => plainDate(2026, 9, day);
 
 describe('rangeLength', () => {
+  it('counts the weeks, months, quarters and years a run of periods spans', () => {
+    expect(rangeLength(plainDate(2026, 11, 29), plainDate(2026, 12, 12), 'weeks')).toBe(2);
+    expect(rangeLength(plainDate(2026, 11, 1), plainDate(2027, 2, 28), 'months')).toBe(4);
+    expect(rangeLength(plainDate(2026, 10, 1), plainDate(2027, 6, 30), 'quarters')).toBe(3);
+    expect(rangeLength(plainDate(2027, 12, 31), plainDate(2026, 1, 1), 'years')).toBe(2);
+  });
+
   it('counts days inclusively and nights as the difference', () => {
     expect(rangeLength(d(12), d(16), 'days')).toBe(5);
     expect(rangeLength(d(12), d(16), 'nights')).toBe(4);

@@ -18,8 +18,15 @@ import type { PlainDate } from './plain-date';
 import { hourCycleRange } from './time-format';
 import type { HourCycle, TimeFieldName } from './time-format';
 
-/** The three fields a date has. The four a time has are in `time-format.ts`. */
-export type DateFieldName = 'year' | 'month' | 'day';
+/**
+ * The fields a date field can draw: the three a date has, and the week and the
+ * quarter a field of those periods draws instead of the month and the day. The
+ * four a time has are in `time-format.ts`.
+ */
+export type DateFieldName = DayFieldName | 'week' | 'quarter';
+
+/** The three fields of a day, the ones the locale's own pattern draws. */
+export type DayFieldName = 'year' | 'month' | 'day';
 
 /**
  * Every field one segmented control can hold.
@@ -66,7 +73,9 @@ export interface DateFormat {
   /** How many digits each field is drawn with. The year is always four. */
   widthOf(field: DateFieldName): number;
   /** One field, padded and in the locale's digits. */
-  formatField(date: PlainDate, field: DateFieldName): string;
+  formatField(date: PlainDate, field: DayFieldName): string;
+  /** A number in a field's width and the locale's digits: a week or a quarter has no date to read it from. */
+  formatNumber(value: number, field: DateFieldName): string;
   /** The whole date in the locale's shape. */
   format(date: PlainDate): string;
   /** The locale's shape first, then ISO 8601. `null` when it is neither. */
@@ -91,7 +100,13 @@ export interface MonthYearPart {
   readonly value: string;
 }
 
-const FIELD_WIDTH: Record<DateFieldName, number> = { year: 4, month: 2, day: 2 };
+const FIELD_WIDTH: Record<DateFieldName, number> = {
+  year: 4,
+  month: 2,
+  day: 2,
+  week: 2,
+  quarter: 1,
+};
 /** A day the calendar has in every month, so no field is padded to a shorter one. */
 const REFERENCE = Date.UTC(2026, 8, 9);
 
@@ -241,9 +256,17 @@ export function createDateFormat(options: DateFormatOptions = {}): DateFormat {
       return pad(date[field], FIELD_WIDTH[field]);
     },
 
+    formatNumber(value, field) {
+      return pad(value, FIELD_WIDTH[field]);
+    },
+
     format(date) {
       return pattern
-        .map((part) => (part.type === 'literal' ? part.value : format.formatField(date, part.type)))
+        .map((part) =>
+          part.type === 'literal'
+            ? part.value
+            : format.formatField(date, part.type as DayFieldName),
+        )
         .join('');
     },
 
@@ -261,7 +284,7 @@ export function createDateFormat(options: DateFormatOptions = {}): DateFormat {
       if (runs !== null && runs.length === fields.length) {
         const read = { year: 0, month: 0, day: 0 };
         fields.forEach((field, index) => {
-          read[field as DateFieldName] = Number(runs[index]);
+          read[field as DayFieldName] = Number(runs[index]);
         });
         if ((runs[fields.indexOf('year')] as string).length <= 2) {
           read.year = format.resolveYear(read.year);
@@ -348,6 +371,8 @@ export interface FieldContext {
   readonly year?: number | undefined;
   readonly month?: number | undefined;
   readonly hourCycle?: HourCycle | undefined;
+  /** How many weeks the year has under the field's week rules; 53 when unknown. */
+  readonly weeks?: number | undefined;
 }
 
 /**
@@ -367,6 +392,10 @@ export function fieldRange(
       return { min: 1, max: 9999 };
     case 'month':
       return { min: 1, max: 12 };
+    case 'week':
+      return { min: 1, max: context.weeks ?? 53 };
+    case 'quarter':
+      return { min: 1, max: 4 };
     case 'day':
       return context.year === undefined || context.month === undefined
         ? { min: 1, max: 31 }

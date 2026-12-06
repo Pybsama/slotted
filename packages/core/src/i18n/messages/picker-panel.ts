@@ -15,6 +15,12 @@ export interface PickerPanelMessages {
   readonly time: Message;
   readonly chooseDay: Message;
   readonly chooseMonth: Message;
+  readonly chooseWeek: Message;
+  readonly chooseQuarter: Message;
+  readonly chooseYear: Message;
+  /** A chosen week and the days it runs between; a chosen quarter with its year. */
+  readonly weekValue: Message<{ week: number; range: string }>;
+  readonly quarterValue: Message<{ quarter: number; year: string }>;
   readonly previousDay: Message;
   readonly nextDay: Message;
   readonly previousYear: Message;
@@ -42,6 +48,7 @@ export interface PickerPanelMessages {
   readonly every: Message<{ length: string }>;
   readonly pageKeys: Message;
   readonly yearKeys: Message;
+  readonly yearsKeys: Message;
   /** The reason Apply is off: how much of a run is over its limit, or short of it. */
   readonly over: Message<{ length: string }>;
   readonly short: Message<{ length: string }>;
@@ -58,6 +65,11 @@ export const en: PickerPanelMessages = {
   time: 'Time',
   chooseDay: 'Choose a day',
   chooseMonth: 'Choose a month',
+  chooseWeek: 'Choose a week',
+  chooseQuarter: 'Choose a quarter',
+  chooseYear: 'Choose a year',
+  weekValue: 'Week {week}, {range}',
+  quarterValue: 'Q{quarter} {year}',
   previousDay: 'Previous day',
   nextDay: 'Next day',
   previousYear: 'Previous year',
@@ -76,6 +88,7 @@ export const en: PickerPanelMessages = {
   every: 'Every {length}',
   pageKeys: 'Page Up and Page Down turn the month',
   yearKeys: 'Page Up and Page Down turn the year',
+  yearsKeys: 'Page Up and Page Down turn twelve years',
   over: '{length} over the limit',
   short: '{length} short of the minimum',
 };

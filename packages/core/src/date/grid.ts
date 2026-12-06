@@ -18,6 +18,8 @@ import {
   startOfWeek,
 } from './plain-date';
 import type { PlainDate } from './plain-date';
+import { yearWeekOf } from './plain-year-week';
+import type { WeekRules } from './week-rules';
 
 export interface CalendarDay {
   readonly date: PlainDate;
@@ -26,7 +28,7 @@ export interface CalendarDay {
 }
 
 export interface CalendarWeek {
-  /** The ISO 8601 week number, for the row header a product may ask for. */
+  /** The week number, ISO 8601's unless the grid was given the locale's rules. */
   readonly weekNumber: number;
   readonly days: readonly CalendarDay[];
 }
@@ -45,6 +47,8 @@ export interface MonthGridOptions {
    * where the extra row is a row of grey numbers nobody asked for.
    */
   readonly fixedWeeks?: boolean | undefined;
+  /** Numbers the rows by these rules, so a week picker's rows agree with its field. Default ISO 8601. */
+  readonly weekRules?: WeekRules | undefined;
 }
 
 /** Six rows is the most any month needs; a 31-day month opening on the last day of the week fills them. */
@@ -55,6 +59,7 @@ export function monthGrid({
   month,
   firstDayOfWeek,
   fixedWeeks = false,
+  weekRules,
 }: MonthGridOptions): CalendarWeek[] {
   const first = { year, month, day: 1 };
   const start = startOfWeek(first, firstDayOfWeek);
@@ -71,7 +76,12 @@ export function monthGrid({
        the week before and six of the week it is read as. */
     const thursday = days.find((day) => dayOfWeek(day.date) === 4) as CalendarDay;
 
-    return { weekNumber: isoWeekNumber(thursday.date), days };
+    const weekNumber =
+      weekRules === undefined
+        ? isoWeekNumber(thursday.date)
+        : yearWeekOf((days[0] as CalendarDay).date, weekRules).week;
+
+    return { weekNumber, days };
   });
 }
 

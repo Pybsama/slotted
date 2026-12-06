@@ -17,6 +17,11 @@ export interface CalendarMessages {
   readonly marked: Message;
   /** The press on a week number that chooses the whole week. */
   readonly chooseWeek: Message<{ week: number }>;
+  /** A week a week picker offers, with the days it runs between. */
+  readonly weekDescription: Message<{ week: number; range: string }>;
+  /** A quarter's cell, drawn short, and its name with the year. */
+  readonly quarter: Message<{ quarter: number }>;
+  readonly quarterName: Message<{ quarter: number; year: string; months: string }>;
 }
 
 export const en: CalendarMessages = {
@@ -29,6 +34,9 @@ export const en: CalendarMessages = {
   markCount: '{count, plural, one {# item} other {# items}}',
   marked: 'has items',
   chooseWeek: 'Choose week {week}',
+  weekDescription: 'Week {week}, {range}',
+  quarter: 'Q{quarter}',
+  quarterName: 'Q{quarter} {year}, {months}',
 };
 
 export const calendarMessages: MessageFamily<'calendar', CalendarMessages> = {

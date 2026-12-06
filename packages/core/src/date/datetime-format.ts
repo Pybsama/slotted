@@ -33,13 +33,13 @@ import {
   timeOf,
 } from './segments';
 import type { SegmentState } from './segments';
-import type { DateFieldName, DateFormat, NameStyle, SegmentFieldName } from './format';
+import type { DateFormat, DayFieldName, NameStyle, SegmentFieldName } from './format';
 import { plainDateTime } from './plain-date-time';
 import type { PlainDateTime } from './plain-date-time';
 import type { PlainDate } from './plain-date';
 import type { TimeGranularity } from './plain-time';
 import { createTimeFormat, plainSpaces } from './time-format';
-import type { DisplayHour, HourCycle, TimeFormat } from './time-format';
+import type { DisplayHour, HourCycle, TimeFieldName, TimeFormat } from './time-format';
 
 /** Which half of the value a field belongs to. */
 export type DateTimeHalf = 'date' | 'time';
@@ -117,12 +117,14 @@ export interface DateTimeFormat {
   resolveYear(typed: number): number;
 }
 
-const DATE_FIELDS: readonly DateFieldName[] = ['year', 'month', 'day'];
+const DATE_FIELDS: readonly DayFieldName[] = ['year', 'month', 'day'];
 
 const FIELD_WIDTH: Record<SegmentFieldName, number> = {
   year: 4,
   month: 2,
   day: 2,
+  week: 2,
+  quarter: 1,
   hour: 2,
   minute: 2,
   second: 2,
@@ -142,7 +144,7 @@ const REFERENCE = {
   time: { hour: 23, minute: 45, second: 55 },
 };
 
-function isDateField(field: SegmentFieldName): field is DateFieldName {
+function isDateField(field: SegmentFieldName): field is DayFieldName {
   return (DATE_FIELDS as readonly string[]).includes(field);
 }
 
@@ -270,12 +272,13 @@ export function createDateTimeFormat(options: DateTimeFormatOptions = {}): DateT
 
     formatValue(value, field) {
       if (isDateField(field)) return pad(value, FIELD_WIDTH[field]);
-      return timeFormat.formatValue(value, field);
+      /* A datetime draws no week and no quarter. */
+      return timeFormat.formatValue(value, field as TimeFieldName);
     },
 
     formatField(value, field) {
       if (isDateField(field)) return dateFormat.formatField(value.date, field);
-      return timeFormat.formatField(value.time, field);
+      return timeFormat.formatField(value.time, field as TimeFieldName);
     },
 
     /**

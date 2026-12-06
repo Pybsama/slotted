@@ -24,6 +24,11 @@ export interface DateRangePickerMessages {
   readonly days: DateRangePickerCountMessages;
   /** The same phrases, counting nights. */
   readonly nights: DateRangePickerCountMessages;
+  /** The same phrases, counting the weeks, months, quarters or years a period picker chooses. */
+  readonly weeks: DateRangePickerCountMessages;
+  readonly months: DateRangePickerCountMessages;
+  readonly quarters: DateRangePickerCountMessages;
+  readonly years: DateRangePickerCountMessages;
 }
 
 /**
@@ -61,6 +66,30 @@ export const en: DateRangePickerMessages = {
     between: '{min} to {max, plural, one {# night} other {# nights}}',
     atLeast: 'at least {min, plural, one {# night} other {# nights}}',
     atMost: 'at most {max, plural, one {# night} other {# nights}}',
+  },
+  weeks: {
+    length: '{count, plural, one {# week} other {# weeks}}',
+    between: '{min} to {max, plural, one {# week} other {# weeks}}',
+    atLeast: 'at least {min, plural, one {# week} other {# weeks}}',
+    atMost: 'at most {max, plural, one {# week} other {# weeks}}',
+  },
+  months: {
+    length: '{count, plural, one {# month} other {# months}}',
+    between: '{min} to {max, plural, one {# month} other {# months}}',
+    atLeast: 'at least {min, plural, one {# month} other {# months}}',
+    atMost: 'at most {max, plural, one {# month} other {# months}}',
+  },
+  quarters: {
+    length: '{count, plural, one {# quarter} other {# quarters}}',
+    between: '{min} to {max, plural, one {# quarter} other {# quarters}}',
+    atLeast: 'at least {min, plural, one {# quarter} other {# quarters}}',
+    atMost: 'at most {max, plural, one {# quarter} other {# quarters}}',
+  },
+  years: {
+    length: '{count, plural, one {# year} other {# years}}',
+    between: '{min} to {max, plural, one {# year} other {# years}}',
+    atLeast: 'at least {min, plural, one {# year} other {# years}}',
+    atMost: 'at most {max, plural, one {# year} other {# years}}',
   },
 };
 

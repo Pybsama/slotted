@@ -17,11 +17,13 @@ import type { DateFieldName, SegmentFieldName } from './format';
 import { daysInMonth, plainDate } from './plain-date';
 import type { PlainDate } from './plain-date';
 import { plainTime } from './plain-time';
+import { weeksInYear } from './plain-year-week';
 import type { PlainTime } from './plain-time';
 import type { HourCycle, TimeFormat } from './time-format';
+import type { WeekRules } from './week-rules';
 
 /** The date fields, named once so the day rules can ask which half a field is in. */
-const DATE_FIELDS: readonly DateFieldName[] = ['year', 'month', 'day'];
+const DATE_FIELDS: readonly DateFieldName[] = ['year', 'month', 'day', 'week', 'quarter'];
 
 function isDateField(field: SegmentFieldName): field is DateFieldName {
   return (DATE_FIELDS as readonly string[]).includes(field);
@@ -40,6 +42,11 @@ export interface SegmentReference extends PlainDate {
   readonly second?: number | undefined;
   readonly dayPeriod?: number | undefined;
   readonly hourCycle?: HourCycle | undefined;
+  /** An empty week or quarter steps to these: the week and the quarter of the reference date. */
+  readonly week?: number | undefined;
+  readonly quarter?: number | undefined;
+  /** How the weeks are numbered, so a week segment ends at 52 or 53 as its year does. */
+  readonly weekRules?: WeekRules | undefined;
 }
 
 /**
@@ -67,6 +74,9 @@ export interface SegmentState {
   readonly year: number | null;
   readonly month: number | null;
   readonly day: number | null;
+  /** A field of weeks or quarters draws these instead of the month and the day. */
+  readonly week: number | null;
+  readonly quarter: number | null;
   /**
    * The hour as the reader sees it, which is not always the hour a `PlainTime`
    * holds: a twelve-hour locale draws 2 beside PM where the value is 14, and
@@ -93,6 +103,8 @@ export const EMPTY_SEGMENTS: SegmentState = {
   year: null,
   month: null,
   day: null,
+  week: null,
+  quarter: null,
   hour: null,
   minute: null,
   second: null,
@@ -177,10 +189,13 @@ export function isTimeComplete(segments: SegmentState, format: TimeValueFormat):
 
 /** How wide a field's range is, given what is known around it. */
 function rangeFor(field: SegmentFieldName, segments: SegmentState, reference: SegmentReference) {
+  const year = segments.year ?? reference.year;
+
   return fieldRange(field, {
-    year: segments.year ?? reference.year,
+    year,
     month: segments.month ?? reference.month,
     hourCycle: reference.hourCycle,
+    ...(reference.weekRules === undefined ? {} : { weeks: weeksInYear(year, reference.weekRules) }),
   });
 }
 

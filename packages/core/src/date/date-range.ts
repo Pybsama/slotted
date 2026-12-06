@@ -21,7 +21,10 @@ export interface DateRangeValue {
  * 12th to the 16th is five days — and `nights` counts the gaps between them,
  * which is what a stay from the 12th to the 16th costs.
  */
-export type DateRangeCount = 'days' | 'nights';
+export type DateRangeCount = 'days' | 'nights' | DateRangePeriodCount;
+
+/** The periods a run of weeks, months, quarters or years is counted in, both ends included. */
+export type DateRangePeriodCount = 'weeks' | 'months' | 'quarters' | 'years';
 
 export interface DateRangeRules {
   readonly count: DateRangeCount;
@@ -46,7 +49,20 @@ export function orderedRun(a: PlainDate, b: PlainDate): { start: PlainDate; end:
 /** How long the run is in the unit named. Order does not matter. */
 export function rangeLength(a: PlainDate, b: PlainDate, count: DateRangeCount): number {
   const nights = Math.abs(daysBetween(a, b));
-  return count === 'days' ? nights + 1 : nights;
+  if (count === 'nights') return nights;
+  if (count === 'days') return nights + 1;
+  /* A run of weeks starts on a week's first day and ends on a week's last. */
+  if (count === 'weeks') return Math.ceil((nights + 1) / 7);
+
+  const { start, end } = orderedRun(a, b);
+  const months = {
+    months: 1,
+    quarters: 3,
+    years: 12,
+  }[count];
+  const index = (date: PlainDate) => Math.floor((date.year * 12 + date.month - 1) / months);
+
+  return index(end) - index(start) + 1;
 }
 
 /**

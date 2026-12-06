@@ -61,6 +61,7 @@ export {
 } from './date-range';
 export type {
   DateRangeCount,
+  DateRangePeriodCount,
   DateRangeProblem,
   DateRangeRules,
   DateRangeValue,
@@ -85,6 +86,7 @@ export type {
 export { createDateFormat, fieldRange, yearMonthPattern } from './format';
 export type {
   DateFieldName,
+  DayFieldName,
   DateFormat,
   DateFormatOptions,
   DatePatternPart,
@@ -93,7 +95,7 @@ export type {
   SegmentFieldName,
   MonthYearPart,
 } from './format';
-export { createTimeFormat, hourCycleRange } from './time-format';
+export { createTimeFormat, hourCycleRange, plainSpaces } from './time-format';
 export type {
   DisplayHour,
   HourCycle,
@@ -186,10 +188,14 @@ export type { ClockModel, ClockPeriod, ClockRules, ClockStep, ClockUnit, SlotGro
 export { clockHourGroups, clockSlotGroups, clockStop, clockUnitCells } from './clock-view';
 export type { ClockCell, ClockGroup, ClockHoursOptions, ClockPeriodNames } from './clock-view';
 export {
+  CHOOSE_KEYS,
   dayMeta,
   headDay,
   momentMeta,
   monthMeta,
+  periodDistance,
+  periodMeta,
+  periodText,
   shortDay,
   shortMoment,
   shortRun,
@@ -198,6 +204,7 @@ export {
   timeMeta,
   weekdayMeta,
 } from './picker-words';
+export type { PeriodWords } from './picker-words';
 export {
   dayTimes,
   isRefusedDay,
@@ -239,3 +246,48 @@ export type {
   RelativeTimeRequest,
   RelativeTimeStyle,
 } from './relative-time';
+export { weekRulesOf } from './week-rules';
+export type { WeekRules } from './week-rules';
+export {
+  compareYearWeek,
+  isPlainYearWeek,
+  isSameYearWeek,
+  isValidYearWeek,
+  plainYearWeek,
+  toISOYearWeek,
+  weekEnd,
+  weekStart,
+  weeksInYear,
+  yearWeekOf,
+} from './plain-year-week';
+export type { PlainYearWeek } from './plain-year-week';
+export {
+  compareYearQuarter,
+  isPlainYearQuarter,
+  isSameYearQuarter,
+  plainYearQuarter,
+  quarterEnd,
+  quarterStart,
+  toISOYearQuarter,
+  yearQuarterOf,
+} from './plain-year-quarter';
+export type { PlainYearQuarter } from './plain-year-quarter';
+export {
+  firstOf,
+  formatPeriod,
+  parsePeriod,
+  periodDateOf,
+  periodFields,
+  periodISO,
+  periodPattern,
+  periodDays,
+  periodSegmentsOf,
+  periodValueOf,
+  weekSpan,
+} from './period-field';
+export type {
+  DateGranularity,
+  PeriodGranularity,
+  PeriodTemplates,
+  PeriodValue,
+} from './period-field';

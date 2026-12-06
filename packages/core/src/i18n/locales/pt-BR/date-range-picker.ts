@@ -21,4 +21,28 @@ export const ptBR: DateRangePickerMessages = {
     atLeast: 'pelo menos {min, plural, one {# noite} other {# noites}}',
     atMost: 'no máximo {max, plural, one {# noite} other {# noites}}',
   },
+  weeks: {
+    length: '{count, plural, one {# semana} other {# semanas}}',
+    between: 'de {min} a {max, plural, one {# semana} other {# semanas}}',
+    atLeast: 'pelo menos {min, plural, one {# semana} other {# semanas}}',
+    atMost: 'no máximo {max, plural, one {# semana} other {# semanas}}',
+  },
+  months: {
+    length: '{count, plural, one {# mês} other {# meses}}',
+    between: 'de {min} a {max, plural, one {# mês} other {# meses}}',
+    atLeast: 'pelo menos {min, plural, one {# mês} other {# meses}}',
+    atMost: 'no máximo {max, plural, one {# mês} other {# meses}}',
+  },
+  quarters: {
+    length: '{count, plural, one {# trimestre} other {# trimestres}}',
+    between: 'de {min} a {max, plural, one {# trimestre} other {# trimestres}}',
+    atLeast: 'pelo menos {min, plural, one {# trimestre} other {# trimestres}}',
+    atMost: 'no máximo {max, plural, one {# trimestre} other {# trimestres}}',
+  },
+  years: {
+    length: '{count, plural, one {# ano} other {# anos}}',
+    between: 'de {min} a {max, plural, one {# ano} other {# anos}}',
+    atLeast: 'pelo menos {min, plural, one {# ano} other {# anos}}',
+    atMost: 'no máximo {max, plural, one {# ano} other {# anos}}',
+  },
 };

@@ -6,6 +6,9 @@ import {
   headDay,
   momentMeta,
   monthMeta,
+  periodDistance,
+  periodMeta,
+  periodText,
   shortDay,
   shortMoment,
   shortRun,
@@ -14,6 +17,7 @@ import {
   timeMeta,
   weekdayMeta,
 } from './picker-words';
+import { createDateFormat } from './format';
 import { plainDate } from './plain-date';
 import { plainDateTime } from './plain-date-time';
 import { plainTime } from './plain-time';
@@ -86,5 +90,41 @@ describe('the words of a panel', () => {
     );
     expect(monthMeta(plainDate(2026, 12, 1), today, 'en-US')).toBe('next month');
     expect(monthMeta(plainDate(2027, 2, 1), today, 'en-US')).toBe('in 3 months');
+  });
+});
+
+describe('periodMeta', () => {
+  const rules = { firstDay: 0, minimalDays: 1 };
+  const today = plainDate(2026, 12, 5);
+
+  it('names a week, a quarter and a year beside today’s', () => {
+    expect(periodMeta(plainDate(2026, 12, 6), today, 'en-US', 'week', rules)).toBe('next week');
+    expect(periodMeta(plainDate(2026, 7, 1), today, 'en-US', 'quarter', rules)).toBe(
+      'last quarter',
+    );
+    expect(periodMeta(plainDate(2026, 1, 1), today, 'en-US', 'year', rules)).toBe('this year');
+  });
+});
+
+describe('periodText and periodDistance', () => {
+  const words = {
+    format: createDateFormat({ locale: 'en-US' }),
+    locale: 'en-US',
+    t,
+    today: plainDate(2026, 12, 5),
+    weekRules: { firstDay: 0, minimalDays: 1 },
+  };
+
+  it('write a period by its first day, and how far it is from today’s', () => {
+    expect(periodText(plainDate(2026, 11, 29), { ...words, granularity: 'week' })).toBe(
+      'Week 49, Nov 29 – Dec 5',
+    );
+    expect(periodText(plainDate(2026, 10, 1), { ...words, granularity: 'quarter' })).toBe(
+      'Q4 2026',
+    );
+    expect(periodText(plainDate(2027, 1, 1), { ...words, granularity: 'year' })).toBe('2027');
+    expect(periodDistance(plainDate(2027, 1, 1), { ...words, granularity: 'year' })).toBe(
+      'next year',
+    );
   });
 });

@@ -1,8 +1,14 @@
 import type { FamilyTranslator } from '../i18n/translator';
 import type { PickerPanelMessages } from '../i18n/messages/picker-panel';
+import type { DateFormat } from './format';
+import type { DateGranularity } from './period-field';
+import { weekSpan } from './period-field';
 import { daysBetween, isoWeekNumber } from './plain-date';
 import type { PlainDate } from './plain-date';
 import type { PlainDateTime } from './plain-date-time';
+import { yearQuarterOf } from './plain-year-quarter';
+import { weekStart, yearWeekOf } from './plain-year-week';
+import type { WeekRules } from './week-rules';
 import { secondsOfDay } from './plain-time';
 import type { PlainTime, TimeGranularity } from './plain-time';
 import { relativeDays } from './relative';
@@ -99,6 +105,25 @@ export function monthMeta(date: PlainDate, today: PlainDate, locale: string): st
   return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(months, 'month');
 }
 
+/** How far a week, a quarter or a year is from today's: "next week", "last quarter", "this year". */
+export function periodMeta(
+  date: PlainDate,
+  today: PlainDate,
+  locale: string,
+  unit: 'week' | 'quarter' | 'year',
+  rules: WeekRules,
+): string {
+  const quarterIndex = (day: PlainDate) => day.year * 4 + Math.ceil(day.month / 3);
+  const weekOf = (day: PlainDate) => weekStart(yearWeekOf(day, rules), rules);
+  const distance = {
+    week: () => daysBetween(weekOf(today), weekOf(date)) / 7,
+    quarter: () => quarterIndex(date) - quarterIndex(today),
+    year: () => date.year - today.year,
+  }[unit]();
+
+  return new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(distance, unit);
+}
+
 /** How far a time of the same day is from now: "in 4 hr 10 min". */
 export function timeMeta(
   time: PlainTime,
@@ -144,4 +169,47 @@ function distance(
   const length = durationLabel(seconds, locale, granularity);
 
   return seconds > 0 ? t('ahead', { length }) : t('behind', { length });
+}
+
+/** What a period is written with, in a picker's panel. */
+export interface PeriodWords {
+  readonly format: DateFormat;
+  readonly granularity: DateGranularity;
+  readonly locale: string;
+  readonly t: Words;
+  readonly today: PlainDate;
+  readonly weekRules: WeekRules;
+}
+
+/** The words that ask for a choice, at each granularity. */
+export const CHOOSE_KEYS = {
+  day: 'chooseDay',
+  week: 'chooseWeek',
+  month: 'chooseMonth',
+  quarter: 'chooseQuarter',
+  year: 'chooseYear',
+} as const;
+
+/** A period in words, by its first day: `December 2026`, `Week 49, Nov 29 – Dec 5`, `Q4 2026`, `2026`. */
+export function periodText(
+  date: PlainDate,
+  { format, granularity, locale, t, weekRules }: PeriodWords,
+): string {
+  if (granularity === 'week') return t('weekValue', weekSpan(date, weekRules, locale));
+  if (granularity === 'quarter') {
+    return t('quarterValue', { quarter: yearQuarterOf(date).quarter, year: String(date.year) });
+  }
+  if (granularity === 'year') return String(date.year);
+
+  return format.monthYear(date);
+}
+
+/** How far a period is from today's: `next week`, `last quarter`, `in 3 months`. */
+export function periodDistance(
+  date: PlainDate,
+  { granularity, locale, today, weekRules }: PeriodWords,
+): string {
+  if (granularity === 'month' || granularity === 'day') return monthMeta(date, today, locale);
+
+  return periodMeta(date, today, locale, granularity, weekRules);
 }

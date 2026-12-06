@@ -10,4 +10,7 @@ export const ptBR: CalendarMessages = {
   markCount: '{count, plural, one {# item} other {# itens}}',
   marked: 'com itens',
   chooseWeek: 'Escolher semana {week}',
+  weekDescription: 'Semana {week}, {range}',
+  quarter: 'T{quarter}',
+  quarterName: 'T{quarter} {year}, {months}',
 };

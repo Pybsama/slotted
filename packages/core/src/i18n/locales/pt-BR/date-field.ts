@@ -5,4 +5,9 @@ export const ptBR: DateFieldMessages = {
   day: 'dia',
   month: 'mês',
   year: 'ano',
+  week: 'semana',
+  quarter: 'trimestre',
+  weekPattern: 'S{week} {year}',
+  quarterPattern: 'T{quarter} {year}',
+  weekDescription: 'Semana {week}, {range}',
 };
