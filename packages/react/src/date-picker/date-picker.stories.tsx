@@ -1,4 +1,10 @@
-import { plainDate, plainYearMonth, plainYearQuarter, plainYearWeek } from '@slotted/core/date';
+import {
+  addDays,
+  plainDate,
+  plainYearMonth,
+  plainYearQuarter,
+  plainYearWeek,
+} from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
 import type { ReferenceScene } from '@slotted/storybook-workbench';
@@ -16,20 +22,26 @@ import type { CalendarValue } from '../calendar';
 const BASE = { locale: 'en-US' } as const;
 const THIRTIETH = plainDate(2026, 11, 30);
 const RUN = { start: plainDate(2026, 11, 23), end: plainDate(2026, 11, 27) };
+const LEAVE = [plainDate(2026, 12, 21), plainDate(2026, 12, 22), plainDate(2026, 12, 23)];
+const isWeekend = (date: PlainDate) =>
+  new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay() % 6 === 0;
+/* Thirty weekdays from December 1, 2026: more than a field holds. */
+const ROTA = Array.from({ length: 42 }, (_, index) => addDays(plainDate(2026, 12, 1), index))
+  .filter((date) => !isWeekend(date))
+  .slice(0, 30);
+const FULL = [...LEAVE, plainDate(2026, 12, 28), plainDate(2026, 12, 29)];
 const PRESETS = [
   { label: 'End of month', value: THIRTIETH },
   { label: 'End of quarter', value: plainDate(2026, 12, 31) },
   { label: 'Renewal', value: plainDate(2027, 3, 1) },
 ];
 
-const isWeekend = (date: PlainDate) =>
-  new Date(Date.UTC(date.year, date.month - 1, date.day)).getUTCDay() % 6 === 0;
-
 const referenceScenes = (): readonly ReferenceScene[] =>
   bindScenes(REACT_DATE_PICKER_DOCS.datePicker.scenes, {
     playground: Playground,
     presets: Presets,
     'range-and-set': RangeAndSet,
+    multiple: Multiple,
     month: Month,
     periods: Periods,
     confirm: Confirm,
@@ -98,6 +110,25 @@ export const RangeAndSet: Story = {
 
       <Scene label="A set" note="Every press adds a date, or takes it out.">
         <DatePicker {...BASE} selectionMode="multiple" />
+      </Scene>
+    </Grid>
+  ),
+};
+
+export const Multiple: Story = {
+  parameters: scenario('multiple'),
+  render: () => (
+    <Grid columns={1}>
+      <Scene label="Three days of leave" note="Each date a chip; type a date to add one.">
+        <DatePicker {...BASE} defaultValue={LEAVE} selectionMode="multiple" />
+      </Scene>
+
+      <Scene label="A month of shifts" note="Thirty dates: the ones that do not fit are +N.">
+        <DatePicker {...BASE} defaultValue={ROTA} selectionMode="multiple" />
+      </Scene>
+
+      <Scene label="At the limit" note="maxValues={5}: the head reads 5 of 5 days.">
+        <DatePicker {...BASE} defaultValue={FULL} maxValues={5} selectionMode="multiple" />
       </Scene>
     </Grid>
   ),

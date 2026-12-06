@@ -16,12 +16,14 @@ import { isOpenChord, PickerTrigger } from '../picker-panel/picker-trigger';
 import { usePickerLayer } from '../picker-panel/use-picker-layer';
 import { usePickerValue } from '../picker-panel/use-picker-value';
 import { isRefusedDate } from './date-panel';
+import { DatePickerChips } from './date-picker-chips';
 import { DatePickerPanel } from './date-picker-panel';
 import type { DatePickerProps, DatePickerRootProps } from './date-picker.types';
 import { dayPropsOf } from './period-picker';
 import type { DatePickerBaseProps } from './period-picker';
 import { useDatePanel } from './use-date-panel';
 import { useDatePickerConfig } from './use-date-picker';
+import { useDateSet } from './use-date-set';
 
 /**
  * A date field, a trigger, and a month behind them.
@@ -64,6 +66,7 @@ function Picker(props: DatePickerBaseProps) {
     isDateUnavailable,
     locale: _locale,
     max,
+    maxValues,
     messages,
     min,
     months = 1,
@@ -106,6 +109,18 @@ function Picker(props: DatePickerBaseProps) {
     rootRef,
     value,
   });
+  const multiple = config.selectionMode === 'multiple';
+  const set = useDateSet({
+    enabled: multiple,
+    fieldRef,
+    held,
+    limit: maxValues,
+    locale: config.locale,
+    requestValue,
+    rules,
+    t,
+    today: config.today,
+  });
   const layer = usePickerLayer({
     defaultOpen,
     focusPanel: focusCalendar,
@@ -124,8 +139,10 @@ function Picker(props: DatePickerBaseProps) {
     granularity: period,
     held,
     layer,
+    limit: multiple ? maxValues : undefined,
     weekRules,
-    onWrite: requestValue,
+    onLimit: set.limitReached,
+    onWrite: set.write,
     presets,
     rules,
   });
@@ -166,12 +183,13 @@ function Picker(props: DatePickerBaseProps) {
   const children = (
     <div data-part="control" data-part-control="" onKeyDown={handleControlKeyDown}>
       <DateField
+        key={set.entry}
         {...rules}
         {...firstDay}
         {...typed}
         {...(yearPivot === undefined ? {} : { yearPivot })}
         calendar={config.calendar}
-        clearable={clears}
+        clearable={clears && !multiple}
         disabled={config.disabled}
         end={
           <PickerTrigger
@@ -184,15 +202,23 @@ function Picker(props: DatePickerBaseProps) {
         granularity={granularity}
         invalid={resolvedInvalid}
         locale={config.locale}
-        name={name}
-        onValueChange={(next, request) => requestValue(next, request.reason, request.source)}
+        name={multiple ? undefined : name}
+        onValueChange={(next, request) =>
+          multiple
+            ? set.type(next, request.source)
+            : requestValue(next, request.reason, request.source)
+        }
         readOnly={config.readOnly}
         ref={fieldRef}
         required={config.required}
         size={config.size}
+        start={
+          set.iso.length > 0 ? <DatePickerChips disabled={!config.editable} set={set} /> : undefined
+        }
         timeZone={config.timeZone}
         variant={config.variant}
       />
+      {multiple && set.iso.map((iso) => <input key={iso} name={name} type="hidden" value={iso} />)}
     </div>
   );
 
@@ -246,7 +272,7 @@ function Picker(props: DatePickerBaseProps) {
           footer={footer}
           locale={config.locale}
           months={shownMonths}
-          panel={panel}
+          panel={{ ...panel, head: set.headOf(panel.head, panel.draft) }}
           refusal={t('refused')}
           steps={config.editable && config.selectionMode === 'single' && period === 'day'}
           today={config.today}

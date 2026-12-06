@@ -1,4 +1,10 @@
-import { addDays, createDateFormat, periodText, presetValue } from '@slotted/core/date';
+import {
+  addDays,
+  createDateFormat,
+  periodText,
+  presetValue,
+  withinLimit,
+} from '@slotted/core/date';
 import type {
   DateGranularity,
   PickerPreset,
@@ -34,7 +40,11 @@ interface DatePanelOptions {
   readonly held: CalendarValue;
   readonly layer: PickerLayer;
   readonly granularity: DateGranularity;
+  /** The most dates a set may hold. */
+  readonly limit?: number | undefined;
   readonly locale: string;
+  /** Told when a press or a shortcut would take a set past its limit. */
+  readonly onLimit?: (() => void) | undefined;
   readonly onWrite: (next: CalendarValue, reason: ChangeReason, source: unknown) => void;
   readonly presets: readonly PickerPreset<CalendarValue>[];
   readonly rules: DateRules;
@@ -77,6 +87,11 @@ export function useDatePanel(options: DatePanelOptions) {
   /* Without a draft to confirm, what a press completes is written: one date and
      a whole run close the panel, and a set stays open for the next press. */
   function take(next: CalendarValue, source: unknown, reason: ChangeReason) {
+    if (!withinLimit(asDates(next).length, options.limit)) {
+      options.onLimit?.();
+      return;
+    }
+
     setDraft(next);
     if (confirm || (isRange(next) && !isWholeDate(next))) return;
     if (selectionMode === 'multiple') onWrite(next, reason, source);
@@ -105,7 +120,7 @@ export function useDatePanel(options: DatePanelOptions) {
     const value = presetValue(preset);
 
     return {
-      disabled: isRefusedDate(value, rules),
+      disabled: isRefusedDate(value, rules) || !withinLimit(asDates(value).length, options.limit),
       label: preset.label,
       onPress: (event: MouseEvent) => choose(value, event),
       result: dateResult(value, words),

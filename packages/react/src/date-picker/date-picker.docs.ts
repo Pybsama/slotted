@@ -42,6 +42,13 @@ const anatomy: AnatomyRow[] = [
     purpose: 'The box the panel hangs from, around the field and the trigger.',
   },
   {
+    part: 'tags',
+    element: 'span',
+    required: false,
+    purpose:
+      'The chips of a set, in the field’s leading slot, with selectionMode="multiple". Each chip is a tag with a remove button; the ones that do not fit are counted in a +N chip.',
+  },
+  {
     part: 'trigger',
     element: 'button',
     required: true,
@@ -82,6 +89,17 @@ const scenes: ReferenceSceneMeta[] = [
       label: 'A run, and a set',
       language: 'tsx',
       source: `<DatePicker {...BASE} defaultValue={RUN} selectionMode="range" weekNumbers />;`,
+    }),
+  },
+  {
+    id: 'multiple',
+    title: 'A set of dates',
+    note: 'selectionMode="multiple" holds a PlainDate[]. The field draws each date as a chip, in calendar order, and counts the ones that do not fit in a +N chip; a date typed whole joins the set. maxValues caps it, and the head says when the set is full.',
+    snippet: defineSnippet({
+      id: 'date-picker-react-multiple',
+      label: 'A set of dates',
+      language: 'tsx',
+      source: `<DatePicker {...BASE} defaultValue={LEAVE} maxValues={5} selectionMode="multiple" />;`,
     }),
   },
   {
@@ -275,7 +293,14 @@ const api: ApiRow[] = apiRows([
     "'single' | 'range' | 'multiple'",
     'single',
     'DatePicker',
-    'How many dates the value holds.',
+    'How many dates the value holds. A set draws its dates as chips in the field, and name submits one input per date.',
+  ],
+  [
+    'maxValues',
+    'number',
+    '—',
+    'DatePicker',
+    'The most dates a set holds. A press, a typed date or a shortcut past it is refused, and the head reads how many of how many.',
   ],
   ['months', 'number', '1', 'DatePicker', 'How many months the panel shows. One below 760 pixels.'],
   [

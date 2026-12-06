@@ -84,6 +84,11 @@ export interface DatePickerDayProps extends Omit<
   isDateUnavailable?: ((date: PlainDate) => boolean) | undefined;
 
   selectionMode?: CalendarSelectionMode | undefined;
+  /**
+   * The most dates a set holds, with `selectionMode="multiple"`. A press, a
+   * typed date or a shortcut past it is refused, and the head says so.
+   */
+  maxValues?: number | undefined;
   months?: number | undefined;
   defaultView?: CalendarView | undefined;
   weekNumbers?: boolean | undefined;
@@ -156,6 +161,7 @@ interface DatePickerPeriodProps<Period> extends Omit<
   | 'granularity'
   | 'isDateUnavailable'
   | 'max'
+  | 'maxValues'
   | 'min'
   | 'months'
   | 'onValueChange'

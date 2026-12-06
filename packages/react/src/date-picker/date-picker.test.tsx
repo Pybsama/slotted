@@ -44,7 +44,13 @@ describe('what it is made of', () => {
   });
 
   it('declares every part the contract names, and opens the shared panel', () => {
-    render(<DatePicker defaultOpen defaultValue={NINTH} locale="en-US" />);
+    /* The chips of a set are the one part a single date does not draw. */
+    render(
+      <>
+        <DatePicker defaultOpen defaultValue={NINTH} locale="en-US" />
+        <DatePicker defaultValue={[NINTH]} locale="en-US" selectionMode="multiple" />
+      </>,
+    );
 
     for (const part of contract.members.datePicker.parts) {
       expect(document.querySelector(`[data-part="${part}"]`), part).toBeInTheDocument();
