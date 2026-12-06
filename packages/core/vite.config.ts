@@ -36,6 +36,7 @@ export default defineConfig({
         'media-viewer': resolve(import.meta.dirname, 'src/media-viewer/index.ts'),
         highlight: resolve(import.meta.dirname, 'src/highlight/index.ts'),
         identity: resolve(import.meta.dirname, 'src/identity/index.ts'),
+        phone: resolve(import.meta.dirname, 'src/phone/index.ts'),
         'rolling-number': resolve(import.meta.dirname, 'src/rolling-number/index.ts'),
         'scroll-wheel': resolve(import.meta.dirname, 'src/scroll-wheel/index.ts'),
         'selector-key': resolve(import.meta.dirname, 'src/selector-key/index.ts'),
@@ -100,7 +101,14 @@ export default defineConfig({
       /* The chart engine is an optional peer: an application without a chart
          installs nothing, and one with a chart bundles the single copy its own
          build resolves, split by the dynamic imports in `src/chart-echarts`. */
-      external: [/^@floating-ui\//, /^echarts(\/|$)/, /^zrender(\/|$)/],
+      external: [
+        /^@floating-ui\//,
+        /^@maskito\//,
+        /^country-flag-icons(\/|$)/,
+        /^echarts(\/|$)/,
+        /^libphonenumber-js(\/|$)/,
+        /^zrender(\/|$)/,
+      ],
       output: { entryFileNames: '[name].js' },
     },
   },

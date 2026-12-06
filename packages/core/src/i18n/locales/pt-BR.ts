@@ -61,6 +61,7 @@ import { ptBR as numberField } from './pt-BR/number-field';
 import { ptBR as page } from './pt-BR/page';
 import { ptBR as pageHeader } from './pt-BR/page-header';
 import { ptBR as pagination } from './pt-BR/pagination';
+import { ptBR as phoneField } from './pt-BR/phone-field';
 import { ptBR as pickerPanel } from './pt-BR/picker-panel';
 import { ptBR as popover } from './pt-BR/popover';
 import { ptBR as promptComposer } from './pt-BR/prompt-composer';
@@ -154,6 +155,7 @@ export const PT_BR: SlottedMessages = {
   page,
   pageHeader,
   pagination,
+  phoneField,
   pickerPanel,
   popover,
   promptComposer,
