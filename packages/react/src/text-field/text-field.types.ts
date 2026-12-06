@@ -1,4 +1,5 @@
 import type { PartialMessages, TextFieldMessages } from '@slotted/core/i18n';
+import type { TextMask } from '@slotted/core/mask';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode } from 'react';
 
@@ -118,6 +119,22 @@ export interface TextFieldProps extends Omit<
    * the frame, so it can leave as well as arrive.
    */
   loading?: boolean | undefined;
+  /**
+   * Holds what is typed to a pattern, a preset of `@slotted/core/mask`
+   * (`cpfMask`, `cepMask`) or one built with `defineTextMask`: the caret,
+   * the paste, the deletion in the middle, the composition and the undo go
+   * through it. The preset's keyboard and autofill token apply unless
+   * `inputMode` or `autoComplete` is given.
+   */
+  mask?: TextMask | undefined;
+  /** Draws the pattern's slots after what is typed, while the control has focus or a value. */
+  maskGuide?: boolean | undefined;
+  /**
+   * What `value`, `defaultValue` and `onValueChange` carry under a mask: the
+   * characters without the separators (`raw`), or the value as it reads
+   * (`formatted`). A form posts the value as it reads either way.
+   */
+  maskValue?: 'raw' | 'formatted' | undefined;
   /**
    * Words laid over the catalog of the language in force, key by key: the
    * names of the clear, copy and reveal buttons (`reveal` does not change with

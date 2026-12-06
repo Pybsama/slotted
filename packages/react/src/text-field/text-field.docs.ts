@@ -72,6 +72,13 @@ const anatomy: AnatomyRow[] = [
       'The shared spinner, before the buttons, while loading is true. It is rendered whenever loading is set and hidden while loading is false, so it can leave with a transition. It is hidden from assistive technology; aria-busy on the input carries the state.',
   },
   {
+    part: 'guide',
+    element: 'span, after the input',
+    required: false,
+    purpose:
+      'The pattern of a mask, drawn while maskGuide is set and the input has focus or a value: the typed characters hold their width unpainted, and the slots left read as underscores beside the separators. It is laid over the input and hidden from assistive technology, so a screen reader announces only what was typed.',
+  },
+  {
     part: 'caps-lock',
     element: 'span',
     required: false,
@@ -273,6 +280,25 @@ const scenes: ReferenceSceneMeta[] = [
     }),
   },
   {
+    id: 'mask',
+    title: 'Holding what is typed to a pattern',
+    note: 'A CPF typed or pasted with or without its dots keeps its separators on screen, the caret where it was, and the model gets the eleven digits. The guide shows the slots left; the expected format is said in the description, which a screen reader reads with the label.',
+    snippet: defineSnippet({
+      id: 'text-field-react-mask',
+      language: 'tsx',
+      label: 'A preset mask, its guide and a check-digit validator',
+      source: `import { cpfMask, isValidCpf } from '@slotted/core/mask';
+
+<TextField
+  mask={cpfMask}
+  maskGuide
+  value={cpf}
+  onValueChange={setCpf}
+  invalid={cpf.length === 11 && !isValidCpf(cpf)}
+/>;`,
+    }),
+  },
+  {
     id: 'states',
     title: 'The four states the frame paints',
     note: 'Read-only keeps full-strength ink and only its ground changes, because the value is real and still submitted; disabled is muted to a measured color rather than faded, so a disabled form still says what it holds.',
@@ -465,6 +491,27 @@ export const REACT_TEXT_FIELD_DOCS = {
         'false',
         'TextField',
         'Draws the shared spinner before the buttons and sets aria-busy on the input; the value stays editable. Once loading is set, false included, the spinner keeps its place so it can leave with a transition.',
+      ],
+      [
+        'mask',
+        'TextMask',
+        '—',
+        'TextField',
+        'Holds what is typed to a pattern: a preset of @slotted/core/mask (cpfMask, cnpjMask, cpfCnpjMask, cepMask, plateMask, phoneBrMask, cardMask, ibanMask) or one built with defineTextMask. The caret, the paste, the deletion in the middle, IME composition and undo go through it, and the preset sets inputMode and autoComplete unless they are given.',
+      ],
+      [
+        'maskGuide',
+        'boolean',
+        'false',
+        'TextField',
+        'Draws the pattern’s slots after what is typed, while the input has focus or a value. It takes effect only with mask.',
+      ],
+      [
+        'maskValue',
+        "'raw' | 'formatted'",
+        'raw',
+        'TextField',
+        'What value, defaultValue and onValueChange carry under a mask: the characters without separators, or the value as it reads. A form posts the value as it reads either way.',
       ],
       [
         'revealed',

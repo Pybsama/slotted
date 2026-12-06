@@ -7,13 +7,21 @@ import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason } from '@slotted/core/state';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { ChangeEvent, FocusEvent, KeyboardEvent, MouseEvent, ReactNode } from 'react';
+import type {
+  ChangeEvent,
+  FocusEvent,
+  InputEvent,
+  KeyboardEvent,
+  MouseEvent,
+  ReactNode,
+} from 'react';
 
 import { useField } from '../field';
 import { countsInField } from '../field/field-context';
 import { useMessages } from '../i18n';
 import { Glyph, Icon } from '../icon';
 import { useTextFieldDefaults } from './text-field-defaults';
+import { useTextMask } from './use-text-mask';
 import type {
   TextFieldActionProps,
   TextFieldActionRootProps,
@@ -70,11 +78,15 @@ export function TextField({
   id,
   invalid,
   loading,
+  mask,
+  maskGuide = false,
+  maskValue = 'raw',
   maxLength,
   messages,
   mono,
   onBlur,
   onChange,
+  onInput,
   onKeyDown,
   onKeyUp,
   onRevealedChange,
@@ -98,6 +110,7 @@ export function TextField({
   const defaults = useTextFieldDefaults();
   const t = useMessages(textFieldMessages, messages);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const guideRef = useRef<HTMLSpanElement | null>(null);
 
   /**
    * What the family knows about the value, which is not the value itself. In
@@ -120,6 +133,12 @@ export function TextField({
   const resolvedDisabled = disabled ?? field?.disabled;
   const resolvedReadOnly = readOnly ?? field?.readOnly;
   const resolvedInvalid = invalid ?? field?.invalid;
+
+  /* Under a mask the element holds the value as it reads, whatever the model keeps. */
+  const shown = mask === undefined || value === undefined ? value : mask.format(value);
+  const shownDefault =
+    mask === undefined || defaultValue === undefined ? defaultValue : mask.format(defaultValue);
+  useTextMask({ guideRef, inputRef, mask, shown });
 
   const register = field?.registerControl;
   useEffect(() => register?.(), [register]);
@@ -231,6 +250,8 @@ export function TextField({
 
   const control = (
     <input
+      autoComplete={mask?.autocomplete}
+      inputMode={mask?.inputMode}
       {...withSelectorKey(nativeProps, 'part', 'input')}
       aria-busy={loading === true ? true : undefined}
       aria-describedby={[describedBy, field?.describedBy].filter(Boolean).join(' ') || undefined}
@@ -256,7 +277,15 @@ export function TextField({
         /* The consumer's handler first, and it always runs: the family composes
            with it rather than replacing it. */
         onChange?.(event);
-        requestValue(event.currentTarget.value, 'keyboard', event);
+        if (mask === undefined) requestValue(event.currentTarget.value, 'keyboard', event);
+      }}
+      onInput={(event: InputEvent<HTMLInputElement>) => {
+        onInput?.(event);
+        /* The mask writes the element itself, so React reports no change: the
+           request is made from the input event, which it always dispatches. */
+        if (mask === undefined) return;
+        const typed = event.currentTarget.value;
+        requestValue(maskValue === 'raw' ? mask.unmask(typed) : typed, 'keyboard', event);
       }}
       readOnly={resolvedReadOnly}
       ref={(element: HTMLInputElement | null) => {
@@ -265,7 +294,7 @@ export function TextField({
         else if (ref !== null && ref !== undefined) ref.current = element;
       }}
       type={isPassword && isRevealed ? 'text' : type}
-      {...(value === undefined ? { defaultValue } : { value })}
+      {...(value === undefined ? { defaultValue: shownDefault } : { value: shown })}
     />
   );
 
@@ -277,6 +306,9 @@ export function TextField({
         </span>
       )}
       {control}
+      {mask !== undefined && maskGuide ? (
+        <span aria-hidden="true" data-part="guide" data-part-guide="" ref={guideRef} />
+      ) : null}
       {/* The ring, the mark and the two buttons below stay rendered for as
           long as their capability is on, and leave through `hidden`, so the
           stylesheet can take them out as well as bring them in. */}

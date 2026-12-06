@@ -1,6 +1,7 @@
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
 import type { ReferenceScene } from '@slotted/storybook-workbench';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { cardMask, cepMask, cpfCnpjMask, cpfMask, isValidCpf, plateMask } from '@slotted/core/mask';
 import { AtSign, BadgeCheck, ChevronDown, Ellipsis, Info, Lock, Search } from 'lucide-react';
 import { useRef, useState } from 'react';
 
@@ -28,6 +29,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     copy: Copy,
     password: Password,
     loading: Loading,
+    mask: Mask,
     states: States,
     count: Count,
     types: Types,
@@ -495,6 +497,51 @@ export const Loading: Story = {
         layout="stack"
       >
         <TextField aria-label="Supplier" defaultValue="supplier" loading type="search" />
+      </Scene>
+    </Grid>
+  ),
+};
+
+function MaskedCpf() {
+  const [cpf, setCpf] = useState('5299822472');
+  return (
+    <Field>
+      <FieldLabel>CPF</FieldLabel>
+      <TextField
+        invalid={cpf.length === 11 && !isValidCpf(cpf)}
+        mask={cpfMask}
+        maskGuide
+        mono
+        value={cpf}
+        onValueChange={setCpf}
+      />
+      <FieldDescription>
+        11 digits, as 000.000.000-00. The model holds {cpf || 'nothing'}.
+      </FieldDescription>
+    </Field>
+  );
+}
+
+export const Mask: Story = {
+  parameters: scenario('mask'),
+  render: () => (
+    <Grid columns={2}>
+      <Scene
+        label="A CPF with its guide and check digits"
+        note="Type the last digit, or paste 529.982.247-25 or 52998224725: the separators stay on screen and the model gets the eleven digits. A wrong check digit marks the field invalid."
+        layout="block"
+      >
+        <MaskedCpf />
+      </Scene>
+      <Scene
+        label="The pattern follows what is typed"
+        note="CPF until a twelfth character or a letter, then CNPJ, alphanumeric included; a card groups by its network; a plate takes either kind."
+        layout="stack"
+      >
+        <TextField aria-label="CPF or CNPJ" defaultValue="12ABC34501DE35" mask={cpfCnpjMask} mono />
+        <TextField aria-label="Card number" defaultValue="378282246310005" mask={cardMask} mono />
+        <TextField aria-label="Plate" defaultValue="BRA2E19" mask={plateMask} mono />
+        <TextField aria-label="CEP" mask={cepMask} maskGuide mono />
       </Scene>
     </Grid>
   ),
