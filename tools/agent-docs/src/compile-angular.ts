@@ -43,7 +43,8 @@ export function readNgcResult({ output, exitCode, errorCode }: NgcRun): Set<stri
   for (const line of plain.split('\n')) {
     const match = DIAGNOSTIC.exec(line.trim());
     if (match === null) continue;
-    const name = basename(match[1]!);
+    // A template's errors land in the type-check shim ngc generates beside its block.
+    const name = basename(match[1]!).replace(/\.ngtypecheck\.ts$/, '.ts');
     if (!/^block-\d+\.ts$/.test(name)) {
       // An error outside the blocks is the configuration's, and would excerpt every block.
       throw new Error(`ngc reported an error outside the examples: ${line.trim()}`);

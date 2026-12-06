@@ -173,6 +173,17 @@ describe('readNgcResult', () => {
     );
   });
 
+  /** ngc reports a template it cannot type-check in the shim it generates beside the block. */
+  it('names the block behind an error in its generated type-check file', () => {
+    const failed = readNgcResult({
+      output: 'block-57.ngtypecheck.ts:1:1 - error NG3004: Unable to import symbol Storefront.',
+      exitCode: 1,
+      errorCode: undefined,
+    });
+
+    expect([...failed]).toEqual(['block-57.ts']);
+  });
+
   it('names the blocks with an error and throws on an error outside them', () => {
     const ok = readNgcResult({
       output: 'block-1.ts:4:82 - error NG8002: Can’t bind to “color”.',
