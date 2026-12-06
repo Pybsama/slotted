@@ -55,6 +55,18 @@ Set `invalid`, `readOnly`, `disabled` and `required` on the field, which passes 
 
 <Example name="limits" wide />
 
+## A range of quarters
+
+`granularity="quarter"` makes each end a `PlainYearQuarter`. Both fields read quarters, the calendar chooses them, the head counts the run in quarters, and its stepper lengthens the run one quarter at a time. `minLength` and `maxLength` count quarters, and each end posts `2026-Q3`.
+
+<Example name="quarter-range" wide />
+
+## A range of weeks
+
+`granularity="week"` runs whole weeks: the start is the first day of its week and the end the last day of its own. The run is counted in weeks, and a range of months or years works the same way.
+
+<Example name="week-range" wide />
+
 ## Unavailable dates
 
 `isDateUnavailable` receives each date and returns `true` for a date the reader cannot choose. The calendar disables those days. A range must not run across an unavailable day: once a start is chosen, the calendar also disables every day beyond the first unavailable day on either side. A typed range that contains an unavailable day marks the date range picker invalid. Describe the rule in the field's description, so the reader knows why a day is refused.

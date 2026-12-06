@@ -73,6 +73,30 @@ The calendar starts the week on the day the locale uses. `firstDayOfWeek` overri
 
 <Example name="default-view" />
 
+## A week
+
+`granularity="week"` holds a `PlainYearWeek`. The field reads `W49 2026` and posts `2026-W49`, the calendar numbers its weeks, and a press on a day or on its number chooses the whole week. The trigger and the panel head name the week and its days: "Week 49, Nov 29 – Dec 5".
+
+<Example name="week" />
+
+## Where a week starts
+
+A week starts on the day the locale starts it, and is numbered by the locale's rule: Sunday and the first week holding January 1 in `en-US` and `pt-BR`, Monday and ISO 8601 in `de-DE`. The same value is week 49 in all three, drawn over different days. `firstDayOfWeek` moves the first day and keeps the locale's numbering.
+
+<Example name="week-start" />
+
+## A quarter
+
+`granularity="quarter"` holds a `PlainYearQuarter`. The calendar opens on the four quarters of a year, each with its months, and the arrow keys move two to a row. The text follows the language: `Q4 2026` in English, `T4 2026` in Portuguese. `min` and `max` are quarters, and a quarter past them is refused.
+
+<Example name="quarter" />
+
+## A year
+
+`granularity="year"` holds the year as a number. The calendar opens on twelve years and goes no lower, and the field is one segment that posts `2026`.
+
+<Example name="fiscal-year" />
+
 ## Placement
 
 The calendar opens below the field, aligned to its start edge. `placement` takes `bottom`, `top`, and either with `-start` or `-end`. It is a preference: when the calendar does not fit on that side, it opens on the other.
