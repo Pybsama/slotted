@@ -5,16 +5,21 @@ import '@slotted/styles/visually-hidden/visually-hidden.css';
 import {
   addDays,
   clampDate,
+  compareDate,
   createDateFormat,
   endOfWeek,
   isDateInRange,
   isSameDate,
   plainDate,
+  quarterEnd,
   startOfWeek,
   stepMonth,
   stepYear,
   visibleMonths,
+  weekRulesOf,
+  weekSpan,
   yearPage,
+  yearQuarterOf,
 } from '@slotted/core/date';
 import type { CalendarWeek, MonthYearPart, PlainDate, PlainYearMonth } from '@slotted/core/date';
 import { calendarMessages } from '@slotted/core/i18n';
@@ -34,18 +39,22 @@ import { useLocale, useMessages } from '../i18n';
 import { useCalendarDefaults } from './calendar-defaults';
 import { CalendarHeader } from './calendar-header';
 import { CalendarMonthTable } from './calendar-month-table';
+import { periodKey } from './calendar-period-keys';
+import { periodSpan, snapToPeriods } from './calendar-period-span';
 import { CalendarPeriods } from './calendar-periods';
+import type { PeriodState } from './calendar-quarters';
 import { isRange, isSameValue, nextValue, previewRun } from './calendar-selection';
 import type {
   CalendarProps,
   CalendarRootProps,
   CalendarValue,
   CalendarView,
+  DateRange,
 } from './calendar.types';
 import { useClockToday } from './use-clock-today';
 
 /** The month and year views are drawn three across; a week is seven. */
-const VIEW_COLUMNS: Record<CalendarView, number> = { day: 7, month: 3, year: 3 };
+const VIEW_COLUMNS: Record<CalendarView, number> = { day: 7, month: 3, quarter: 2, year: 3 };
 /** How many years one page of the year view holds. */
 const YEAR_PAGE = 12;
 
@@ -130,7 +139,10 @@ export function Calendar({
   const resolvedFirstDay = firstDayOfWeek ?? defaults.firstDayOfWeek;
   const resolvedTimeZone = timeZone ?? defaults.timeZone;
   const resolvedMonths = Math.max(1, months ?? defaults.months);
-  const resolvedWeekNumbers = weekNumbers ?? defaults.weekNumbers;
+  const period = granularity ?? 'day';
+  const weekly = period === 'week';
+  /* A week picker numbers its rows, since the number is what it chooses. */
+  const resolvedWeekNumbers = weekNumbers ?? (weekly || defaults.weekNumbers);
   const resolvedFixedWeeks = fixedWeeks ?? defaults.fixedWeeks;
   /**
    * One month draws the days either side of it, because a week that starts on
@@ -199,14 +211,20 @@ export function Calendar({
   const shouldRestoreFocus = useRef<FocusOptions | null>(null);
 
   /**
-   * Under `granularity="month"` the months of a year are where a choice is
-   * made: the calendar opens there and never goes below it, so a view asked
-   * for as `day` is read as `month`.
+   * Under `granularity` `month`, `quarter` or `year` the grid of that period is
+   * where a choice is made: the calendar opens there and never goes below it,
+   * so a lower view asked for is read as that grid. A quarter is reached from
+   * the years and leads to nothing below; the months are not on its way.
    */
-  const monthly = granularity === 'month';
-  const [ownView, setOwnView] = useState<CalendarView>(defaultView ?? (monthly ? 'month' : 'day'));
-  const askedView = view ?? ownView;
-  const currentView: CalendarView = monthly && askedView === 'day' ? 'month' : askedView;
+  const monthly = period === 'month';
+  const lowest: CalendarView = period === 'day' || weekly ? 'day' : period;
+  const [ownView, setOwnView] = useState<CalendarView>(defaultView ?? lowest);
+  const currentView = viewWithin(view ?? ownView, lowest);
+  /* The week's rules number the rows and decide where a chosen week starts. */
+  const weekRules = useMemo(
+    () => weekRulesOf(resolvedLocale, format.firstDayOfWeek),
+    [format.firstDayOfWeek, resolvedLocale],
+  );
 
   /**
    * The day under the pointer, held only to name the pending end of an open
@@ -214,8 +232,7 @@ export function Calendar({
    * the reader choosing where they are.
    */
   const [hovered, setHovered] = useState<PlainDate | null>(null);
-  const pending =
-    selectionMode === 'range' && editable ? previewRun(held, hovered ?? focused) : null;
+  const pending = editable ? pendingRun() : null;
   const previewEnd =
     pending === null
       ? null
@@ -387,9 +404,31 @@ export function Calendar({
 
   const select = (date: PlainDate, reason: 'pointer' | 'keyboard', source: unknown) => {
     if (!editable || inert(date) || unavailable(date)) return;
-    requestValue(nextValue(date, held, selectionMode), reason, source);
+    const next = nextValue(date, held, selectionMode);
+    /* A day pressed in a week picker chooses the week it falls in. */
+    requestValue(weekly ? snapToPeriods(next, 'week', weekRules) : next, reason, source);
     requestFocused(date, reason, source);
   };
+
+  /** The run a press would make, drawn before it is made: whole weeks in a week picker. */
+  function pendingRun() {
+    if (selectionMode === 'range') {
+      const run = previewRun(held, hovered ?? focused);
+
+      return weekly && run !== null ? (snapToPeriods(run, 'week', weekRules) as DateRange) : run;
+    }
+
+    /* One week to choose: the row under the pointer is drawn by the stylesheet, so the chosen week keeps its band. */
+    return null;
+  }
+
+  /** A press on a week number: the week whole, in a week picker or a range. */
+  function pressWeek(week: CalendarWeek, event: MouseEvent) {
+    /* The week's first day inside the month shown, so the page stays where it is. */
+    const day = week.days.find((candidate) => !candidate.outsideMonth) ?? week.days[0]!;
+    if (weekly) select(day.date, 'pointer', event);
+    else selectWeek(week, event);
+  }
 
   /** A press on a week number, which chooses the week whole, inside the bounds. */
   const selectWeek = (week: CalendarWeek, event: MouseEvent) => {
@@ -409,24 +448,61 @@ export function Calendar({
     (min !== undefined && year * 12 + month < min.year * 12 + min.month) ||
     (max !== undefined && year * 12 + month > max.year * 12 + max.month);
 
-  /** The value of a month cell is the first day of the month. */
-  const selectMonth = (
-    year: number,
-    month: number,
-    reason: 'pointer' | 'keyboard',
-    source: unknown,
-  ) => {
-    if (!editable || monthUnavailable(year, month)) return;
-    const date = plainDate(year, month, 1);
-    requestValue(date, reason, source);
+  /**
+   * A quarter or a year the bounds leave no day of. As with a month, a period
+   * `min` or `max` falls inside is still one the reader may choose.
+   */
+  const periodUnavailable = (date: PlainDate) => {
+    if (currentView === 'month' || currentView === 'day') {
+      return monthUnavailable(date.year, date.month);
+    }
+    const end =
+      currentView === 'quarter' ? quarterEnd(yearQuarterOf(date)) : plainDate(date.year, 12, 31);
+
+    return (
+      (min !== undefined && compareDate(end, min) < 0) ||
+      (max !== undefined && compareDate(date, max) > 0)
+    );
+  };
+
+  /**
+   * A month, a quarter or a year cell chooses the period's first day, or, in
+   * a range, one end of a run of whole periods.
+   */
+  const selectPeriod = (date: PlainDate, reason: 'pointer' | 'keyboard', source: unknown) => {
+    if (!editable || periodUnavailable(date) || currentView === 'day') return;
+    requestValue(
+      snapToPeriods(nextValue(date, held, selectionMode), currentView, weekRules),
+      reason,
+      source,
+    );
     requestFocused(date, reason, source);
   };
 
-  /** The value's month, which is the month cell marked as chosen. */
-  const heldMonth =
-    held === null || Array.isArray(held) || isRange(held)
-      ? null
-      : { year: held.year, month: held.month };
+  /** One date held: the period it falls in is the one marked as chosen. */
+  const heldDate = held === null || Array.isArray(held) || isRange(held) ? null : held;
+  const heldRun =
+    heldDate === null ? (isRange(held) ? held : null) : { start: heldDate, end: heldDate };
+  /* A chosen week is drawn as the run of its days. */
+  const drawnValue = weekly && heldDate !== null ? periodSpan(heldDate, 'week', weekRules) : held;
+
+  /** Where the period a cell starts stands in the value. */
+  function periodState(first: PlainDate): PeriodState {
+    if (heldRun === null || currentView === 'day') return null;
+    const span = periodSpan(first, currentView, weekRules);
+    const within = (date: PlainDate | null) =>
+      date !== null && compareDate(date, span.start) >= 0 && compareDate(date, span.end) <= 0;
+    if (within(heldRun.start)) return 'start';
+    if (within(heldRun.end)) return 'end';
+    const { end, start } = heldRun;
+    const inside =
+      start !== null &&
+      end !== null &&
+      compareDate(span.start, start) > 0 &&
+      compareDate(span.end, end) < 0;
+
+    return inside ? 'inside' : null;
+  }
 
   const onGridKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     /* The reader's own handler first, and it always runs. */
@@ -485,11 +561,33 @@ export function Calendar({
         case 'Enter':
         case ' ':
           consume();
-          selectMonth(focused.year, focused.month, 'keyboard', event);
+          selectPeriod(plainDate(focused.year, focused.month, 1), 'keyboard', event);
           return;
         default:
           break;
       }
+    }
+
+    /* The quarters, and the years where a year is the choice, keep the months' keyboard. */
+    if (currentView === lowest && (currentView === 'quarter' || currentView === 'year')) {
+      const answer = periodKey(currentView, {
+        key: event.key,
+        forward,
+        backward,
+        focused,
+        page: yearPage(focused.year, YEAR_PAGE),
+      });
+      if (answer === null) return;
+      if ('move' in answer) return move(answer.move);
+      consume();
+      selectPeriod(
+        currentView === 'quarter'
+          ? plainDate(focused.year, focused.month - ((focused.month - 1) % 3), 1)
+          : plainDate(focused.year, 1, 1),
+        'keyboard',
+        event,
+      );
+      return;
     }
 
     switch (event.key) {
@@ -520,9 +618,9 @@ export function Calendar({
            passed on, and no layer is asked to close. */
         /* In the day view the key is left alone, so a surface above the
            calendar may still close on it. */
-        if (currentView === 'day' || (monthly && currentView === 'month')) return;
+        if (currentView === lowest) return;
         consume();
-        changeView(currentView === 'year' ? 'month' : 'day');
+        changeView(currentView === 'year' ? viewWithin('month', lowest) : lowest);
         return;
       default:
         return;
@@ -537,9 +635,9 @@ export function Calendar({
       return;
     }
     requestFocused(
-      currentView === 'month'
-        ? stepYear(focused, direction).date
-        : stepYear(focused, direction * YEAR_PAGE).date,
+      currentView === 'year'
+        ? stepYear(focused, direction * YEAR_PAGE).date
+        : stepYear(focused, direction).date,
       'pointer',
       event,
     );
@@ -549,16 +647,16 @@ export function Calendar({
   const [previousName, nextName] =
     currentView === 'day'
       ? [t('previousMonth'), t('nextMonth')]
-      : currentView === 'month'
-        ? [t('previousYear'), t('nextYear')]
-        : [t('previousYears'), t('nextYears')];
+      : currentView === 'year'
+        ? [t('previousYears'), t('nextYears')]
+        : [t('previousYear'), t('nextYear')];
 
   const shown = visibleMonths(page, resolvedMonths);
   const years = yearPage(focused.year, YEAR_PAGE);
-  const period =
-    currentView === 'month'
-      ? String(focused.year)
-      : `${String(years[0] ?? focused.year)} – ${String(years.at(-1) ?? focused.year)}`;
+  const heading =
+    currentView === 'year'
+      ? `${String(years[0] ?? focused.year)} – ${String(years.at(-1) ?? focused.year)}`
+      : String(focused.year);
 
   const headerOf = (heading: readonly MonthYearPart[], index: number, count: number) =>
     header ? (
@@ -595,7 +693,7 @@ export function Calendar({
             key={`${String(month.year)}-${String(month.month)}`}
             month={month}
             onHover={setHovered}
-            onWeek={selectionMode === 'range' && editable ? selectWeek : undefined}
+            onWeek={editable && (weekly || selectionMode === 'range') ? pressWeek : undefined}
             dayLabel={dayLabel}
             marks={marks}
             renderDay={renderDay}
@@ -609,27 +707,33 @@ export function Calendar({
             pending={pending}
             today={today}
             unavailable={unavailable}
-            value={held}
+            value={drawnValue}
             weekend={format.weekend}
-            weekName={(week) => t('chooseWeek', { week })}
+            weekName={(week) =>
+              weekly
+                ? t('weekDescription', weekSpan(week.days[0]!.date, weekRules, resolvedLocale))
+                : t('chooseWeek', { week: week.weekNumber })
+            }
+            weekRules={weekly ? weekRules : undefined}
             weekNumbers={resolvedWeekNumbers}
           />
         ))}
       </div>
     ) : (
       <>
-        {headerOf([{ type: 'month', value: period }], 0, 1)}
+        {headerOf([{ type: 'month', value: heading }], 0, 1)}
         <CalendarPeriods
           focused={focused}
           format={format}
-          held={heldMonth}
-          monthly={monthly}
-          onMonth={(month, event) => selectMonth(focused.year, month, 'pointer', event)}
+          granularity={period}
+          onChoose={(date, event) => selectPeriod(date, 'pointer', event)}
           onWalkDown={(date, next, event) => {
             requestFocused(date, 'pointer', event);
             changeView(next);
           }}
-          refused={(month) => monthUnavailable(focused.year, month)}
+          refused={periodUnavailable}
+          stateOf={periodState}
+          t={t}
           view={currentView}
           years={years}
         />
@@ -646,6 +750,7 @@ export function Calendar({
     ...(invalid === true ? { 'data-invalid': '' } : {}),
     ...(readOnly === true ? { 'data-readonly': '' } : {}),
     ...(resolvedWeekNumbers ? { 'data-week-numbers': '' } : {}),
+    ...(period === 'day' ? {} : { 'data-granularity': period }),
     ...(resolvedMonths > 1 ? { 'data-months': String(resolvedMonths) } : {}),
     ...(layout === 'fill' ? { 'data-layout': 'fill' } : {}),
     ...(lines ? { 'data-lines': '' } : {}),
@@ -664,4 +769,17 @@ export function Calendar({
   ) : (
     render(rootProps)
   );
+}
+
+/**
+ * The view drawn for the one asked: never below the grid a choice is made in,
+ * and the quarters only where a quarter is the choice.
+ */
+function viewWithin(asked: CalendarView, lowest: CalendarView): CalendarView {
+  const rank: Record<CalendarView, number> = { day: 0, month: 1, quarter: 1, year: 2 };
+  if (rank[asked] < rank[lowest]) return lowest;
+  if (asked === 'quarter' && lowest !== 'quarter') return 'month';
+  if (asked === 'month' && lowest === 'quarter') return 'quarter';
+
+  return asked;
 }

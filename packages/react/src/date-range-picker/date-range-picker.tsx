@@ -1,15 +1,16 @@
 import { keyedProps } from '@slotted/core/selector-key';
 import '@slotted/styles/date-range-picker/date-range-picker.css';
 
-import { createDateFormat, lengthOf } from '@slotted/core/date';
-import { dateRangePickerMessages } from '@slotted/core/i18n';
+import { createDateFormat, lengthOf, periodText, weekRulesOf } from '@slotted/core/date';
+import { dateRangePickerMessages, pickerPanelMessages } from '@slotted/core/i18n';
 import { useId, useImperativeHandle, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 
 import { isSameValue } from '../calendar';
-import type { CalendarHandle, DateRange } from '../calendar';
+import { snapToPeriods } from '../calendar/calendar-period-span';
+import type { CalendarHandle, CalendarView, DateRange } from '../calendar';
 import type { DateFieldHandle } from '../date-field';
-import { useMessages } from '../i18n';
+import { useLocale, useMessages } from '../i18n';
 import { PickerLayer } from '../picker-panel/picker-layer';
 import { isOpenChord, PickerTrigger } from '../picker-panel/picker-trigger';
 import { usePickerLayer } from '../picker-panel/use-picker-layer';
@@ -22,6 +23,8 @@ import type {
   DateRangePickerProps,
   DateRangePickerRootProps,
 } from './date-range-picker.types';
+import { rangePropsOf } from './period-range';
+import type { DateRangePickerBaseProps } from './period-range';
 import { normalizeRange } from './range-words';
 import { useDateRangePickerConfig, useRangeProblems, useRangeRules } from './use-date-range-picker';
 import { useRangePanel } from './use-range-panel';
@@ -42,6 +45,13 @@ import { useRangePanel } from './use-range-panel';
  * leave the run as it was.
  */
 export function DateRangePicker(props: DateRangePickerProps) {
+  const appLocale = useLocale();
+  const rules = weekRulesOf(props.locale ?? appLocale, props.firstDayOfWeek);
+
+  return <RangePicker {...rangePropsOf(props, rules)} />;
+}
+
+function RangePicker(props: DateRangePickerBaseProps) {
   const {
     calendar: _calendar,
     className,
@@ -57,6 +67,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     firstDayOfWeek,
     fixedWeeks = false,
     footer,
+    granularity,
     invalid,
     isDateUnavailable,
     locale: _locale,
@@ -100,6 +111,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const calendarRef = useRef<CalendarHandle | null>(null);
 
   const rules = useRangeRules(props, config.count);
+  const period = granularity ?? 'day';
+  const weekRules = weekRulesOf(config.locale, firstDayOfWeek);
+  const words = useMessages(pickerPanelMessages);
+  /* The lowest view is where an end is chosen: the days, the months, the quarters or the years. */
+  const lowest: CalendarView = period === 'day' || period === 'week' ? 'day' : period;
   const [position, requestPosition] = usePickerPosition(props);
   const { held, requestValue } = usePickerValue<DateRange | null>({
     defaultValue: normalizeRange(defaultValue ?? null),
@@ -125,6 +141,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
   });
   const panel = useRangePanel({
     ...config,
+    defaultView: lowest,
+    granularity: period,
     held,
     layer,
     onPosition: (next, source) => {
@@ -135,6 +153,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     presets,
     rules,
     t,
+    weekRules,
   });
 
   useImperativeHandle(ref, () => ({
@@ -156,8 +175,23 @@ export function DateRangePicker(props: DateRangePickerProps) {
 
     const format = createDateFormat({ locale: config.locale });
     const length = t(`${config.count}.length` as const, { count: lengthOf(run, rules) });
+    const dateWords = {
+      format,
+      granularity: period,
+      locale: config.locale,
+      t: words,
+      today: config.today,
+      weekRules,
+    };
+    const describe = (date: typeof start) =>
+      period === 'day' ? format.describe(date) : periodText(date, dateWords);
 
-    return t('change', { end: format.describe(end), length, start: format.describe(start) });
+    return t('change', { end: describe(end), length, start: describe(start) });
+  }
+
+  /** A typed end widened to its period: the end field names a period by its first day. */
+  function wholePeriods(run: DateRange): DateRange {
+    return period === 'day' ? run : (snapToPeriods(run, period, weekRules) as DateRange);
   }
 
   function focusField(which: DateRangePickerPosition) {
@@ -166,9 +200,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
 
   /** Escape walks the calendar's view down before it closes the panel. */
   function walkDown() {
-    if (panel.view === 'day') return false;
+    if (panel.view === lowest) return false;
 
-    panel.setView(panel.view === 'year' ? 'month' : 'day');
+    panel.setView(panel.view === 'year' && lowest === 'day' ? 'month' : lowest);
 
     return true;
   }
@@ -196,6 +230,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         ...(yearPivot === undefined ? {} : { yearPivot }),
         calendar: config.calendar,
         disabled: config.disabled,
+        granularity: period,
         isDateUnavailable,
         locale: config.locale,
         max,
@@ -212,7 +247,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
       names={{ end: endName, start: startName }}
       onKeyDown={handleControlKeyDown}
       onPosition={requestPosition}
-      onValue={(next, reason, source) => requestValue(normalizeRange(next), reason, source)}
+      onValue={(next, reason, source) =>
+        requestValue(normalizeRange(wholePeriods(next)), reason, source)
+      }
       position={position}
       reversed={problems.includes('order')}
       trigger={
@@ -258,6 +295,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
           calendar={{
             ...firstDay,
             fixedWeeks,
+            granularity: period,
             max,
             min,
             readOnly: !config.editable,

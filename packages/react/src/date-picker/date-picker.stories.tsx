@@ -1,4 +1,4 @@
-import { plainDate, plainYearMonth } from '@slotted/core/date';
+import { plainDate, plainYearMonth, plainYearQuarter, plainYearWeek } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
 import type { ReferenceScene } from '@slotted/storybook-workbench';
@@ -10,6 +10,7 @@ import { DatePicker } from './date-picker';
 import { DatePickerDefaultsProvider } from './date-picker-defaults';
 import { Grid, Scene } from './date-picker-demo';
 import { REACT_DATE_PICKER_DOCS, REACT_DATE_PICKER_TOKENS } from './date-picker.docs';
+import type { DatePickerDayProps } from './date-picker.types';
 import type { CalendarValue } from '../calendar';
 
 const BASE = { locale: 'en-US' } as const;
@@ -30,6 +31,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     presets: Presets,
     'range-and-set': RangeAndSet,
     month: Month,
+    periods: Periods,
     confirm: Confirm,
     'range-bounds': RangeBounds,
     unavailable: Unavailable,
@@ -70,7 +72,7 @@ export const Playground: Story = {
   parameters: { ...scenario('playground'), controls: { disable: false } },
   render: (args) => (
     <div className="slotted-demo-stage" data-layout="block">
-      <DatePicker {...args} defaultValue={THIRTIETH} />
+      <DatePicker {...(args as DatePickerDayProps)} defaultValue={THIRTIETH} />
     </div>
   ),
 };
@@ -107,6 +109,31 @@ export const Month: Story = {
     <Grid columns={1}>
       <Scene label="A statement" note="One press, and the month is written.">
         <DatePicker {...BASE} defaultValue={plainYearMonth(2026, 12)} granularity="month" />
+      </Scene>
+    </Grid>
+  ),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => (
+    <Grid columns={1}>
+      <Scene
+        label="A week"
+        note="The trigger reads the week and its days: Week 49, Nov 29 – Dec 5."
+      >
+        <DatePicker {...BASE} defaultValue={plainYearWeek(2026, 49)} granularity="week" />
+      </Scene>
+      <Scene label="A quarter" note="Q4 is past max and refused.">
+        <DatePicker
+          {...BASE}
+          defaultValue={plainYearQuarter(2026, 2)}
+          granularity="quarter"
+          max={plainYearQuarter(2026, 3)}
+        />
+      </Scene>
+      <Scene label="A year" note="The value is the number 2026.">
+        <DatePicker {...BASE} defaultValue={2026} granularity="year" min={2019} />
       </Scene>
     </Grid>
   ),

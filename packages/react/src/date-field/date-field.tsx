@@ -6,23 +6,37 @@ import {
   clearSegment,
   commitTyping,
   createDateFormat,
-  dateOf,
+  dateOf as dayOf,
   EMPTY_SEGMENTS,
   fieldRange,
+  formatPeriod,
   isDateInRange,
   isSameDate,
-  parseISOYearMonth,
+  parsePeriod,
+  periodDateOf,
+  periodISO,
+  periodPattern,
+  periodSegmentsOf,
   plainDate,
-  segmentsOf,
   segmentInputKeys,
   stepSegment,
-  toISODate,
-  toISOYearMonth,
   todayIn,
   typeDigit,
-  yearMonthPattern,
+  weekRulesOf,
+  weeksInYear,
+  weekSpan,
+  yearQuarterOf,
+  yearWeekOf,
 } from '@slotted/core/date';
-import type { DateFieldName, PlainDate, SegmentState } from '@slotted/core/date';
+import type {
+  DateFieldName,
+  DateGranularity,
+  DatePatternPart,
+  PeriodTemplates,
+  PlainDate,
+  SegmentReference,
+  SegmentState,
+} from '@slotted/core/date';
 import { dateFieldMessages } from '@slotted/core/i18n';
 import { createControllable } from '@slotted/core/state';
 import {
@@ -55,7 +69,13 @@ import type {
  * step the calendar's own year view pages by, so the two agree. The cost is
  * written in `specs/components/date-field/contract.json` under `departures`.
  */
-const PAGE_STEP: Record<DateFieldName, number> = { day: 5, month: 5, year: 10 };
+const PAGE_STEP: Record<DateFieldName, number> = {
+  day: 5,
+  month: 5,
+  year: 10,
+  week: 4,
+  quarter: 2,
+};
 
 /**
  * What an empty segment steps from before the browser has said what day it is.
@@ -162,6 +182,17 @@ export function DateField({
     [resolvedFirstDay, resolvedLocale, resolvedPivot],
   );
 
+  const period: DateGranularity = granularity ?? 'day';
+  const rules = useMemo(
+    () => weekRulesOf(resolvedLocale, resolvedFirstDay),
+    [resolvedFirstDay, resolvedLocale],
+  );
+  const templates: PeriodTemplates = { week: t('weekPattern'), quarter: t('quarterPattern') };
+  /* A day reads its three segments; a period reads its own and names its first day. */
+  const dateOf = (segments: SegmentState) =>
+    period === 'day' ? dayOf(segments) : periodDateOf(segments, period, rules);
+  const segmentsOf = (date: PlainDate | null) => periodSegmentsOf(date, period, rules);
+
   /**
    * Which day it is, resolved after the first paint rather than during it.
    *
@@ -170,8 +201,16 @@ export function DateField({
    * sides. Nothing is drawn from it — it is the date an empty segment steps to
    * — so the first paint being a day behind costs nothing a reader can see.
    */
-  const [reference, setReference] = useState<PlainDate>(() => SSR_REFERENCE);
-  useEffect(() => setReference(todayIn(resolvedTimeZone)), [resolvedTimeZone]);
+  const [today, setToday] = useState<PlainDate>(() => SSR_REFERENCE);
+  useEffect(() => setToday(todayIn(resolvedTimeZone)), [resolvedTimeZone]);
+  /* An empty week or quarter steps to today's, and a week segment ends where its year does. */
+  const reference: SegmentReference = {
+    ...today,
+    ...(period === 'week' ? { year: yearWeekOf(today, rules).year } : {}),
+    week: yearWeekOf(today, rules).week,
+    quarter: yearQuarterOf(today).quarter,
+    weekRules: rules,
+  };
 
   const [ownSegments, setOwnSegments] = useState<SegmentState>(() =>
     segmentsOf(value ?? defaultValue ?? null),
@@ -197,19 +236,23 @@ export function DateField({
    */
   useEffect(() => {
     if (value === undefined) return;
-    if (isSameDate(dateOf(segmentsRef.current), value)) return;
-    segmentsRef.current = segmentsOf(value);
-    setOwnSegments(segmentsRef.current);
+    /* Compared as periods: a run's end is the last day of its quarter, and
+       the segments name the quarter by its first. */
+    const wanted = segmentsOf(value);
+    if (isSameDate(dateOf(segmentsRef.current), dateOf(wanted))) return;
+    segmentsRef.current = wanted;
+    setOwnSegments(wanted);
   }, [value]);
 
   const segments = ownSegments;
   const current = dateOf(segments);
 
-  /** A field that holds a month draws the locale's pattern without its day. */
-  const monthly = granularity === 'month';
+  /** A field that holds a period draws the period's own segments: a month without its day, a week, a quarter, a year. */
+  const weekPattern = t('weekPattern');
+  const quarterPattern = t('quarterPattern');
   const pattern = useMemo(
-    () => (monthly ? yearMonthPattern(format.pattern) : format.pattern),
-    [format, monthly],
+    () => periodPattern(period, format, { week: weekPattern, quarter: quarterPattern }),
+    [format, period, quarterPattern, weekPattern],
   );
 
   const fields = useMemo(
@@ -227,8 +270,7 @@ export function DateField({
    */
   const commit = useCallback(
     (given: SegmentState, reason: DateFieldValueReason, source: unknown) => {
-      /* A month has no day segment to fill, so the day is the first of it. */
-      const next = monthly && given.day !== 1 ? { ...given, day: 1, intendedDay: 1 } : given;
+      const next = given;
       const previous = dateOf(segmentsRef.current);
       segmentsRef.current = next;
       setOwnSegments(next);
@@ -253,7 +295,7 @@ export function DateField({
       });
       state.request(dateOf(next), reason, source);
     },
-    [monthly, onValueChange, value],
+    [dateOf, onValueChange, value],
   );
 
   const focusField = useCallback((name: DateFieldName) => {
@@ -436,8 +478,8 @@ export function DateField({
     onPasteProp?.(event as never);
     if (event.defaultPrevented || !editable) return;
     const text = event.clipboardData.getData('text/plain');
-    const month = monthly ? parseISOYearMonth(text) : null;
-    const parsed = month === null ? format.parse(text) : plainDate(month.year, month.month, 1);
+    const parsed =
+      period === 'day' ? format.parse(text) : parsePeriod(text, period, format, templates, rules);
     if (parsed === null) return;
     event.preventDefault();
     commit(segmentsOf(parsed), 'keyboard', event);
@@ -478,8 +520,13 @@ export function DateField({
    * buttons and remembering each.
    */
   const valueTextId = `${generatedId}-value`;
-  const spoken =
-    current === null ? undefined : monthly ? format.monthYear(current) : format.describe(current);
+  const spoken = current === null ? undefined : spokenPeriod(current);
+
+  function spokenPeriod(date: PlainDate) {
+    if (period !== 'week') return formatPeriod(date, period, format, templates, rules);
+
+    return t('weekDescription', weekSpan(date, rules, format.locale));
+  }
 
   /**
    * Validity the family owns, beside the validity the consumer states. A date
@@ -526,6 +573,7 @@ export function DateField({
                 data-part="literal"
                 data-part-literal=""
                 key={`literal-${String(index)}`}
+                {...(/\p{L}$/u.test(part.value) ? { 'data-joined': '' } : {})}
               >
                 {part.value}
               </span>
@@ -544,6 +592,7 @@ export function DateField({
               onBeforeInput={onSegmentBeforeInput(name)}
               onKeyDown={onSegmentKeyDown(name)}
               label={t(name)}
+              pattern={pattern}
               readOnly={resolvedReadOnly === true}
               reference={reference}
               segments={segments}
@@ -580,13 +629,7 @@ export function DateField({
         name={name}
         readOnly
         type="hidden"
-        value={
-          current === null
-            ? ''
-            : monthly
-              ? toISOYearMonth({ year: current.year, month: current.month })
-              : toISODate(current)
-        }
+        value={current === null ? '' : periodISO(current, period, rules)}
       />
     </>
   );
@@ -629,21 +672,25 @@ export function DateField({
 function segmentText({
   field,
   format,
+  pattern,
   reference,
   segments,
 }: {
   field: DateFieldName;
   format: ReturnType<typeof createDateFormat>;
-  reference: PlainDate;
+  pattern: readonly DatePatternPart[];
+  reference: SegmentReference;
   segments: SegmentState;
 }) {
   const raw = segments[field];
-  if (raw === null) return format.pattern.find((part) => part.type === field)?.value ?? '';
+  if (raw === null) return pattern.find((part) => part.type === field)?.value ?? '';
 
   const typing = segments.typing;
   if (typing !== null && typing.field === field) {
     return String(raw).padStart(typing.digits, '0');
   }
+
+  if (field === 'week' || field === 'quarter') return format.formatNumber(raw, field);
 
   return format.formatField(
     {
@@ -671,6 +718,7 @@ function Segment({
   onFocus,
   onKeyDown,
   label,
+  pattern,
   readOnly,
   reference,
   segments,
@@ -686,14 +734,17 @@ function Segment({
   /** The unit's word; the placeholder is drawn, never spoken. */
   label: string;
   readOnly: boolean;
-  reference: PlainDate;
+  pattern: readonly DatePatternPart[];
+  reference: SegmentReference;
   segments: SegmentState;
   tabIndex: number;
 }) {
   const raw = segments[field];
+  const year = segments.year ?? reference.year;
   const range = fieldRange(field, {
-    year: segments.year ?? reference.year,
+    year,
     month: segments.month ?? reference.month,
+    ...(reference.weekRules === undefined ? {} : { weeks: weeksInYear(year, reference.weekRules) }),
   });
 
   const spoken =
@@ -746,7 +797,7 @@ function Segment({
       role="spinbutton"
       tabIndex={disabled ? -1 : tabIndex}
     >
-      {segmentText({ field, format, reference, segments })}
+      {segmentText({ field, format, pattern, reference, segments })}
     </div>
   );
 }

@@ -43,6 +43,12 @@ export function DateRangePanel(props: DateRangePanelProps) {
     ),
   });
 
+  /* The month jump serves a grid of days; the period grids page by the year. */
+  const jumps =
+    calendar.granularity === undefined ||
+    calendar.granularity === 'day' ||
+    calendar.granularity === 'week';
+
   return (
     <PickerPanel
       footer={
@@ -61,16 +67,18 @@ export function DateRangePanel(props: DateRangePanelProps) {
       rail={
         panel.presets.length > 0 && (
           <PickerRail presets={panel.presets}>
-            <PickerJump
-              locale={locale}
-              max={calendar.max}
-              min={calendar.min}
-              months={months}
-              onJump={panel.jump}
-              selected={panel.selectedMonths}
-              shown={panel.page}
-              today={today}
-            />
+            {jumps && (
+              <PickerJump
+                locale={locale}
+                max={calendar.max}
+                min={calendar.min}
+                months={months}
+                onJump={panel.jump}
+                selected={panel.selectedMonths}
+                shown={panel.page}
+                today={today}
+              />
+            )}
           </PickerRail>
         )
       }

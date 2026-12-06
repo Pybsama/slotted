@@ -31,6 +31,12 @@ export function DatePickerPanel(props: DatePickerPanelProps) {
   const { calendar, confirm, footer, locale, months, panel, refusal, steps, today } = props;
   const t = useMessages(pickerPanelMessages);
 
+  /* The month jump serves a grid of days; the period grids page by the year. */
+  const jumps =
+    calendar.granularity === undefined ||
+    calendar.granularity === 'day' ||
+    calendar.granularity === 'week';
+
   return (
     <PickerPanel
       footer={
@@ -49,7 +55,7 @@ export function DatePickerPanel(props: DatePickerPanelProps) {
       rail={
         panel.presets.length > 0 && (
           <PickerRail presets={panel.presets}>
-            {calendar.granularity !== 'month' && (
+            {jumps && (
               <PickerJump
                 locale={locale}
                 max={calendar.max}

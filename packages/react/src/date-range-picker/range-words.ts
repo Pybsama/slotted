@@ -1,5 +1,20 @@
-import { lengthOf, refusalOf, relativeDays, shortDay, shortRun } from '@slotted/core/date';
-import type { DateRangeRules, PlainDate } from '@slotted/core/date';
+import {
+  CHOOSE_KEYS,
+  lengthOf,
+  periodDistance,
+  periodText,
+  refusalOf,
+  relativeDays,
+  shortDay,
+  shortRun,
+} from '@slotted/core/date';
+import type {
+  DateFormat,
+  DateGranularity,
+  DateRangeRules,
+  PlainDate,
+  WeekRules,
+} from '@slotted/core/date';
 import type {
   DateRangePickerMessages,
   FamilyTranslator,
@@ -10,11 +25,14 @@ import type { DateRange } from '../calendar';
 
 /** What a run is written with. */
 export interface RangeWords {
+  readonly format: DateFormat;
+  readonly granularity: DateGranularity;
   readonly locale: string;
   readonly rules: DateRangeRules;
   readonly t: FamilyTranslator<DateRangePickerMessages>;
   readonly today: PlainDate;
   readonly words: FamilyTranslator<PickerPanelMessages>;
+  readonly weekRules: WeekRules;
 }
 
 /** The one word for nothing: a value whose both ends are `null` is `null`. */
@@ -50,12 +68,16 @@ export function refusalWords(run: DateRange | null, words: RangeWords): string |
 }
 
 /** One end of a run: its day, and how far it is from today. */
-export function endWords(date: PlainDate | null, { locale, today, words }: RangeWords) {
-  return {
-    empty: date === null,
-    meta: date === null ? '' : relativeDays(today, date, locale),
-    text: date === null ? words('chooseDay') : shortDay(date, locale),
-  };
+export function endWords(date: PlainDate | null, range: RangeWords) {
+  const { granularity, locale, today, words } = range;
+  if (date === null) return { empty: true, meta: '', text: words(CHOOSE_KEYS[granularity]) };
+  if (granularity !== 'day') {
+    const words = { ...range, t: range.words };
+
+    return { empty: false, meta: periodDistance(date, words), text: periodText(date, words) };
+  }
+
+  return { empty: false, meta: relativeDays(today, date, locale), text: shortDay(date, locale) };
 }
 
 /** The length of a run as the head writes it. */
@@ -64,8 +86,14 @@ export function spanWords(run: DateRange | null, words: RangeWords): string {
 }
 
 /** What a shortcut writes: its two ends, the parts they share written once. */
-export function resultWords({ end, start }: DateRange, { locale }: RangeWords): string {
+export function resultWords({ end, start }: DateRange, range: RangeWords): string {
   if (start === null || end === null) return '';
+  if (range.granularity !== 'day') return `${periodOf(start, range)} – ${periodOf(end, range)}`;
 
-  return shortRun(start, end, locale);
+  return shortRun(start, end, range.locale);
+}
+
+/** One end of a run of periods in words: `Q4 2026`, `Week 49, Nov 29 – Dec 5`. */
+export function periodOf(date: PlainDate, range: RangeWords): string {
+  return periodText(date, { ...range, t: range.words });
 }

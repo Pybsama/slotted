@@ -1,5 +1,5 @@
+import type { DateGranularity, PlainDate, PlainYearMonth } from '@slotted/core/date';
 import type { CalendarMessages, PartialMessages } from '@slotted/core/i18n';
-import type { PlainDate, PlainYearMonth } from '@slotted/core/date';
 import type { ChangeRequest } from '@slotted/core/state';
 import type {
   ComponentPropsWithoutRef,
@@ -25,15 +25,16 @@ export type CalendarValue = PlainDate | DateRange | PlainDate[] | null;
 export type CalendarSelectionMode = 'single' | 'range' | 'multiple';
 
 /** Which grid the calendar is showing. The heading walks up; Escape walks down. */
-export type CalendarView = 'day' | 'month' | 'year';
+export type CalendarView = 'day' | 'month' | 'quarter' | 'year';
 
 /**
- * The smallest thing the reader chooses. `month` makes the months of a year
- * the grid a choice is made in: the calendar opens there, a month cell is the
- * value, written as the first day of that month, and the day grid is never
- * shown.
+ * The smallest thing the reader chooses; the value is always its first day.
+ * `week` keeps the day grid and chooses the week a day falls in, drawn as one
+ * band, with the week numbers shown. `month`, `quarter` and `year` make the
+ * months, the quarters or the years the grid a choice is made in: the
+ * calendar opens there and never goes below it.
  */
-export type CalendarGranularity = 'day' | 'month';
+export type CalendarGranularity = DateGranularity;
 
 /** What happens to a day belonging to the month either side. */
 export type CalendarOutsideDays = 'shown' | 'selectable' | 'hidden';

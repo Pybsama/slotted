@@ -1,4 +1,10 @@
-import type { PlainDate, PlainYearMonth, PickerPreset } from '@slotted/core/date';
+import type {
+  PickerPreset,
+  PlainDate,
+  PlainYearMonth,
+  PlainYearQuarter,
+  PlainYearWeek,
+} from '@slotted/core/date';
 import type { DatePickerMessages, PartialMessages } from '@slotted/core/i18n';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, Ref } from 'react';
@@ -137,12 +143,11 @@ export interface DatePickerDayProps extends Omit<
 }
 
 /**
- * A date picker that chooses a month of a year: a card statement, a budget
- * month. The calendar opens on the months of the year, the field shows the
- * month and the year segments, and `name` submits `YYYY-MM`. The bounds are
- * months; a day-based predicate, several months and a range do not apply.
+ * What a period picker keeps of the day picker: the value, the bounds and the
+ * shortcuts are periods, and a day-based predicate, several months and a
+ * range do not apply.
  */
-export interface DatePickerMonthProps extends Omit<
+interface DatePickerPeriodProps<Period> extends Omit<
   DatePickerDayProps,
   | 'defaultValue'
   | 'defaultView'
@@ -159,15 +164,58 @@ export interface DatePickerMonthProps extends Omit<
   | 'value'
   | 'weekNumbers'
 > {
-  granularity: 'month';
-  value?: PlainYearMonth | null | undefined;
-  defaultValue?: PlainYearMonth | null | undefined;
+  value?: Period | null | undefined;
+  defaultValue?: Period | null | undefined;
   onValueChange?:
-    | ((value: PlainYearMonth | null, request: ChangeRequest<PlainYearMonth | null>) => void)
-    | undefined;
-  min?: PlainYearMonth | undefined;
-  max?: PlainYearMonth | undefined;
-  presets?: readonly PickerPreset<PlainYearMonth>[] | undefined;
+    ((value: Period | null, request: ChangeRequest<Period | null>) => void) | undefined;
+  min?: Period | undefined;
+  max?: Period | undefined;
+  presets?: readonly PickerPreset<Period>[] | undefined;
 }
 
-export type DatePickerProps = DatePickerDayProps | DatePickerMonthProps;
+/**
+ * A date picker that chooses a week: a sprint, a timesheet, a payroll week.
+ * The calendar draws the days with their week numbers and a press chooses the
+ * week a day falls in, drawn as one band; the field shows `W49 2026`, and
+ * `name` submits ISO 8601 (`2026-W49`). The week starts and is numbered by
+ * the locale's rules, unless `firstDayOfWeek` says otherwise.
+ */
+export interface DatePickerWeekProps extends DatePickerPeriodProps<PlainYearWeek> {
+  granularity: 'week';
+  firstDayOfWeek?: number | undefined;
+}
+
+/**
+ * A date picker that chooses a month of a year: a card statement, a budget
+ * month. The calendar opens on the months of the year, the field shows the
+ * month and the year segments, and `name` submits `YYYY-MM`.
+ */
+export interface DatePickerMonthProps extends DatePickerPeriodProps<PlainYearMonth> {
+  granularity: 'month';
+}
+
+/**
+ * A date picker that chooses a quarter: a report, a filing, a forecast. The
+ * calendar opens on the four quarters of a year, each with the months it
+ * holds; the field shows `Q4 2026` in the reader's words, and `name` submits
+ * `2026-Q4`.
+ */
+export interface DatePickerQuarterProps extends DatePickerPeriodProps<PlainYearQuarter> {
+  granularity: 'quarter';
+}
+
+/**
+ * A date picker that chooses a year, held as a number: a fiscal year, a model
+ * year. The calendar opens on a page of twelve years and goes no lower; `name`
+ * submits `2026`.
+ */
+export interface DatePickerYearProps extends DatePickerPeriodProps<number> {
+  granularity: 'year';
+}
+
+export type DatePickerProps =
+  | DatePickerDayProps
+  | DatePickerWeekProps
+  | DatePickerMonthProps
+  | DatePickerQuarterProps
+  | DatePickerYearProps;

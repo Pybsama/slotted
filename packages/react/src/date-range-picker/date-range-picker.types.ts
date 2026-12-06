@@ -1,4 +1,11 @@
-import type { PlainDate, PickerPreset } from '@slotted/core/date';
+import type {
+  DateRangeCount,
+  PickerPreset,
+  PlainDate,
+  PlainYearMonth,
+  PlainYearQuarter,
+  PlainYearWeek,
+} from '@slotted/core/date';
 import type { DateRangePickerMessages, PartialMessages } from '@slotted/core/i18n';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, Ref } from 'react';
@@ -55,7 +62,8 @@ export interface DateRangePickerDefaultsProviderProps extends Partial<DateRangeP
 
 export interface DateRangePickerRootProps extends HTMLAttributes<HTMLElement> {
   'data-calendar': DateRangePickerCalendar;
-  'data-count': DateRangePickerCount;
+  /** What the length counts: days or nights, or the periods of a period picker. */
+  'data-count': DateRangeCount;
   'data-disabled'?: '' | undefined;
   'data-invalid'?: '' | undefined;
   'data-open'?: '' | undefined;
@@ -75,10 +83,18 @@ export interface DateRangePickerHandle {
   close(): void;
 }
 
-export interface DateRangePickerProps extends Omit<
+export interface DateRangePickerDayProps extends Omit<
   ComponentPropsWithRef<'div'>,
   'defaultValue' | 'onChange' | 'ref'
 > {
+  /**
+   * What the two ends hold: days, or whole periods. A period picker holds a
+   * run of `PlainYearWeek`, `PlainYearMonth`, `PlainYearQuarter` or years as
+   * numbers, counts its length in them, and opens on the grid that chooses
+   * them. Defaults to `day`.
+   */
+  granularity?: 'day' | undefined;
+
   /** Present means the consumer owns the value. */
   value?: DateRange | null | undefined;
   defaultValue?: DateRange | null | undefined;
@@ -168,3 +184,67 @@ export interface DateRangePickerProps extends Omit<
   render?: ((props: DateRangePickerRootProps) => ReactNode) | undefined;
   ref?: Ref<DateRangePickerHandle> | undefined;
 }
+
+/** Two ends of a run of periods, either of which may still be open. */
+export interface PeriodRange<Period> {
+  readonly start: Period | null;
+  readonly end: Period | null;
+}
+
+/**
+ * What a period range picker keeps of the day one: the value, the bounds and
+ * the shortcuts are periods, and `minLength` and `maxLength` count them. A
+ * day-based predicate and the unit to count in do not apply.
+ */
+interface DateRangePickerPeriodProps<Period> extends Omit<
+  DateRangePickerDayProps,
+  | 'contiguous'
+  | 'count'
+  | 'defaultValue'
+  | 'granularity'
+  | 'isDateUnavailable'
+  | 'max'
+  | 'min'
+  | 'onValueChange'
+  | 'presets'
+  | 'value'
+> {
+  value?: PeriodRange<Period> | null | undefined;
+  defaultValue?: PeriodRange<Period> | null | undefined;
+  onValueChange?:
+    | ((
+        value: PeriodRange<Period> | null,
+        request: ChangeRequest<PeriodRange<Period> | null>,
+      ) => void)
+    | undefined;
+  min?: Period | undefined;
+  max?: Period | undefined;
+  presets?: readonly PickerPreset<PeriodRange<Period>>[] | undefined;
+}
+
+/** A run of weeks: a release train, a leave of absence. Each end is a week of the locale. */
+export interface DateRangePickerWeekProps extends DateRangePickerPeriodProps<PlainYearWeek> {
+  granularity: 'week';
+}
+
+/** A run of months: a contract term, a billing period. */
+export interface DateRangePickerMonthProps extends DateRangePickerPeriodProps<PlainYearMonth> {
+  granularity: 'month';
+}
+
+/** A run of quarters: a forecast, a comparison of results. */
+export interface DateRangePickerQuarterProps extends DateRangePickerPeriodProps<PlainYearQuarter> {
+  granularity: 'quarter';
+}
+
+/** A run of years, each a number: a multi-year plan, a model range. */
+export interface DateRangePickerYearProps extends DateRangePickerPeriodProps<number> {
+  granularity: 'year';
+}
+
+export type DateRangePickerProps =
+  | DateRangePickerDayProps
+  | DateRangePickerWeekProps
+  | DateRangePickerMonthProps
+  | DateRangePickerQuarterProps
+  | DateRangePickerYearProps;

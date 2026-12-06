@@ -28,6 +28,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     selection: Selection,
     range: Range,
     views: Views,
+    periods: Periods,
     months: Months,
     locale: Locale,
     'range-bounds': RangeBounds,
@@ -166,6 +167,46 @@ export const Views: Story = {
           defaultFocusedDate={plainDate(1986, 5, 2)}
           defaultView="year"
           locale="pt-BR"
+        />
+      </Scene>
+    </Grid>
+  ),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => (
+    <Grid columns={1}>
+      <Scene
+        label="A week"
+        note="A press on a day or on its number chooses the week. Its seven days take one band."
+      >
+        <Calendar
+          aria-label="Sprint week"
+          defaultValue={plainDate(2026, 11, 29)}
+          granularity="week"
+          locale="en-US"
+        />
+      </Scene>
+      <Scene
+        label="A quarter"
+        note="Four tiles, each with its months. A quarter the bounds leave no day of is refused."
+      >
+        <Calendar
+          aria-label="Reporting quarter"
+          defaultValue={plainDate(2026, 4, 1)}
+          granularity="quarter"
+          locale="en-US"
+          max={plainDate(2026, 9, 30)}
+        />
+      </Scene>
+      <Scene label="A year" note="Twelve years a page, and nothing below them.">
+        <Calendar
+          aria-label="Fiscal year"
+          defaultValue={plainDate(2026, 1, 1)}
+          granularity="year"
+          locale="en-US"
+          min={plainDate(2019, 1, 1)}
         />
       </Scene>
     </Grid>

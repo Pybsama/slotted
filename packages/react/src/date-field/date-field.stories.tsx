@@ -26,6 +26,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     sizes: Sizes,
     variants: Variants,
     range: Range,
+    periods: Periods,
     states: States,
     clear: Clear,
     adornments: Adornments,
@@ -229,6 +230,41 @@ export const Range: Story = {
         note="yearPivot at 0 sends every two-digit year that would land ahead of this one into the last century, so typing 80 is 1980 and not 2080."
       >
         <DateField aria-label="Nascimento" locale="pt-BR" yearPivot={0} />
+      </Scene>
+    </Grid>
+  ),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => (
+    <Grid columns={3}>
+      <Scene label="A week" note="W49 2026, posted as 2026-W49.">
+        <DateField
+          aria-label="Sprint"
+          defaultValue={plainDate(2026, 11, 29)}
+          granularity="week"
+          locale="en-US"
+          name="sprint"
+        />
+      </Scene>
+      <Scene label="A quarter" note="Q4 2026, posted as 2026-Q4.">
+        <DateField
+          aria-label="Quarter"
+          defaultValue={plainDate(2026, 10, 1)}
+          granularity="quarter"
+          locale="en-US"
+          name="quarter"
+        />
+      </Scene>
+      <Scene label="A year" note="One segment, posted as 2026.">
+        <DateField
+          aria-label="Fiscal year"
+          defaultValue={plainDate(2026, 1, 1)}
+          granularity="year"
+          locale="en-US"
+          name="fiscal"
+        />
       </Scene>
     </Grid>
   ),

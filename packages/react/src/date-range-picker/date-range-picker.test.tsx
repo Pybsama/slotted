@@ -8,7 +8,7 @@ import contract from '../../../../specs/components/date-range-picker/contract.js
 import { Field, FieldLabel } from '../field';
 import { SlottedProvider } from '../i18n';
 import { DateRangePicker, DateRangePickerDefaultsProvider } from './index';
-import type { DateRange, DateRangePickerHandle, DateRangePickerProps } from './index';
+import type { DateRange, DateRangePickerDayProps, DateRangePickerHandle } from './index';
 
 /** Focus moves into the surface in the frame after it opens. */
 const nextFrame = () =>
@@ -674,9 +674,9 @@ describe('what the application states once', () => {
 
 const base = { locale: 'en-US' } as const;
 
-type Change = NonNullable<DateRangePickerProps['onValueChange']>;
+type Change = NonNullable<DateRangePickerDayProps['onValueChange']>;
 
-function draw(props: Partial<DateRangePickerProps> = {}) {
+function draw(props: Partial<DateRangePickerDayProps> = {}) {
   const change = vi.fn<Change>();
   render(<DateRangePicker {...base} onValueChange={change} {...props} />);
 

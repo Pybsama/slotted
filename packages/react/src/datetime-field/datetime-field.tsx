@@ -72,6 +72,9 @@ const PAGE_STEP: Record<SegmentFieldName, number> = {
   year: 10,
   month: 5,
   day: 5,
+  /* A datetime draws no week and no quarter; the engine's union names them. */
+  week: 4,
+  quarter: 2,
   hour: 3,
   minute: 15,
   second: 15,
@@ -774,7 +777,7 @@ export function DateTimeField({
                     onFocus={() => setActiveField(name)}
                     onBeforeInput={onSegmentBeforeInput(name)}
                     onKeyDown={onSegmentKeyDown(name)}
-                    label={t(name)}
+                    label={t(name as Exclude<SegmentFieldName, 'week' | 'quarter'>)}
                     readOnly={resolvedReadOnly === true}
                     segments={segments}
                     tabIndex={name === (activeField ?? fields[0]) ? 0 : -1}

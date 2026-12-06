@@ -163,6 +163,17 @@ const scenes: ReferenceSceneMeta[] = [
     }),
   },
   {
+    id: 'periods',
+    title: 'A week, a quarter, a year',
+    note: 'granularity draws the period’s own segments: the week and its week-numbering year, the quarter and the year in the language’s words, or the year alone. The value is the first day of the period, and the hidden input posts ISO 8601.',
+    snippet: defineSnippet({
+      id: 'date-field-react-periods',
+      label: 'Periods',
+      language: 'tsx',
+      source: `<DateField granularity="quarter" name="quarter" />;`,
+    }),
+  },
+  {
     id: 'states',
     title: 'States',
     note: 'Read-only stays focusable and copyable and never looks disabled; disabled answers no key and no pointer; invalid keeps its focus ring and retargets its color. Tab through the row to see each one answer.',
@@ -288,10 +299,10 @@ const api: ApiRow[] = apiRows([
   ],
   [
     'granularity',
-    "'day' | 'month'",
+    "'day' | 'week' | 'month' | 'quarter' | 'year'",
     'day',
     'DateField',
-    'What the control holds. month shows the month and the year segments in the locale’s order, takes the first day of the month as its value, and submits YYYY-MM through name.',
+    'What the control holds. week shows the week and its week-numbering year (W49 2026), month the month and the year in the locale’s order, quarter the quarter and the year in the language’s words (Q4 2026), year the year alone. The value is the first day of the period, and name submits ISO 8601: 2026-W49, 2026-12, 2026-Q4, 2026.',
   ],
   [
     'min',

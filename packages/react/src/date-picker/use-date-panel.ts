@@ -1,5 +1,11 @@
-import { addDays, createDateFormat, presetValue } from '@slotted/core/date';
-import type { PickerPreset, PlainDate, PlainYearMonth } from '@slotted/core/date';
+import { addDays, createDateFormat, periodText, presetValue } from '@slotted/core/date';
+import type {
+  DateGranularity,
+  PickerPreset,
+  PlainDate,
+  PlainYearMonth,
+  WeekRules,
+} from '@slotted/core/date';
 import { pickerPanelMessages } from '@slotted/core/i18n';
 import type { ChangeReason } from '@slotted/core/state';
 import { useState } from 'react';
@@ -13,23 +19,34 @@ import type { PickerLayer } from '../picker-panel/use-picker-layer';
 import { dateHead, dateResult, isRefusedDate, isWholeDate, monthsOf } from './date-panel';
 import type { DateRules } from './date-panel';
 
+/** What the page keys turn, in the grid each granularity chooses in. */
+const HINT = {
+  day: 'pageKeys',
+  week: 'pageKeys',
+  month: 'yearKeys',
+  quarter: 'yearKeys',
+  year: 'yearsKeys',
+} as const;
+
 interface DatePanelOptions {
   readonly confirm: boolean;
   readonly defaultView: CalendarView;
   readonly held: CalendarValue;
   readonly layer: PickerLayer;
+  readonly granularity: DateGranularity;
   readonly locale: string;
-  readonly monthly: boolean;
   readonly onWrite: (next: CalendarValue, reason: ChangeReason, source: unknown) => void;
   readonly presets: readonly PickerPreset<CalendarValue>[];
   readonly rules: DateRules;
   readonly selectionMode: CalendarSelectionMode;
   readonly today: PlainDate;
+  readonly weekRules: WeekRules;
 }
 
 /** What the panel of a date composes, and the words it says it in. */
 export function useDatePanel(options: DatePanelOptions) {
-  const { confirm, held, layer, locale, monthly, onWrite, rules, selectionMode, today } = options;
+  const { confirm, granularity, held, layer, locale, onWrite, rules, selectionMode, today } =
+    options;
   const t = useMessages(pickerPanelMessages);
   const { draft, setDraft } = usePickerDraft({
     equals: isSameValue,
@@ -40,7 +57,14 @@ export function useDatePanel(options: DatePanelOptions) {
   const [focused, setFocused] = useState<PlainDate | null>(null);
   const [page, setPage] = useState<PlainYearMonth | null>(null);
 
-  const words = { format: createDateFormat({ locale }), locale, monthly, t, today };
+  const words = {
+    format: createDateFormat({ locale }),
+    granularity,
+    locale,
+    t,
+    today,
+    weekRules: options.weekRules,
+  };
   const single = selectionMode === 'single';
   const refused = isRefusedDate(draft, rules);
   const anchor = focused ?? asDates(draft)[0] ?? today;
@@ -90,10 +114,11 @@ export function useDatePanel(options: DatePanelOptions) {
   };
 
   const stated = options.presets;
-  const first = single && !monthly ? [{ label: t('today'), value: today }] : [];
+  const first = single && granularity === 'day' ? [{ label: t('today'), value: today }] : [];
 
   return {
     anchor,
+    periodText: (date: PlainDate) => periodText(date, words),
     canApply: !refused && (isWholeDate(draft) || (asDates(draft).length === 0 && held !== null)),
     canClear: asDates(draft).length > 0,
     clear: (source: unknown) => {
@@ -103,7 +128,7 @@ export function useDatePanel(options: DatePanelOptions) {
     draft,
     focused,
     head: dateHead(draft, words),
-    hint: layer.narrow ? '' : t(monthly ? 'yearKeys' : 'pageKeys'),
+    hint: layer.narrow ? '' : t(HINT[granularity]),
     jump: ({ month, year }: PlainYearMonth) => {
       setView('day');
       setFocused({ year, month, day: 1 });

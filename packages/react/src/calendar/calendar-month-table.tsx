@@ -1,5 +1,5 @@
 import { monthGrid, plainDate } from '@slotted/core/date';
-import type { CalendarWeek, DateFormat } from '@slotted/core/date';
+import type { CalendarWeek, DateFormat, WeekRules } from '@slotted/core/date';
 import type { MouseEvent, ReactNode } from 'react';
 
 import { CalendarDayCell } from './calendar-day-cell';
@@ -15,8 +15,10 @@ interface CalendarMonthTableProps extends CalendarDayContext {
   readonly month: { year: number; month: number };
   /** Present where a press on a week number chooses the week. */
   readonly onWeek: ((week: CalendarWeek, event: MouseEvent) => void) | undefined;
-  readonly weekName: (week: number) => string;
+  readonly weekName: (week: CalendarWeek) => string;
   readonly weekNumbers: boolean;
+  /** Numbers the rows by the locale's rules rather than ISO 8601's. */
+  readonly weekRules: WeekRules | undefined;
 }
 
 /** One month: its header, and the `table` the grid role belongs on. */
@@ -30,9 +32,10 @@ export function CalendarMonthTable({
   onWeek,
   weekName,
   weekNumbers,
+  weekRules,
   ...context
 }: CalendarMonthTableProps) {
-  const weeks = monthGrid({ ...month, firstDayOfWeek, fixedWeeks });
+  const weeks = monthGrid({ ...month, firstDayOfWeek, fixedWeeks, weekRules });
   const caption = format.monthYear(plainDate(month.year, month.month, 1));
   const long = format.weekdayNames('long');
   const names = format.weekdayNames(context.filled ? 'short' : 'narrow');
@@ -76,7 +79,7 @@ export function CalendarMonthTable({
                     week.weekNumber
                   ) : (
                     <button
-                      aria-label={weekName(week.weekNumber)}
+                      aria-label={weekName(week)}
                       data-part="week-choice"
                       data-part-week-choice=""
                       onClick={(event) => onWeek(week, event)}

@@ -1,5 +1,13 @@
-import { isPastLimit, lengthOf } from '@slotted/core/date';
-import type { DateRangeRules, PickerPreset, PlainDate, PlainYearMonth } from '@slotted/core/date';
+import { createDateFormat, isPastLimit, lengthOf } from '@slotted/core/date';
+import { stepPeriodRun } from './period-range';
+import type {
+  DateGranularity,
+  DateRangeRules,
+  PickerPreset,
+  PlainDate,
+  PlainYearMonth,
+  WeekRules,
+} from '@slotted/core/date';
 import { pickerPanelMessages } from '@slotted/core/i18n';
 import type { DateRangePickerMessages, FamilyTranslator } from '@slotted/core/i18n';
 import type { ChangeReason } from '@slotted/core/state';
@@ -16,6 +24,8 @@ import { useRangeDraft } from './use-range-draft';
 
 interface RangePanelOptions {
   readonly confirm: boolean;
+  readonly defaultView: CalendarView;
+  readonly granularity: DateGranularity;
   readonly held: DateRange | null;
   readonly layer: PickerLayer;
   readonly locale: string;
@@ -26,16 +36,32 @@ interface RangePanelOptions {
   readonly rules: DateRangeRules;
   readonly t: FamilyTranslator<DateRangePickerMessages>;
   readonly today: PlainDate;
+  readonly weekRules: WeekRules;
 }
 
 /** What the panel of a run composes, and the words it says it in. */
 export function useRangePanel(options: RangePanelOptions) {
   const { confirm, held, layer, locale, onPosition, onWrite, position, rules, t, today } = options;
-  const words = { locale, rules, t, today, words: useMessages(pickerPanelMessages) };
+  const words = {
+    format: createDateFormat({ locale }),
+    granularity: options.granularity,
+    locale,
+    rules,
+    t,
+    today,
+    weekRules: options.weekRules,
+    words: useMessages(pickerPanelMessages),
+  };
+  /* A run of days lengthens a day at a time, a run of periods a period at a time. */
+  const { granularity } = options;
+  const stepped = (direction: 1 | -1) =>
+    granularity === 'day'
+      ? range.stepped(direction)
+      : stepPeriodRun(draft, direction, granularity, options.weekRules, rules);
   const range = useRangeDraft({ ...options, isOpen: layer.isOpen });
   const { draft, end, pending, start } = range;
 
-  const [view, setView] = useState<CalendarView>('day');
+  const [view, setView] = useState<CalendarView>(options.defaultView);
   const [focused, setFocused] = useState<PlainDate | null>(null);
   const [page, setPage] = useState<PlainYearMonth | null>(null);
   const anchor = (position === 'end' ? end : start) ?? start ?? today;
@@ -104,11 +130,11 @@ export function useRangePanel(options: RangePanelOptions) {
     setView,
     shown: range.shown,
     span: {
-      canDecrease: range.stepped(-1) !== null,
-      canIncrease: range.stepped(1) !== null,
+      canDecrease: stepped(-1) !== null,
+      canIncrease: stepped(1) !== null,
       empty: lengthOf(shownRun, rules) === 0 && !whole,
       onStep: (direction: 1 | -1, event: MouseEvent) => {
-        const next = range.stepped(direction);
+        const next = stepped(direction);
         if (next === null) return;
 
         range.setDraft(next);

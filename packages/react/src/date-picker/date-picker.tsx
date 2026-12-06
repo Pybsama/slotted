@@ -1,16 +1,16 @@
 import { keyedProps } from '@slotted/core/selector-key';
 import '@slotted/styles/date-picker/date-picker.css';
 
-import { createDateFormat } from '@slotted/core/date';
+import { createDateFormat, weekRulesOf } from '@slotted/core/date';
 import { datePickerMessages } from '@slotted/core/i18n';
 import { useImperativeHandle, useRef } from 'react';
 import type { KeyboardEvent } from 'react';
 
 import { asDates, isRange, isSameValue } from '../calendar';
-import type { CalendarValue } from '../calendar';
+import type { CalendarValue, CalendarView } from '../calendar';
 import { DateField } from '../date-field';
 import type { DateFieldHandle } from '../date-field';
-import { useMessages } from '../i18n';
+import { useLocale, useMessages } from '../i18n';
 import { PickerLayer } from '../picker-panel/picker-layer';
 import { isOpenChord, PickerTrigger } from '../picker-panel/picker-trigger';
 import { usePickerLayer } from '../picker-panel/use-picker-layer';
@@ -18,8 +18,8 @@ import { usePickerValue } from '../picker-panel/use-picker-value';
 import { isRefusedDate } from './date-panel';
 import { DatePickerPanel } from './date-picker-panel';
 import type { DatePickerProps, DatePickerRootProps } from './date-picker.types';
-import { dayPropsOf } from './month-picker';
-import type { DatePickerBaseProps } from './month-picker';
+import { dayPropsOf } from './period-picker';
+import type { DatePickerBaseProps } from './period-picker';
 import { useDatePanel } from './use-date-panel';
 import { useDatePickerConfig } from './use-date-picker';
 
@@ -33,12 +33,17 @@ import { useDatePickerConfig } from './use-date-picker';
  * **The trigger's name carries the chosen date.** Focus returns to it when the
  * panel closes, so the name is where the reader is told what was chosen.
  *
- * **A month is its own value.** Under `granularity="month"` the picker holds a
- * `PlainYearMonth`; the field and the calendar below it hold the first day of
- * that month, and the conversion happens here, at the one boundary.
+ * **A period is its own value.** Under `granularity` `week`, `month` or
+ * `quarter` the picker holds a `PlainYearWeek`, a `PlainYearMonth` or a
+ * `PlainYearQuarter`, and under `year` a number; the field and the calendar
+ * below it hold the period's first day, and the conversion happens here, at
+ * the one boundary.
  */
 export function DatePicker(props: DatePickerProps) {
-  return <Picker {...(props.granularity === 'month' ? dayPropsOf(props) : props)} />;
+  const appLocale = useLocale();
+  const firstDay = props.granularity === 'week' ? props.firstDayOfWeek : undefined;
+
+  return <Picker {...dayPropsOf(props, weekRulesOf(props.locale ?? appLocale, firstDay))} />;
 }
 
 function Picker(props: DatePickerBaseProps) {
@@ -91,8 +96,9 @@ function Picker(props: DatePickerBaseProps) {
   const rootRef = useRef<HTMLElement | null>(null);
   const fieldRef = useRef<DateFieldHandle | null>(null);
 
-  const monthly = granularity === 'month';
+  const period = granularity ?? 'day';
   const rules = { isDateUnavailable, max, min };
+  const weekRules = weekRulesOf(config.locale, firstDayOfWeek);
   const { held, requestValue } = usePickerValue<CalendarValue>({
     defaultValue: defaultValue ?? null,
     equals: isSameValue,
@@ -110,14 +116,15 @@ function Picker(props: DatePickerBaseProps) {
     presentation: config.presentation,
     rootRef,
   });
-  /* The lowest view is where a choice is made: the days, or the months. */
-  const lowest = monthly ? 'month' : 'day';
+  /* The lowest view is where a choice is made: the days, the months, the quarters or the years. */
+  const lowest: CalendarView = period === 'day' || period === 'week' ? 'day' : period;
   const panel = useDatePanel({
     ...config,
     defaultView: defaultView ?? lowest,
+    granularity: period,
     held,
     layer,
-    monthly,
+    weekRules,
     onWrite: requestValue,
     presets,
     rules,
@@ -131,7 +138,7 @@ function Picker(props: DatePickerBaseProps) {
 
   const format = createDateFormat({ locale: config.locale });
   const chosen = asDates(held).map((date) =>
-    monthly ? format.monthYear(date) : format.describe(date),
+    period === 'day' ? format.describe(date) : panel.periodText(date),
   );
   const spoken = chosen.length === 0 ? t('choose') : t('change', { date: chosen.join(' – ') });
   const resolvedInvalid = invalid ?? (isRefusedDate(held, rules) ? true : config.fieldInvalid);
@@ -143,7 +150,7 @@ function Picker(props: DatePickerBaseProps) {
   function walkDown() {
     if (panel.view === lowest) return false;
 
-    panel.setView(panel.view === 'year' ? 'month' : lowest);
+    panel.setView(panel.view === 'year' && lowest === 'day' ? 'month' : lowest);
 
     return true;
   }
@@ -241,7 +248,7 @@ function Picker(props: DatePickerBaseProps) {
           months={shownMonths}
           panel={panel}
           refusal={t('refused')}
-          steps={config.editable && config.selectionMode === 'single' && !monthly}
+          steps={config.editable && config.selectionMode === 'single' && period === 'day'}
           today={config.today}
         />
       </PickerLayer>

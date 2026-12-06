@@ -121,6 +121,17 @@ const scenes: ReferenceSceneMeta[] = [
     }),
   },
   {
+    id: 'periods',
+    title: 'A run of weeks or of quarters',
+    note: 'granularity makes each end a period: both fields read it, the calendar chooses it, the head counts the run in it, and the stepper lengthens it a period at a time. minLength and maxLength count periods.',
+    snippet: defineSnippet({
+      id: 'date-range-picker-react-periods',
+      label: 'Periods',
+      language: 'tsx',
+      source: `<DateRangePicker {...BASE} defaultValue={HORIZON} granularity="quarter" maxLength={8} />;`,
+    }),
+  },
+  {
     id: 'confirm',
     title: 'With and without a confirmation',
     note: 'The panel keeps a draft until Apply. confirm={false} writes the run on the press that closes it.',
@@ -255,14 +266,14 @@ const scenes: ReferenceSceneMeta[] = [
 const api: ApiRow[] = apiRows([
   [
     'value',
-    'DateRange | null',
+    'DateRange | PeriodRange | null',
     '—',
     'DateRangePicker',
-    'The run held, either end of which may be null. Present means the consumer owns it.',
+    'The run held, either end of which may be null. Present means the consumer owns it. Under a period granularity, a run of periods.',
   ],
   [
     'defaultValue',
-    'DateRange | null',
+    'DateRange | PeriodRange | null',
     'null',
     'DateRangePicker',
     'What it starts from, and returns to on a form reset. Read once.',
@@ -276,6 +287,13 @@ const api: ApiRow[] = apiRows([
   ],
   ['defaultPosition', "'start' | 'end'", 'start', 'DateRangePicker', 'The end it starts on.'],
   ['count', "'days' | 'nights'", 'days', 'DateRangePicker', 'What the length counts.'],
+  [
+    'granularity',
+    "'day' | 'week' | 'month' | 'quarter' | 'year'",
+    'day',
+    'DateRangePicker',
+    'What an end is. Under a period both fields and the calendar choose that period, the run is counted in it in place of count, min and max are periods, and each end posts its ISO 8601 text.',
+  ],
   ['minLength', 'number', '—', 'DateRangePicker', 'The shortest run, in the unit count names.'],
   ['maxLength', 'number', '—', 'DateRangePicker', 'The longest run, in the unit count names.'],
   [
@@ -285,8 +303,8 @@ const api: ApiRow[] = apiRows([
     'DateRangePicker',
     'Whether a run may cross an unavailable day.',
   ],
-  ['min', 'PlainDate', '—', 'DateRangePicker', 'The earliest accepted date.'],
-  ['max', 'PlainDate', '—', 'DateRangePicker', 'The latest accepted date.'],
+  ['min', 'PlainDate | PeriodValue', '—', 'DateRangePicker', 'The earliest accepted date.'],
+  ['max', 'PlainDate | PeriodValue', '—', 'DateRangePicker', 'The latest accepted date.'],
   [
     'isDateUnavailable',
     '(date: PlainDate) => boolean',

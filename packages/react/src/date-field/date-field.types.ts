@@ -1,4 +1,4 @@
-import type { DateFieldName, PlainDate, SegmentState } from '@slotted/core/date';
+import type { DateFieldName, DateGranularity, PlainDate, SegmentState } from '@slotted/core/date';
 import type { DateFieldMessages, PartialMessages } from '@slotted/core/i18n';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { ComponentPropsWithRef, HTMLAttributes, ReactNode, Ref } from 'react';
@@ -101,12 +101,13 @@ export interface DateFieldProps extends Omit<
   onValueChange?: ((value: PlainDate | null, request: DateFieldChangeRequest) => void) | undefined;
 
   /**
-   * What the control holds: a day, or a month of a year. Under `month` the
-   * field shows the month and the year segments in the locale's order, its
-   * value is the first day of that month, and the hidden input submits
-   * `YYYY-MM`. Defaults to `day`.
+   * What the control holds: a day, or a period whose first day is the value.
+   * `week` draws the week and its week-numbering year (`W49 2026`), `month`
+   * the month and the year in the locale's order, `quarter` the quarter and
+   * the year (`Q4 2026`), `year` the year alone. The hidden input submits ISO
+   * 8601 (`2026-W49`, `2026-12`, `2026`) or `2026-Q4`. Defaults to `day`.
    */
-  granularity?: 'day' | 'month' | undefined;
+  granularity?: DateGranularity | undefined;
 
   /** The earliest date the control accepts. Reported through `aria-valuemin`. */
   min?: PlainDate | undefined;

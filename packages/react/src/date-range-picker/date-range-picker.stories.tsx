@@ -1,4 +1,4 @@
-import { plainDate } from '@slotted/core/date';
+import { plainDate, plainYearQuarter, plainYearWeek } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
 import type { ReferenceScene } from '@slotted/storybook-workbench';
@@ -13,7 +13,7 @@ import {
   REACT_DATE_RANGE_PICKER_DOCS,
   REACT_DATE_RANGE_PICKER_TOKENS,
 } from './date-range-picker.docs';
-import type { DateRange } from './date-range-picker.types';
+import type { DateRange, DateRangePickerDayProps } from './date-range-picker.types';
 
 const BASE = { locale: 'en-US' } as const;
 const day = (date: number) => plainDate(2026, 9, date);
@@ -34,6 +34,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     length: Length,
     limits: Limits,
     presets: Presets,
+    periods: Periods,
     confirm: Confirm,
     weeks: Weeks,
     unavailable: Unavailable,
@@ -74,7 +75,7 @@ export const Playground: Story = {
   parameters: { ...scenario('playground'), controls: { disable: false } },
   render: (args) => (
     <div className="slotted-demo-stage" data-layout="block">
-      <DateRangePicker {...args} defaultValue={STAY} />
+      <DateRangePicker {...(args as DateRangePickerDayProps)} defaultValue={STAY} />
     </div>
   ),
 };
@@ -115,6 +116,31 @@ export const Presets: Story = {
     <Grid columns={1}>
       <Scene label="Stays" note="Three of the product’s own.">
         <DateRangePicker {...BASE} defaultValue={STAY} count="nights" presets={PRESETS} />
+      </Scene>
+    </Grid>
+  ),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => (
+    <Grid columns={1}>
+      <Scene label="Quarters" note="Q3 2026 – Q2 2027, four quarters of at most eight.">
+        <DateRangePicker
+          {...BASE}
+          defaultValue={{ start: plainYearQuarter(2026, 3), end: plainYearQuarter(2027, 2) }}
+          granularity="quarter"
+          maxLength={8}
+        />
+      </Scene>
+      <Scene label="Weeks" note="Whole weeks at each end, two to six of them.">
+        <DateRangePicker
+          {...BASE}
+          defaultValue={{ start: plainYearWeek(2026, 49), end: plainYearWeek(2027, 2) }}
+          granularity="week"
+          maxLength={6}
+          minLength={2}
+        />
       </Scene>
     </Grid>
   ),

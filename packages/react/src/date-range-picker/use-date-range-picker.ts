@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
 import { rangeProblems } from '@slotted/core/date';
+import type { DateRangeCount } from '@slotted/core/date';
 
 import { useStatedToday, useToday } from '../date-picker/use-date-picker';
 import { useField } from '../field';
 import { useLocale } from '../i18n';
 import { useDateRangePickerDefaults } from './date-range-picker-defaults';
-import type { DateRange, DateRangePickerProps } from './date-range-picker.types';
+import type { DateRange } from './date-range-picker.types';
+import type { DateRangePickerBaseProps } from './period-range';
 
 /** What a picker renders as: its own word, then the field's, then the application's. */
-export function useDateRangePickerConfig(props: DateRangePickerProps) {
+export function useDateRangePickerConfig(props: DateRangePickerBaseProps) {
   const field = useField();
   const defaults = useDateRangePickerDefaults();
   const appLocale = useLocale();
@@ -39,7 +41,7 @@ export function useDateRangePickerConfig(props: DateRangePickerProps) {
 }
 
 /** The rules of a run, held still while none of them moves. */
-export function useRangeRules(props: DateRangePickerProps, count: 'days' | 'nights') {
+export function useRangeRules(props: DateRangePickerBaseProps, count: DateRangeCount) {
   const { contiguous = true, isDateUnavailable, max, maxLength, min, minLength } = props;
 
   return useMemo(
