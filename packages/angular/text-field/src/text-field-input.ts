@@ -1,7 +1,10 @@
+import { createMask, createMaskGuide } from '@slotted/core/mask';
+import type { TextMask } from '@slotted/core/mask';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import {
   afterNextRender,
+  afterRenderEffect,
   booleanAttribute,
   computed,
   Directive,
@@ -70,6 +73,8 @@ function activationReason(event: Event): ChangeReason {
     '[attr.disabled]': 'disabledAttribute()',
     '[attr.readonly]': 'readonlyAttribute()',
     '[attr.aria-busy]': "textField.loading() === true ? 'true' : null",
+    '[attr.inputmode]': 'inputMode()',
+    '[attr.autocomplete]': 'autocomplete()',
     '(input)': 'onInput($event)',
     '(keydown)': 'readCapsLock($event)',
     '(keyup)': 'readCapsLock($event)',
@@ -116,6 +121,22 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
    * element's property and the host binding below would never see it.
    */
   readonly type = input<TextFieldType | string | undefined>(undefined);
+  /**
+   * Holds what is typed to a pattern, a preset of `@slotted/core/mask`
+   * (`cpfMask`, `cepMask`) or one built with `defineTextMask`: the caret,
+   * the paste, the deletion in the middle, the composition and the undo go
+   * through it. The preset's keyboard and autofill token apply unless
+   * `inputmode` or `autocomplete` is written on the element.
+   */
+  readonly mask = input<TextMask | undefined>(undefined);
+  /** Draws the pattern's slots after what is typed, while the control has focus or a value. */
+  readonly maskGuide = input(false, { transform: booleanAttribute });
+  /**
+   * What `value`, `defaultValue`, `valueChange` and a form carry under a mask:
+   * the characters without the separators (`raw`), or the value as it reads
+   * (`formatted`). A native form posts the value as it reads either way.
+   */
+  readonly maskValue = input<'raw' | 'formatted'>('raw');
 
   /**
    * One output for one transition, carrying the value, the value it replaces,
@@ -153,6 +174,12 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   private readonly writtenMaxLength = inject(new HostAttributeToken('maxlength'), {
     optional: true,
   });
+  private readonly writtenInputMode = inject(new HostAttributeToken('inputmode'), {
+    optional: true,
+  });
+  private readonly writtenAutocomplete = inject(new HostAttributeToken('autocomplete'), {
+    optional: true,
+  });
 
   /** What the element is showing. Never a second copy of the value. */
   private readonly mirror = signal('');
@@ -168,6 +195,7 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   readonly revealed = computed(() => this.revealedValue() ?? this.ownRevealed());
   private readonly ownType = computed(() => this.type() ?? 'text');
   readonly password = computed(() => this.ownType() === 'password');
+  readonly guided = computed(() => this.mask() !== undefined && this.maskGuide());
 
   readonly resolvedDisabled = computed(
     () => this.disabled() ?? this.formDisabled() ?? this.field?.resolvedDisabled(),
@@ -209,6 +237,13 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
     this.resolvedReadOnly() === true ? '' : null,
   );
 
+  protected readonly inputMode = computed(
+    () => this.writtenInputMode ?? this.mask()?.inputMode ?? null,
+  );
+  protected readonly autocomplete = computed(
+    () => this.writtenAutocomplete ?? this.mask()?.autocomplete ?? null,
+  );
+
   private readonly limit = computed(() => {
     const written = this.writtenMaxLength === null ? undefined : Number(this.writtenMaxLength);
     return (
@@ -219,10 +254,26 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   constructor() {
     /* A consumer's own value writes the element, the way a form's does. */
     effect(() => {
-      const next = this.value();
-      if (next === undefined || next === this.element.value) return;
+      const value = this.value();
+      if (value === undefined) return;
+      const next = this.shown(value);
+      if (next === this.element.value) return;
       this.element.value = next;
       this.mirror.set(next);
+    });
+
+    /* The engine and its guide live in the browser only, and follow the mask. */
+    afterRenderEffect((onCleanup) => {
+      const mask = this.mask();
+      if (mask === undefined) return;
+      const guideElement = this.textField.guide()?.nativeElement;
+      const engine = createMask(this.element, mask);
+      const guide =
+        guideElement === undefined ? null : createMaskGuide(this.element, guideElement, mask);
+      onCleanup(() => {
+        engine.destroy();
+        guide?.destroy();
+      });
     });
 
     /* The count is the control's and the place is the field's. */
@@ -245,7 +296,7 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
    */
   ngOnInit() {
     this.ownRevealed.set(this.defaultRevealed());
-    const initial = this.defaultValue() ?? this.element.value;
+    const initial = this.shown(this.defaultValue() ?? this.element.value);
     if (initial !== this.element.value) this.element.value = initial;
     this.mirror.set(this.element.value);
   }
@@ -256,7 +307,7 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   }
 
   writeValue(value: string | null | undefined) {
-    this.element.value = value ?? '';
+    this.element.value = this.shown(value ?? '');
     this.mirror.set(this.element.value);
   }
 
@@ -311,9 +362,16 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
   }
 
   protected onInput(event: Event) {
-    const next = this.element.value;
+    const shown = this.element.value;
+    const next = this.modelOf(shown);
+    if (next === this.modelOf(this.mirror())) {
+      /* A separator the mask wrote changes what reads, not what the model holds. */
+      this.mirror.set(shown);
+      return;
+    }
+
     if (this.request(next, 'keyboard', event)) {
-      this.mirror.set(next);
+      this.mirror.set(shown);
       this.onChangeFn(next);
     }
   }
@@ -339,12 +397,13 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
 
   /** Emits the request and says whether anything may commit. */
   private request(next: string, reason: ChangeReason, source: Event): boolean {
-    if (next === this.mirror()) return false;
+    const held = this.modelOf(this.mirror());
+    if (next === held) return false;
 
     let cancelled = false;
     const state = createControllable<string>({
       controlled: undefined,
-      initial: this.mirror(),
+      initial: held,
       onRequest: (request) => {
         this.valueChange.emit(request);
         cancelled = request.cancelled;
@@ -352,5 +411,17 @@ export class SlTextFieldInput implements ControlValueAccessor, OnInit, SlTextFie
     });
     state.request(next, reason, source);
     return !cancelled;
+  }
+
+  /** Under a mask the element holds the value as it reads, whatever the model keeps. */
+  private shown(value: string): string {
+    const mask = this.mask();
+    return mask === undefined ? value : mask.format(value);
+  }
+
+  /** What the model keeps of what the element reads. */
+  private modelOf(shown: string): string {
+    const mask = this.mask();
+    return mask === undefined || this.maskValue() === 'formatted' ? shown : mask.unmask(shown);
   }
 }

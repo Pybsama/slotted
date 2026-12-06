@@ -83,6 +83,8 @@ export abstract class SlTextFieldControl {
   abstract readonly revealed: Signal<boolean>;
   /** Whether Caps Lock is on while a password has focus. */
   abstract readonly capsLock: Signal<boolean>;
+  /** Whether a mask asks for its guide to be drawn. */
+  abstract readonly guided: Signal<boolean>;
   /** What the element shows, for the copy button. */
   abstract readonly currentValue: Signal<string>;
   abstract readonly resolvedDisabled: Signal<boolean | undefined>;

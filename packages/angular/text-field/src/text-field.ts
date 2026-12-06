@@ -10,6 +10,7 @@ import {
   input,
   output,
   signal,
+  viewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { SlField } from '@slotted/angular/field';
@@ -54,6 +55,9 @@ export type { TextFieldSize, TextFieldType, TextFieldVariant } from './text-fiel
   imports: [SlGlyph, SlIcon],
   template: `<ng-content select="[slTextFieldStart]" />
     <ng-content />
+    @if (control()?.guided()) {
+      <span #guide data-part="guide" data-part-guide="" aria-hidden="true"></span>
+    }
     <!-- The ring, the mark and the two buttons below stay rendered for as long
          as their capability is on, and leave through hidden, so the stylesheet
          can take them out as well as bring them in. -->
@@ -194,6 +198,8 @@ export class SlTextField {
    * without either directive importing the other.
    */
   readonly control = contentChild(SlTextFieldControl, { descendants: true });
+  /** The mask's guide, drawn after the control while it asks for one. */
+  readonly guide = viewChild<ElementRef<HTMLSpanElement>>('guide');
 
   readonly resolvedSize = computed(
     () => this.size() ?? this.field?.resolvedSize() ?? this.defaults.size,

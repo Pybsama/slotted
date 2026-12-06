@@ -10,6 +10,7 @@ import {
 } from '@slotted/angular/field';
 import type { Meta, StoryObj } from '@storybook/angular-vite';
 import { moduleMetadata } from '@storybook/angular-vite';
+import { cardMask, cepMask, cpfCnpjMask, cpfMask, isValidCpf, plateMask } from '@slotted/core/mask';
 import { SlButton } from '@slotted/angular/button';
 import { SlButtonGroup } from '@slotted/angular/button-group';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
@@ -48,6 +49,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     copy: Copy,
     password: Password,
     loading: Loading,
+    mask: Mask,
     states: States,
     count: Count,
     types: Types,
@@ -463,6 +465,44 @@ export const Loading: Story = {
           `<div slTextField loading>
              <input slTextFieldInput type="search" aria-label="Supplier" defaultValue="supplier" />
            </div>`,
+        ),
+    ),
+  }),
+};
+
+export const Mask: Story = {
+  parameters: scenario('mask'),
+  render: () => ({
+    props: {
+      cardMask,
+      cepMask,
+      cpf: '5299822472',
+      cpfCnpjMask,
+      cpfMask,
+      isValidCpf,
+      plateMask,
+    },
+    template: grid(
+      2,
+      scene(
+        'A CPF with its guide and check digits',
+        'Type the last digit, or paste 529.982.247-25 or 52998224725: the separators stay on screen and the model gets the eleven digits. A wrong check digit marks the field invalid.',
+        `<div slField [invalid]="cpf.length === 11 && !isValidCpf(cpf)">
+           <label slFieldLabel>CPF</label>
+           <div slTextField mono>
+             <input slTextFieldInput [mask]="cpfMask" maskGuide [value]="cpf" (valueChange)="cpf = $event.value" />
+           </div>
+           <span slFieldDescription>11 digits, as 000.000.000-00. The model holds {{ cpf || 'nothing' }}.</span>
+         </div>`,
+        'block',
+      ) +
+        scene(
+          'The pattern follows what is typed',
+          'CPF until a twelfth character or a letter, then CNPJ, alphanumeric included; a card groups by its network; a plate takes either kind.',
+          `<div slTextField mono><input slTextFieldInput aria-label="CPF or CNPJ" defaultValue="12ABC34501DE35" [mask]="cpfCnpjMask" /></div>
+           <div slTextField mono><input slTextFieldInput aria-label="Card number" defaultValue="378282246310005" [mask]="cardMask" /></div>
+           <div slTextField mono><input slTextFieldInput aria-label="Plate" defaultValue="BRA2E19" [mask]="plateMask" /></div>
+           <div slTextField mono><input slTextFieldInput aria-label="CEP" [mask]="cepMask" maskGuide /></div>`,
         ),
     ),
   }),
