@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 5,
+  "family": "scroll-wheel",
+  "ui": "scroll-wheel",
+  "catalog": {
+    "group": "Forms",
+    "summary": "Columns that scroll and snap to the chosen option."
+  },
+  "axes": {
+    "size": ["sm", "md", "lg"]
+  },
+  "messagesReason": "The family writes no word of its own. Every option label and every column's accessible name comes from the consumer, in the language of the product.",
+  "keyboard": [
+    {
+      "key": "ArrowUp",
+      "effect": "previous option",
+      "by": "1"
+    },
+    {
+      "key": "ArrowDown",
+      "effect": "next option",
+      "by": "1"
+    },
+    {
+      "key": "PageUp",
+      "effect": "previous option",
+      "by": "pageStep"
+    },
+    {
+      "key": "PageDown",
+      "effect": "next option",
+      "by": "pageStep"
+    },
+    {
+      "key": "Home",
+      "effect": "first enabled option"
+    },
+    {
+      "key": "End",
+      "effect": "last enabled option"
+    },
+    {
+      "key": "printable characters",
+      "effect": "the first enabled option whose label starts with what was typed in the last 800 ms, a leading zero not counted"
+    }
+  ],
+  "stateModel": {
+    "value": {
+      "controlled": "value",
+      "uncontrolled": "defaultValue",
+      "request": "onValueChange",
+      "reasons": ["pointer", "keyboard", "programmatic"]
+    }
+  },
+  "stateAttributes": {
+    "disabled": "data-disabled"
+  },
+  "dataAttributes": {
+    "data-centered": "the option on the center line, while the column moves and at rest",
+    "data-perspective": "the root draws its options on a turning drum",
+    "data-loop": "the column wraps from its last option to its first"
+  },
+  "wheel": {
+    "commit": "a scroll commits the option on the center line when it settles: scrollend where the browser fires it (Chrome 114, Firefox 109, Safari 26.2), else 120 ms with no scroll event",
+    "snap": "native scroll-snap on the column, so inertia and the snap are the system's",
+    "loop": "a looping column draws five copies of its options and returns to the middle copy, without motion, each time it settles",
+    "disabled": "a disabled option is drawn and skipped: a key steps over it and a scroll that settles on it moves to the nearest enabled option",
+    "motion": "a key or a press on an option scrolls smoothly, and instantly under prefers-reduced-motion"
+  },
+  "members": {
+    "scrollWheel": {
+      "nativeElement": "div",
+      "defaults": {
+        "size": "md",
+        "rows": 5,
+        "perspective": false,
+        "loop": false,
+        "pageStep": 5
+      },
+      "capabilities": ["value", "appearance", "size", "disabled", "content", "wiring"],
+      "states": ["default", "hover", "focus-visible", "disabled"],
+      "parts": ["root", "indicator", "column", "option", "separator"]
+    }
+  },
+  "scenarios": {
+    "scrollWheel": [
+      "playground",
+      "time-24",
+      "time-12",
+      "date",
+      "disabled-options",
+      "perspective",
+      "sizes",
+      "in-a-sheet",
+      "reduced-motion",
+      "keyboard"
+    ]
+  }
+}
