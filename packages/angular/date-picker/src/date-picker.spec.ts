@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { plainDate, plainYearMonth, toISODate } from '@slotted/core/date';
-import type { PlainDate, PlainYearMonth } from '@slotted/core/date';
+import type { PeriodValue, PlainDate, PlainYearMonth } from '@slotted/core/date';
 import { PT_BR } from '@slotted/core/i18n/pt-BR';
 import type { ChangeRequest } from '@slotted/core/state';
 import type { CalendarValue } from '@slotted/angular/calendar';
@@ -49,6 +49,10 @@ class Host {
   readonly refuseNinth = (date: PlainDate) => date.day === 9;
   readonly businessDay = plainDate(2026, 10, 17);
   readonly yesterday = [{ label: 'Yesterday', value: plainDate(2026, 10, 16) }];
+  readonly periods: (PeriodValue | null)[] = [];
+  readonly onPeriod = vi.fn((request: ChangeRequest<PeriodValue | null>) => {
+    this.periods.push(request.value);
+  });
 }
 
 function renderTemplate(template: string, providers: unknown[] = []) {
@@ -810,5 +814,59 @@ describe('the day it is, stated by the application', () => {
 
     click(fixture, query('[data-part="preset"]')!);
     expect(fixture.componentInstance.values).toEqual([plainDate(2026, 10, 17)]);
+  });
+});
+
+describe('periods', () => {
+  const hidden = (fixture: Fixture) =>
+    fixture.nativeElement.querySelector('[data-part="hidden-input"]')?.value as string | undefined;
+  const button = (fixture: Fixture, name: RegExp) =>
+    [...document.querySelectorAll('button')].find((element) =>
+      name.test(element.getAttribute('aria-label') ?? element.textContent?.trim() ?? ''),
+    ) as HTMLButtonElement;
+
+  it('holds a week, chosen from a week number, and names it on the trigger', () => {
+    const fixture = renderTemplate(
+      `<div slDatePicker granularity="week" locale="de-DE" name="sprint"
+         [defaultValue]="{ year: 2026, week: 49 }" (valueChange)="onPeriod($event)"></div>`,
+    );
+
+    expect(hidden(fixture)).toBe('2026-W49');
+    expect(trigger(fixture).getAttribute('aria-label')).toMatch(/49/);
+
+    click(fixture, trigger(fixture));
+    click(fixture, button(fixture, /^(Woche|Week) 48/));
+
+    expect(fixture.componentInstance.periods.at(-1)).toEqual({ year: 2026, week: 48 });
+  });
+
+  it('holds a quarter inside its bounds', () => {
+    const fixture = renderTemplate(
+      `<div slDatePicker defaultOpen granularity="quarter" locale="en-US"
+         [defaultValue]="{ year: 2026, quarter: 2 }" [max]="{ year: 2026, quarter: 3 }"
+         (valueChange)="onPeriod($event)"></div>`,
+    );
+
+    expect(document.querySelector('[data-ui="calendar"]')?.getAttribute('data-view')).toBe(
+      'quarter',
+    );
+    expect(button(fixture, /^Q4 2026/).getAttribute('aria-disabled')).toBe('true');
+
+    click(fixture, button(fixture, /^Q3 2026/));
+
+    expect(fixture.componentInstance.periods.at(-1)).toEqual({ year: 2026, quarter: 3 });
+  });
+
+  it('holds a year as a number', () => {
+    const fixture = renderTemplate(
+      `<div slDatePicker defaultOpen granularity="year" locale="en-US" name="fy"
+         [defaultValue]="2026" (valueChange)="onPeriod($event)"></div>`,
+    );
+
+    expect(hidden(fixture)).toBe('2026');
+
+    click(fixture, button(fixture, /^2027$/));
+
+    expect(fixture.componentInstance.periods.at(-1)).toBe(2027);
   });
 });

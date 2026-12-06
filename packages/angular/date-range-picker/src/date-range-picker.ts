@@ -6,12 +6,23 @@ import {
   isPastLimit,
   lengthOf,
   orderedRun,
+  periodDays,
+  periodText,
   presetValue,
   rangeProblems,
   stepRun,
   todayIn,
+  weekRulesOf,
 } from '@slotted/core/date';
-import type { PickerPreset, PlainDate, PlainYearMonth } from '@slotted/core/date';
+import type {
+  DateGranularity,
+  DateRangeCount,
+  PeriodGranularity,
+  PeriodValue,
+  PickerPreset,
+  PlainDate,
+  PlainYearMonth,
+} from '@slotted/core/date';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import {
@@ -57,6 +68,7 @@ import {
   SlCalendar,
 } from '@slotted/angular/calendar';
 import type { CalendarValue, CalendarView, DateRange } from '@slotted/angular/calendar';
+import { snapToPeriods } from '@slotted/angular/calendar';
 import { SlDateField } from '@slotted/angular/date-field';
 import { SlField } from '@slotted/angular/field';
 import {
@@ -87,6 +99,7 @@ import type {
   DateRangePickerPosition,
   DateRangePickerSize,
   DateRangePickerVariant,
+  PeriodRange,
 } from './date-range-picker-defaults';
 import {
   endWords,
@@ -96,6 +109,7 @@ import {
   resultWords,
   spanWords,
 } from './range-words';
+import { PERIOD_COUNT, runDays, runPeriods, stepPeriodRun } from './period-range';
 
 /** How far `contiguous` looks for an unavailable day when no `maxLength` bounds it. */
 const CONTIGUOUS_SEARCH = 366;
@@ -170,8 +184,9 @@ let sequence = 0;
           [yearPivot]="yearPivot()"
           [calendar]="resolvedCalendar()"
           [size]="resolvedSize()"
-          [min]="min()"
+          [min]="minDay()"
           [max]="startMax()"
+          [granularity]="granularity()"
           [isDateUnavailable]="isDateUnavailable()"
           [name]="startName()"
           [disabled]="resolvedDisabled()"
@@ -201,7 +216,8 @@ let sequence = 0;
           [calendar]="resolvedCalendar()"
           [size]="resolvedSize()"
           [min]="endMin()"
-          [max]="max()"
+          [max]="maxDay()"
+          [granularity]="granularity()"
           [isDateUnavailable]="isDateUnavailable()"
           [invalid]="reversed() ? true : undefined"
           [name]="endName()"
@@ -239,17 +255,19 @@ let sequence = 0;
         <div slPickerPanel kind="date-range">
           @if (presetViews().length > 0) {
             <div slPickerRail [presets]="presetViews()">
-              <div
-                slPickerJump
-                [locale]="resolvedLocale()"
-                [max]="max()"
-                [min]="min()"
-                [months]="shownMonths()"
-                [selected]="selectedMonths()"
-                [shown]="shownPage()"
-                [today]="currentToday()"
-                (jump)="jump($event)"
-              ></div>
+              @if (jumps()) {
+                <div
+                  slPickerJump
+                  [locale]="resolvedLocale()"
+                  [max]="maxDay()"
+                  [min]="minDay()"
+                  [months]="shownMonths()"
+                  [selected]="selectedMonths()"
+                  [shown]="shownPage()"
+                  [today]="currentToday()"
+                  (jump)="jump($event)"
+                ></div>
+              }
             </div>
           }
 
@@ -292,8 +310,9 @@ let sequence = 0;
               [timeZone]="resolvedTimeZone()"
               [today]="statedToday()"
               [firstDayOfWeek]="firstDayOfWeek()"
-              [min]="min()"
-              [max]="max()"
+              [min]="minDay()"
+              [max]="maxDay()"
+              [granularity]="granularity()"
               [defaultFocusedDate]="anchor()"
               [focusedDate]="focused()"
               [isDateOver]="isOver()"
@@ -349,9 +368,25 @@ let sequence = 0;
     '[attr.data-required]': "resolvedRequired() === true ? '' : null",
   },
 })
-export class SlDateRangePicker implements ControlValueAccessor, Validator, OnInit {
-  readonly value = input<DateRange | null | undefined>(undefined);
-  readonly defaultValue = input<DateRange | null | undefined>(undefined);
+export class SlDateRangePicker<V extends DateRange | PeriodRange = DateRange>
+  implements ControlValueAccessor, Validator, OnInit
+{
+  /**
+   * The run; under a period granularity, a run of periods whose ends are
+   * `PlainYearWeek`, `PlainYearMonth`, `PlainYearQuarter` or a year as a
+   * number. Present means the consumer owns it. Its type is the type
+   * `valueChange` reports.
+   */
+  readonly value = input<V | null | undefined>(undefined);
+  readonly defaultValue = input<V | null | undefined>(undefined);
+  /**
+   * What an end is: a day, a week, a month, a quarter or a year. Under a
+   * period, both fields and the calendar choose that period, the run is
+   * counted in it (`weeks`, `months`, `quarters`, `years`, in place of
+   * `count`), `min` and `max` are periods, and each end posts its ISO 8601
+   * text. Defaults to `day`.
+   */
+  readonly granularity = input<DateGranularity | undefined>(undefined);
   /** Present means the consumer owns whether the surface is showing. */
   readonly open = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
@@ -361,8 +396,8 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
   readonly position = input<DateRangePickerPosition | undefined>(undefined);
   readonly defaultPosition = input<DateRangePickerPosition>('start');
 
-  readonly min = input<PlainDate | undefined>(undefined);
-  readonly max = input<PlainDate | undefined>(undefined);
+  readonly min = input<PlainDate | PeriodValue | undefined>(undefined);
+  readonly max = input<PlainDate | PeriodValue | undefined>(undefined);
   readonly isDateUnavailable = input<((date: PlainDate) => boolean) | undefined>(undefined);
   /**
    * Whether a run may cross an unavailable day. On, and with a start chosen,
@@ -445,12 +480,12 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
    */
   readonly messages = input<PartialMessages<DateRangePickerMessages> | undefined>(undefined);
   /** The consumer's own shortcuts. The panel writes the run each one is. */
-  readonly presets = input<readonly PickerPreset<DateRange>[]>([]);
+  readonly presets = input<readonly PickerPreset<V>[]>([]);
   /** The names of the two hidden inputs a plain form post reads. */
   readonly startName = input<string | undefined>(undefined);
   readonly endName = input<string | undefined>(undefined);
 
-  readonly valueChange = output<ChangeRequest<DateRange | null>>();
+  readonly valueChange = output<ChangeRequest<V | null>>();
   readonly openChange = output<ChangeRequest<boolean>>();
   readonly positionChange = output<ChangeRequest<DateRangePickerPosition>>();
 
@@ -495,15 +530,31 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
   /** A pointer press before focus names the reason a field became current. */
   protected pointerFocus = false;
 
-  private onChangeFn: (value: DateRange | null) => void = () => undefined;
+  private onChangeFn: (value: V | null) => void = () => undefined;
   /** Whether a form model holds the value, and answers a reset through `writeValue`. */
   private formBound = false;
   private onTouchedFn: () => void = () => undefined;
   private onValidatorChangeFn: () => void = () => undefined;
 
+  /** What an end is; under a period the fields, the calendar and the bounds hold its days. */
+  protected readonly period = computed(() => this.granularity() ?? 'day');
+  /** The locale's week, starting where the consumer says when it says so. */
+  private readonly weekRules = computed(() =>
+    weekRulesOf(this.resolvedLocale(), this.firstDayOfWeek()),
+  );
+  /** The lowest view is where an end is chosen: the days, the months, the quarters or the years. */
+  private readonly lowest = computed((): CalendarView => {
+    const period = this.period();
+    return period === 'day' || period === 'week' ? 'day' : period;
+  });
+  /** The month jump belongs to the day grid. */
+  protected readonly jumps = computed(() => this.lowest() === 'day');
+  protected readonly minDay = computed(() => this.boundDay(this.min(), 'start'));
+  protected readonly maxDay = computed(() => this.boundDay(this.max(), 'end'));
+
   protected readonly held = computed(() => {
     const value = this.value();
-    return value === undefined ? this.ownValue() : normalizeRange(value ?? null);
+    return value === undefined ? this.ownValue() : normalizeRange(this.toDays(value ?? null));
   });
   protected readonly currentPosition = computed(() => this.position() ?? this.ownPosition());
   protected readonly start = computed(() => this.held()?.start ?? null);
@@ -522,7 +573,11 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
     () => this.size() ?? this.enclosing?.resolvedSize() ?? this.defaults.size,
   );
   protected readonly resolvedVariant = computed(() => this.variant() ?? this.defaults.variant);
-  protected readonly resolvedCount = computed(() => this.count() ?? this.defaults.count);
+  /** A run of periods is counted in its period; a run of days as `count` says. */
+  protected readonly resolvedCount = computed((): DateRangeCount => {
+    const period = this.period();
+    return period === 'day' ? (this.count() ?? this.defaults.count) : PERIOD_COUNT[period];
+  });
   protected readonly resolvedMonths = computed(() => this.months() ?? this.defaults.months);
   protected readonly resolvedDisabled = computed(
     () => this.disabled() ?? this.formDisabled() ?? this.enclosing?.resolvedDisabled(),
@@ -558,9 +613,9 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
   private readonly rules = computed(() => ({
     contiguous: this.contiguous(),
     count: this.resolvedCount(),
-    max: this.max(),
+    max: this.maxDay(),
     maxLength: this.maxLength(),
-    min: this.min(),
+    min: this.minDay(),
     minLength: this.minLength(),
     unavailable: this.isDateUnavailable(),
   }));
@@ -576,13 +631,13 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
      bounds and the end field alone says the order is wrong. */
   protected readonly startMax = computed(() => {
     const end = this.end();
-    const max = this.max();
+    const max = this.maxDay();
     if (!this.ordered() || end === null) return max;
     return max === undefined || compareDate(end, max) < 0 ? end : max;
   });
   protected readonly endMin = computed(() => {
     const start = this.start();
-    const min = this.min();
+    const min = this.minDay();
     if (!this.ordered() || start === null) return min;
     return min === undefined || compareDate(start, min) > 0 ? start : min;
   });
@@ -658,10 +713,13 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
   });
 
   private readonly rangeWords = computed(() => ({
+    format: createDateFormat({ locale: this.resolvedLocale() }),
+    granularity: this.period(),
     locale: this.resolvedLocale(),
     rules: this.rules(),
     t: this.t,
     today: this.currentToday(),
+    weekRules: this.weekRules(),
     words: this.words,
   }));
   protected readonly startWords = computed(() => endWords(this.draftStart(), this.rangeWords()));
@@ -694,8 +752,12 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
   protected readonly span = computed((): PickerSpanView => {
     const [draft, rules] = [this.draft(), this.rules()];
     const shown = this.pendingRun() ?? draft;
-    const stepped = (direction: 1 | -1) =>
-      draft === null ? null : stepRun(draft, direction, rules);
+    const period = this.period();
+    /* A run of days lengthens a day at a time, a run of periods a period at a time. */
+    const stepped = (direction: 1 | -1) => {
+      if (period !== 'day') return stepPeriodRun(draft, direction, period, this.weekRules(), rules);
+      return draft === null ? null : stepRun(draft, direction, rules);
+    };
 
     return {
       canDecrease: stepped(-1) !== null,
@@ -708,7 +770,7 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
 
   protected readonly presetViews = computed(() =>
     this.presets().map((preset): PickerPresetView => {
-      const value = presetValue(preset);
+      const value = this.toDays(presetValue(preset)) ?? { start: null, end: null };
 
       return {
         disabled: refusalWords(value, this.rangeWords()) !== null,
@@ -726,11 +788,15 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
     const end = this.end();
     if (!this.ordered() || start === null || end === null) return this.t('choose');
 
-    const format = createDateFormat({ locale: this.resolvedLocale() });
+    const words = this.rangeWords();
+    const describe = (date: PlainDate) =>
+      this.period() === 'day'
+        ? words.format.describe(date)
+        : periodText(date, { ...words, t: this.words });
 
     return this.t('change', {
-      start: format.describe(start),
-      end: format.describe(end),
+      start: describe(start),
+      end: describe(end),
       length: spanWords(this.held(), this.rangeWords()),
     });
   });
@@ -746,8 +812,9 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
   ngOnInit() {
     this.layer.start(this.defaultOpen());
     this.clockToday.set(todayIn(this.resolvedTimeZone()));
-    this.ownValue.set(normalizeRange(this.defaultValue() ?? null));
+    this.ownValue.set(normalizeRange(this.toDays(this.defaultValue() ?? null)));
     this.ownPosition.set(this.defaultPosition());
+    this.view.set(this.lowest());
 
     /* A native reset restores the hidden inputs and tells nothing, so the
        picker would keep the last run chosen in a form that had been reset. The
@@ -757,7 +824,9 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
     const form = this.element.closest('form');
     if (form !== null) {
       const onReset = (event: Event) => {
-        if (!this.formBound) this.commit(this.defaultValue() ?? null, 'programmatic', event);
+        if (!this.formBound) {
+          this.commit(this.toDays(this.defaultValue() ?? null), 'programmatic', event);
+        }
       };
       form.addEventListener('reset', onReset);
       this.destroyRef.onDestroy(() => form.removeEventListener('reset', onReset));
@@ -766,11 +835,11 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
 
   /* ── Forms ─────────────────────────────────────────────────────────── */
 
-  writeValue(value: DateRange | null | undefined) {
-    this.ownValue.set(normalizeRange(value ?? null));
+  writeValue(value: V | null | undefined) {
+    this.ownValue.set(normalizeRange(this.toDays(value ?? null)));
   }
 
-  registerOnChange(fn: (value: DateRange | null) => void) {
+  registerOnChange(fn: (value: V | null) => void) {
     this.onChangeFn = fn;
     this.formBound = true;
   }
@@ -793,16 +862,16 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
    * Angular's own, because a form already has a word for it.
    */
   validate(control: AbstractControl): ValidationErrors | null {
-    const value = normalizeRange((control.value as DateRange | null | undefined) ?? null);
+    const value = normalizeRange(this.toDays((control.value as V | null | undefined) ?? null));
     if (value === null) return null;
     const problems = rangeProblems(value, this.rules());
     if (problems.length === 0) return null;
     const errors: ValidationErrors = {};
     if (problems.includes('order')) errors['slottedDateRangeOrder'] = { actual: value };
     if (problems.includes('min'))
-      errors['slottedDateRangeMin'] = { min: this.min(), actual: value };
+      errors['slottedDateRangeMin'] = { min: this.minDay(), actual: value };
     if (problems.includes('max'))
-      errors['slottedDateRangeMax'] = { max: this.max(), actual: value };
+      errors['slottedDateRangeMax'] = { max: this.maxDay(), actual: value };
     if (problems.includes('unavailable')) errors['slottedDateRangeUnavailable'] = { actual: value };
     if (problems.includes('length')) {
       errors['slottedDateRangeLength'] = {
@@ -864,7 +933,12 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
       which === 'start'
         ? { start: request.value, end: this.end() }
         : { start: this.start(), end: request.value };
-    this.commit(next, request.reason, request.source);
+    /* A typed end widened to its period: the end field names a period by its first day. */
+    const whole =
+      this.period() === 'day'
+        ? next
+        : (snapToPeriods(next, this.period() as PeriodGranularity, this.weekRules()) as DateRange);
+    this.commit(whole, request.reason, request.source);
   }
 
   /** A day pressed in the grid: the first opens a run, and the second closes it. */
@@ -925,9 +999,11 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
 
   /** Escape walks the calendar's view down before it closes the panel. */
   private walkDown(): boolean {
-    if (this.view() === 'day') return false;
+    const lowest = this.lowest();
+    if (this.view() === lowest) return false;
 
-    this.view.set(this.view() === 'year' ? 'month' : 'day');
+    /* The years walk down to the months above the days, else to the grid an end is chosen in. */
+    this.view.set(this.view() === 'year' && lowest === 'day' ? 'month' : lowest);
 
     return true;
   }
@@ -942,7 +1018,9 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
     afterNextRender(
       () =>
         panel
-          .querySelector<HTMLElement>('[data-part="day"][tabindex="0"]')
+          .querySelector<HTMLElement>(
+            '[data-part="day"][tabindex="0"], [data-part="period"][tabindex="0"]',
+          )
           ?.focus({ preventScroll: true }),
       { injector: this.injector },
     );
@@ -956,13 +1034,43 @@ export class SlDateRangePicker implements ControlValueAccessor, Validator, OnIni
       initial: this.held(),
       equals: (a, b) => isSameValue(a, b),
       onRequest: (request) => {
-        this.valueChange.emit(request);
+        /* The request keeps its own `cancel` and `cancelled`, and carries the
+           periods instead of the days under a period granularity. */
+        const asked =
+          this.period() === 'day'
+            ? (request as ChangeRequest<V | null>)
+            : (Object.create(request, {
+                previous: { enumerable: true, value: this.outward(request.previous) },
+                value: { enumerable: true, value: this.outward(request.value) },
+              }) as ChangeRequest<V | null>);
+        this.valueChange.emit(asked);
         cancelled = request.cancelled;
       },
     });
     if (!state.request(normalized, reason, source) || cancelled) return;
     if (this.value() === undefined) this.ownValue.set(normalized);
-    this.onChangeFn(normalized);
+    this.onChangeFn(this.outward(normalized));
+  }
+
+  /** A run as the days the fields and the calendar hold: a run of periods spans whole periods. */
+  private toDays(run: V | DateRange | null): DateRange | null {
+    const period = this.period();
+    if (period === 'day' || run === null) return run as DateRange | null;
+    return runDays(run as PeriodRange, period, this.weekRules());
+  }
+
+  /** What leaves the picker: the periods under a period granularity, the days otherwise. */
+  private outward(run: DateRange | null): V | null {
+    const period = this.period();
+    if (period === 'day') return run as V | null;
+    return runPeriods(run, period, this.weekRules()) as V | null;
+  }
+
+  /** A bound as a day: the first day of a lower period, the last day of an upper one. */
+  private boundDay(bound: PlainDate | PeriodValue | undefined, edge: 'start' | 'end') {
+    const period = this.period();
+    if (bound === undefined || period === 'day') return bound as PlainDate | undefined;
+    return periodDays(bound as PeriodValue, period, this.weekRules())[edge];
   }
 
   private setPosition(next: DateRangePickerPosition, reason: ChangeReason, source: unknown) {

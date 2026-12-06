@@ -88,6 +88,9 @@ const PAGE_STEP: Record<SegmentFieldName, number> = {
   year: 10,
   month: 5,
   day: 5,
+  /* A datetime draws no week and no quarter; the engine's union names them. */
+  week: 4,
+  quarter: 2,
   hour: 3,
   minute: 15,
   second: 15,
@@ -216,7 +219,7 @@ export interface DateTimeFieldChangeRequest extends ChangeRequest<PlainDateTime 
                   [attr.data-field]="part.type"
                   [attr.data-half]="halfOf(part.type)"
                   [attr.data-placeholder]="valueOf(part.type) === null ? '' : null"
-                  [attr.aria-label]="t(part.type)"
+                  [attr.aria-label]="labelOf(part.type)"
                   [attr.aria-valuenow]="valueOf(part.type)"
                   [attr.aria-valuemin]="rangeOf(part.type).min"
                   [attr.aria-valuemax]="rangeOf(part.type).max"
@@ -1037,6 +1040,11 @@ export class SlDateTimeField implements ControlValueAccessor, Validator, OnInit 
       this.isDateUnavailable()?.(value.date) === true ||
       this.isTimeUnavailable()?.(value.time, value.date) === true
     );
+  }
+
+  /** A segment's name; a datetime draws only the day's and the time's fields. */
+  protected labelOf(field: SegmentFieldName): string {
+    return this.t(field as Exclude<SegmentFieldName, 'week' | 'quarter'>);
   }
 
   private focusField(name: SegmentFieldName) {

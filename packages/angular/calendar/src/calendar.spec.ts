@@ -1023,3 +1023,107 @@ it('says which month the page starts on, and when it turns', () => {
   click(fixture, fixture.nativeElement.querySelector('[data-part="next"]') as HTMLElement);
   expect(pages.at(-1)).toEqual({ year: 2026, month: 11 });
 });
+
+describe('periods', () => {
+  const button = (fixture: Fixture, name: RegExp) =>
+    [...fixture.nativeElement.querySelectorAll('button')].find((element: HTMLButtonElement) =>
+      name.test(element.getAttribute('aria-label') ?? element.textContent?.trim() ?? ''),
+    ) as HTMLButtonElement;
+  const click = (fixture: Fixture, element: HTMLElement) => {
+    element.click();
+    fixture.detectChanges();
+  };
+  const key = (fixture: Fixture, element: HTMLElement, value: string) => {
+    element.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true }));
+    fixture.detectChanges();
+  };
+
+  it('chooses the week a pressed week number names, starting where the locale starts it', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar aria-label="Week" granularity="week" locale="de-DE"
+         [defaultFocusedDate]="{ year: 2026, month: 12, day: 3 }" (valueChange)="onValue($event)"></div>`,
+    );
+
+    click(fixture, button(fixture, /^(Woche|Week) 49/));
+
+    expect(fixture.componentInstance.values.at(-1)).toEqual(plainDate(2026, 11, 30));
+  });
+
+  it('numbers a Sunday week by the locale and names its days', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar aria-label="Week" granularity="week" locale="en-US"
+         [defaultValue]="{ year: 2026, month: 11, day: 29 }"></div>`,
+    );
+
+    expect(button(fixture, /^Week 49, Nov 29 – Dec 5$/)).toBeTruthy();
+    expect(root(fixture).querySelectorAll('[data-part="cell"][data-in-range]')).toHaveLength(5);
+  });
+
+  it('opens on the quarters and chooses one with the keyboard', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar aria-label="Quarter" granularity="quarter" locale="en-US"
+         [defaultFocusedDate]="{ year: 2026, month: 4, day: 1 }" (valueChange)="onValue($event)"></div>`,
+    );
+    const second = button(fixture, /^Q2 2026, Apr – Jun$/);
+
+    expect(second.tabIndex).toBe(0);
+    key(fixture, second, 'ArrowDown');
+    key(fixture, button(fixture, /^Q4 2026/), 'Enter');
+
+    expect(fixture.componentInstance.values.at(-1)).toEqual(plainDate(2026, 10, 1));
+  });
+
+  it('refuses a quarter the bounds leave no day of', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar aria-label="Quarter" granularity="quarter" locale="en-US"
+         [defaultFocusedDate]="{ year: 2026, month: 4, day: 1 }" [min]="{ year: 2026, month: 5, day: 15 }"></div>`,
+    );
+
+    expect(button(fixture, /^Q1 2026/).getAttribute('aria-disabled')).toBe('true');
+    expect(button(fixture, /^Q2 2026/).hasAttribute('aria-disabled')).toBe(false);
+  });
+
+  it('chooses a year in the years, and goes no lower', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar aria-label="Year" granularity="year" locale="en-US"
+         [defaultFocusedDate]="{ year: 2026, month: 1, day: 1 }" (valueChange)="onValue($event)"></div>`,
+    );
+
+    click(fixture, button(fixture, /^2027$/));
+
+    expect(fixture.componentInstance.values.at(-1)).toEqual(plainDate(2027, 1, 1));
+    expect(root(fixture).getAttribute('data-view')).toBe('year');
+  });
+
+  it('draws a run of quarters across the turn of the year', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar aria-label="Quarters" granularity="quarter" locale="en-US" selectionMode="range"
+         [defaultFocusedDate]="{ year: 2026, month: 7, day: 1 }" (valueChange)="onValue($event)"></div>`,
+    );
+
+    click(fixture, button(fixture, /^Q3 2026/));
+    click(fixture, button(fixture, /^Next year$/));
+    click(fixture, button(fixture, /^Q1 2027/));
+
+    expect(fixture.componentInstance.values.at(-1)).toEqual({
+      start: plainDate(2026, 7, 1),
+      end: plainDate(2027, 3, 31),
+    });
+    expect(button(fixture, /^Q1 2027/).hasAttribute('data-range-end')).toBe(true);
+  });
+
+  it('runs whole weeks from the first press to the second', () => {
+    const fixture = renderTemplate(
+      `<div slCalendar aria-label="Weeks" granularity="week" locale="en-US" selectionMode="range"
+         [defaultFocusedDate]="{ year: 2026, month: 12, day: 1 }" (valueChange)="onValue($event)"></div>`,
+    );
+
+    click(fixture, button(fixture, /^Week 49/));
+    click(fixture, button(fixture, /^Week 51/));
+
+    expect(fixture.componentInstance.values.at(-1)).toEqual({
+      start: plainDate(2026, 11, 29),
+      end: plainDate(2026, 12, 19),
+    });
+  });
+});

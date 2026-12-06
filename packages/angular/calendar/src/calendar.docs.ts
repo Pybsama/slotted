@@ -251,6 +251,17 @@ const scenes: ReferenceSceneMeta[] = [
     }),
   },
   {
+    id: 'periods',
+    title: 'A week, a quarter, a year',
+    note: 'granularity chooses the period a press holds. A week keeps the days and numbers its rows, starting where the locale starts them; a quarter and a year open on their own grid and go no lower. The value is the first day of the period.',
+    snippet: defineSnippet({
+      id: 'calendar-angular-periods',
+      label: 'Periods',
+      language: 'angular',
+      source: `<div slCalendar granularity="week" locale="en-US"></div>`,
+    }),
+  },
+  {
     id: 'months',
     title: 'More than one month',
     note: 'Two or three months side by side, each with its own caption because the heading then names the span. Narrow the stage: a month that no longer fits wraps under the first rather than being withdrawn.',
@@ -414,13 +425,19 @@ const api: ApiRow[] = apiRows([
     'SlCalendar',
     'Which grid is showing. Present means the consumer owns it; defaultView sets the starting one.',
   ],
-  ['defaultView', "'day' | 'month' | 'year'", 'day', 'SlCalendar', 'The view it opens on.'],
   [
-    'granularity',
-    "'day' | 'month'",
+    'defaultView',
+    "'day' | 'month' | 'quarter' | 'year'",
     'day',
     'SlCalendar',
-    'What a choice is. month opens on the months of a year and never shows the day grid: a month cell is the value, written as the first day of that month, the arrow keys move one month or one row of four, Home and End reach January and December, Page Up and Page Down move a year, and Enter or Space chooses. A month the bounds leave no day of carries aria-disabled.',
+    'The view it opens on.',
+  ],
+  [
+    'granularity',
+    "'day' | 'week' | 'month' | 'quarter' | 'year'",
+    'day',
+    'SlCalendar',
+    'What a choice is, written as the first day of the period. week keeps the day grid, numbers its rows by the locale, and a press on a day or on its number chooses the week. month, quarter and year open on their own grid and never show a lower one: the arrow keys move one cell or one row, Home and End reach the first and the last cell, Page Up and Page Down move a year or a page of years, and Enter or Space chooses. A period the bounds leave no day of carries aria-disabled.',
   ],
   [
     'min',

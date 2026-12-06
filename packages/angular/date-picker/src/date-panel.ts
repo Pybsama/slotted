@@ -2,25 +2,20 @@ import {
   dayMeta,
   headDay,
   isDateInRange,
-  monthMeta,
+  CHOOSE_KEYS,
+  periodDistance,
+  periodText,
   rangeLength,
   shortDay,
   shortRun,
 } from '@slotted/core/date';
-import type { DateFormat, PlainDate } from '@slotted/core/date';
-import type { FamilyTranslator, PickerPanelMessages } from '@slotted/core/i18n';
+import type { PeriodWords, PlainDate } from '@slotted/core/date';
 
 import { asDates, isRange } from '@slotted/angular/calendar';
 import type { CalendarValue } from '@slotted/angular/calendar';
 
 /** What a value of the panel is written against. */
-export interface DateWords {
-  readonly format: DateFormat;
-  readonly locale: string;
-  readonly monthly: boolean;
-  readonly t: FamilyTranslator<PickerPanelMessages>;
-  readonly today: PlainDate;
-}
+export type DateWords = PeriodWords;
 
 /** The dates a picker takes. */
 export interface DateRules {
@@ -49,24 +44,16 @@ export function isWholeDate(value: CalendarValue): boolean {
 }
 
 export function dateHead(value: CalendarValue, words: DateWords): DateHead {
-  const { format, locale, monthly, t, today } = words;
+  const { granularity, locale, t, today } = words;
   const [first, ...rest] = asDates(value);
 
   if (first === undefined) {
-    const day = monthly ? format.monthYear(today) : shortDay(today, locale);
+    const day = granularity === 'day' ? shortDay(today, locale) : periodText(today, words);
 
-    return {
-      empty: true,
-      meta: t('todayIs', { day }),
-      value: monthly ? t('chooseMonth') : t('chooseDay'),
-    };
+    return { empty: true, meta: t('todayIs', { day }), value: t(CHOOSE_KEYS[granularity]) };
   }
-  if (monthly) {
-    return {
-      empty: false,
-      meta: monthMeta(first, today, locale),
-      value: format.monthYear(first),
-    };
+  if (granularity !== 'day') {
+    return { empty: false, meta: periodDistance(first, words), value: periodText(first, words) };
   }
   if (rest.length === 0) {
     return {
@@ -88,12 +75,14 @@ export function dateHead(value: CalendarValue, words: DateWords): DateHead {
 }
 
 /** What a shortcut writes, in words. */
-export function dateResult(value: CalendarValue, { format, locale, monthly }: DateWords): string {
+export function dateResult(value: CalendarValue, words: DateWords): string {
+  const { format, granularity, locale } = words;
   const dates = asDates(value);
   const [first] = dates;
   const last = dates.at(-1);
   if (first === undefined || last === undefined) return '';
-  if (monthly) return format.monthYear(first, 'short');
+  if (granularity === 'month') return format.monthYear(first, 'short');
+  if (granularity !== 'day') return periodText(first, words);
 
   return dates.length === 1 ? shortDay(first, locale) : shortRun(first, last, locale);
 }

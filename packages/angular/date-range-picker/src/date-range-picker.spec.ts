@@ -13,8 +13,9 @@ import { describe, expect, it, vi } from 'vitest';
 import contract from '../../../../specs/components/date-range-picker/contract.json';
 import { SlDateRangePicker } from './date-range-picker';
 import { provideDateRangePickerDefaults } from './date-range-picker-defaults';
-import type { DateRange, DateRangePickerPosition } from './date-range-picker-defaults';
+import type { DateRange, DateRangePickerPosition, PeriodRange } from './date-range-picker-defaults';
 import { SlDateRangePickerFooter } from './date-range-picker-parts';
+import { stepPeriodRun } from './period-range';
 
 const d = (day: number) => plainDate(2026, 9, day);
 const RUN: DateRange = { start: d(7), end: d(11) };
@@ -48,6 +49,10 @@ class Host {
   readonly words = { days: { length: '{count} working days' }, start: 'Pickup' };
   readonly refuseFifteenth = (date: PlainDate) => date.day === 15;
   readonly refuseNinth = (date: PlainDate) => date.day === 9;
+  readonly periods: (PeriodRange | null)[] = [];
+  readonly onPeriods = vi.fn((request: ChangeRequest<PeriodRange | null>) => {
+    this.periods.push(request.value);
+  });
 }
 
 function renderTemplate(template: string, providers: unknown[] = []) {
@@ -686,3 +691,85 @@ function currentHalf(fixture: Fixture) {
     '[data-part="half"][data-current] [data-part="half-label"]',
   )?.textContent;
 }
+
+describe('periods', () => {
+  const button = (name: RegExp) =>
+    [...document.querySelectorAll('button')].find((element) =>
+      name.test(element.getAttribute('aria-label') ?? element.textContent?.trim() ?? ''),
+    ) as HTMLButtonElement;
+  const press = (fixture: Fixture, element: HTMLElement) => {
+    element.click();
+    fixture.detectChanges();
+  };
+
+  it('chooses a run of quarters and reports it as quarters', () => {
+    const fixture = renderTemplate(
+      `<div slDateRangePicker defaultOpen granularity="quarter" locale="en-US"
+         (valueChange)="onPeriods($event)"></div>`,
+    );
+
+    expect(document.querySelector('[data-ui="calendar"]')?.getAttribute('data-view')).toBe(
+      'quarter',
+    );
+    expect(root(fixture).getAttribute('data-count')).toBe('quarters');
+
+    press(fixture, button(/^Q2 2026/));
+    press(fixture, button(/^Q4 2026/));
+    press(fixture, button(/^Apply$/));
+
+    expect(fixture.componentInstance.periods.at(-1)).toEqual({
+      start: { year: 2026, quarter: 2 },
+      end: { year: 2026, quarter: 4 },
+    });
+  });
+
+  it('lengthens a run of weeks by one week from the head', () => {
+    const fixture = renderTemplate(
+      `<div slDateRangePicker defaultOpen granularity="week" locale="en-US" [maxLength]="3"
+         [defaultValue]="{ start: { year: 2026, week: 49 }, end: { year: 2026, week: 50 } }"
+         (valueChange)="onPeriods($event)"></div>`,
+    );
+
+    expect(document.querySelector('[data-part="span"]')?.textContent).toContain('2 weeks');
+
+    press(
+      fixture,
+      document.querySelector<HTMLButtonElement>('[data-part="span"] button:last-of-type')!,
+    );
+    press(fixture, button(/^Apply$/));
+
+    expect(fixture.componentInstance.periods.at(-1)).toEqual({
+      start: { year: 2026, week: 49 },
+      end: { year: 2026, week: 51 },
+    });
+  });
+});
+
+describe('stepPeriodRun', () => {
+  const SUNDAY = { firstDay: 0, minimalDays: 1 };
+  const rules = { count: 'quarters' as const, maxLength: 4 };
+  const run = { start: plainDate(2026, 7, 1), end: plainDate(2026, 12, 31) };
+
+  it('lengthens and shortens a run by one period, inside its rules', () => {
+    expect(stepPeriodRun(run, 1, 'quarter', SUNDAY, rules)).toEqual({
+      start: plainDate(2026, 7, 1),
+      end: plainDate(2027, 3, 31),
+    });
+    expect(stepPeriodRun(run, -1, 'quarter', SUNDAY, rules)).toEqual({
+      start: plainDate(2026, 7, 1),
+      end: plainDate(2026, 9, 30),
+    });
+    expect(
+      stepPeriodRun(
+        { start: run.start, end: plainDate(2026, 9, 30) },
+        -1,
+        'quarter',
+        SUNDAY,
+        rules,
+      ),
+    ).toBeNull();
+    expect(
+      stepPeriodRun({ start: run.start, end: plainDate(2027, 6, 30) }, 1, 'quarter', SUNDAY, rules),
+    ).toBeNull();
+  });
+});

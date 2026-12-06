@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { plainDate, plainYearMonth } from '@slotted/core/date';
+import { plainDate, plainYearMonth, plainYearQuarter, plainYearWeek } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import type { CalendarValue } from '@slotted/angular/calendar';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
@@ -40,6 +40,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     presets: Presets,
     'range-and-set': RangeAndSet,
     month: Month,
+    periods: Periods,
     confirm: Confirm,
     'range-bounds': RangeBounds,
     unavailable: Unavailable,
@@ -146,6 +147,35 @@ export const Month: Story = {
         'One press, and the month is written.',
         `<div slDatePicker [defaultValue]="december" granularity="month"></div>`,
       ),
+    ),
+  }),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => ({
+    props: {
+      week49: plainYearWeek(2026, 49),
+      secondQuarter: plainYearQuarter(2026, 2),
+      thirdQuarter: plainYearQuarter(2026, 3),
+    },
+    template: grid(
+      1,
+      scene(
+        'A week',
+        'The trigger reads the week and its days: Week 49, Nov 29 – Dec 5.',
+        `<div slDatePicker locale="en-US" granularity="week" [defaultValue]="week49"></div>`,
+      ) +
+        scene(
+          'A quarter',
+          'Q4 is past max and refused.',
+          `<div slDatePicker locale="en-US" granularity="quarter" [defaultValue]="secondQuarter" [max]="thirdQuarter"></div>`,
+        ) +
+        scene(
+          'A year',
+          'The value is the number 2026.',
+          `<div slDatePicker locale="en-US" granularity="year" [defaultValue]="2026" [min]="2019"></div>`,
+        ),
     ),
   }),
 };

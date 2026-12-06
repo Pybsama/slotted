@@ -1,5 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
-import type { PlainDate } from '@slotted/core/date';
+import type { DateGranularity, PlainDate } from '@slotted/core/date';
 import { inheritDefaults } from '@slotted/core';
 
 /** A run of days, either end of which may still be open while it is drawn. */
@@ -18,15 +18,16 @@ export type CalendarValue = PlainDate | DateRange | PlainDate[] | null;
 export type CalendarSelectionMode = 'single' | 'range' | 'multiple';
 
 /** Which grid the calendar is showing. The heading walks up; Escape walks down. */
-export type CalendarView = 'day' | 'month' | 'year';
+export type CalendarView = 'day' | 'month' | 'quarter' | 'year';
 
 /**
- * The smallest thing the reader chooses. `month` makes the months of a year
- * the grid a choice is made in: the calendar opens there, a month cell is the
- * value, written as the first day of that month, and the day grid is never
- * shown.
+ * The smallest thing the reader chooses. `week` keeps the day grid and makes
+ * a press choose the week a day falls in. `month`, `quarter` and `year` make
+ * the grid of that period the one a choice is made in: the calendar opens
+ * there, a cell is the value, written as the first day of its period, and no
+ * lower grid is shown.
  */
-export type CalendarGranularity = 'day' | 'month';
+export type CalendarGranularity = DateGranularity;
 
 /** What happens to a day belonging to the month either side. */
 export type CalendarOutsideDays = 'shown' | 'selectable' | 'hidden';

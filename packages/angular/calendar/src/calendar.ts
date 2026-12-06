@@ -1,6 +1,7 @@
 import {
   addDays,
   clampDate,
+  compareDate,
   createDateFormat,
   dayOfWeek,
   endOfWeek,
@@ -8,13 +9,19 @@ import {
   isSameDate,
   monthGrid,
   plainDate,
+  plainSpaces,
+  quarterEnd,
+  quarterStart,
   startOfWeek,
   stepMonth,
   stepYear,
   todayIn,
   toISODate,
   visibleMonths,
+  weekRulesOf,
+  weekSpan,
   yearPage,
+  yearQuarterOf,
 } from '@slotted/core/date';
 import type {
   CalendarDay,
@@ -67,6 +74,7 @@ import type {
   CalendarTodayMark,
   CalendarValue,
   CalendarView,
+  DateRange,
 } from './calendar-defaults';
 import {
   isRange,
@@ -76,6 +84,16 @@ import {
   previewRun,
   rangeStateOf,
 } from './calendar-selection';
+import {
+  lowestView,
+  periodKey,
+  periodSpan,
+  periodStateOf,
+  snapToPeriods,
+  viewWithin,
+  WALKS_TO,
+} from './calendar-periods';
+import type { PeriodState } from './calendar-periods';
 
 /** How many years one page of the year view holds. */
 const YEAR_PAGE = 12;
@@ -245,8 +263,8 @@ export class SlCalendarDayValue {}
                               data-part-week-choice=""
                               tabindex="-1"
                               type="button"
-                              [attr.aria-label]="t('chooseWeek', { week: week.weekNumber })"
-                              (click)="selectWeek(week, $event)"
+                              [attr.aria-label]="weekName(week)"
+                              (click)="pressWeek(week, $event)"
                             >
                               {{ week.weekNumber }}
                             </button>
@@ -343,21 +361,26 @@ export class SlCalendarDayValue {}
         </div>
       }
       @case ('month') {
-        @if (monthly()) {
+        @if (lowest() === 'month') {
           <div data-part="months" data-part-months="">
             @for (name of monthNames(); track $index) {
+              @let first = monthStart($index + 1);
+              @let state = periodState(first);
               <button
                 data-part="period"
                 data-part-period=""
                 type="button"
                 [attr.aria-label]="monthLabel($index + 1)"
-                [attr.data-selected]="heldMonth($index + 1) ? '' : null"
-                [attr.aria-pressed]="heldMonth($index + 1)"
-                [attr.aria-disabled]="monthUnavailable($index + 1) ? 'true' : null"
-                [attr.data-unavailable]="monthUnavailable($index + 1) ? '' : null"
+                [attr.data-selected]="state === 'start' || state === 'end' ? '' : null"
+                [attr.data-range-start]="state === 'start' ? '' : null"
+                [attr.data-range-end]="state === 'end' ? '' : null"
+                [attr.data-in-range]="state === 'inside' ? '' : null"
+                [attr.aria-pressed]="state === 'start' || state === 'end'"
+                [attr.aria-disabled]="periodUnavailable(first) ? 'true' : null"
+                [attr.data-unavailable]="periodUnavailable(first) ? '' : null"
                 [attr.data-focused]="focused().month === $index + 1 ? '' : null"
                 [tabindex]="focused().month === $index + 1 ? 0 : -1"
-                (click)="selectMonth(focused().year, $index + 1, 'pointer', $event)"
+                (click)="selectPeriod(first, 'pointer', $event)"
               >
                 {{ name }}
               </button>
@@ -380,19 +403,68 @@ export class SlCalendarDayValue {}
           </div>
         }
       }
-      @default {
-        <div data-part="years" data-part-years="">
-          @for (year of years(); track year) {
+      @case ('quarter') {
+        <div data-part="quarters" data-part-quarters="">
+          @for (quarter of quarters(); track quarter.quarter) {
+            @let state = periodState(quarter.start);
+            @let reached = focusedQuarter() === quarter.quarter;
             <button
               data-part="period"
               data-part-period=""
               type="button"
-              [attr.data-selected]="focused().year === year ? '' : null"
-              [attr.aria-pressed]="focused().year === year"
-              (click)="pickYear(year, $event)"
+              [attr.aria-label]="quarter.label"
+              [attr.data-selected]="state === 'start' || state === 'end' ? '' : null"
+              [attr.data-range-start]="state === 'start' ? '' : null"
+              [attr.data-range-end]="state === 'end' ? '' : null"
+              [attr.data-in-range]="state === 'inside' ? '' : null"
+              [attr.aria-pressed]="state === 'start' || state === 'end'"
+              [attr.aria-disabled]="periodUnavailable(quarter.start) ? 'true' : null"
+              [attr.data-unavailable]="periodUnavailable(quarter.start) ? '' : null"
+              [attr.data-focused]="reached ? '' : null"
+              [tabindex]="reached ? 0 : -1"
+              (click)="selectPeriod(quarter.start, 'pointer', $event)"
             >
-              {{ year }}
+              <span data-period-name="">{{ quarter.name }}</span>
+              <span data-period-detail="">{{ quarter.months }}</span>
             </button>
+          }
+        </div>
+      }
+      @default {
+        <div data-part="years" data-part-years="">
+          @for (year of years(); track year) {
+            @if (lowest() === 'year') {
+              @let first = yearStart(year);
+              @let state = periodState(first);
+              <button
+                data-part="period"
+                data-part-period=""
+                type="button"
+                [attr.data-selected]="state === 'start' || state === 'end' ? '' : null"
+                [attr.data-range-start]="state === 'start' ? '' : null"
+                [attr.data-range-end]="state === 'end' ? '' : null"
+                [attr.data-in-range]="state === 'inside' ? '' : null"
+                [attr.aria-pressed]="state === 'start' || state === 'end'"
+                [attr.aria-disabled]="periodUnavailable(first) ? 'true' : null"
+                [attr.data-unavailable]="periodUnavailable(first) ? '' : null"
+                [attr.data-focused]="focused().year === year ? '' : null"
+                [tabindex]="focused().year === year ? 0 : -1"
+                (click)="selectPeriod(first, 'pointer', $event)"
+              >
+                {{ year }}
+              </button>
+            } @else {
+              <button
+                data-part="period"
+                data-part-period=""
+                type="button"
+                [attr.data-selected]="focused().year === year ? '' : null"
+                [attr.aria-pressed]="focused().year === year"
+                (click)="pickYear(year, $event)"
+              >
+                {{ year }}
+              </button>
+            }
           }
         </div>
       }
@@ -476,6 +548,7 @@ export class SlCalendarDayValue {}
     '[attr.data-day-align]': "dayAlign() === 'start' ? 'start' : null",
     '[attr.data-today-mark]': "todayMark() === 'disc' ? 'disc' : null",
     '[attr.data-week-numbers]': "resolvedWeekNumbers() ? '' : null",
+    '[attr.data-granularity]': "period() === 'day' ? null : period()",
     '[attr.data-disabled]': "disabled() === true ? '' : null",
     '[attr.data-readonly]': "readOnly() === true ? '' : null",
     '[attr.data-invalid]': "invalid() === true ? '' : null",
@@ -514,7 +587,7 @@ export class SlCalendar implements OnInit {
   /** Present means the consumer owns which grid is showing. */
   readonly view = input<CalendarView | undefined>(undefined);
   readonly defaultView = input<CalendarView | undefined>(undefined);
-  /** What a choice is: a day, or a month of a year. Defaults to `day`. */
+  /** What a choice is: a day, a week, a month, a quarter or a year. Defaults to `day`. */
   readonly granularity = input<CalendarGranularity | undefined>(undefined);
 
   readonly weekNumbers = input<boolean | undefined, boolean | string | undefined>(undefined, {
@@ -674,23 +747,23 @@ export class SlCalendar implements OnInit {
 
   protected readonly held = computed(() => this.value() ?? this.ownValue());
   protected readonly focused = computed(() => this.focusedDate() ?? this.ownFocused());
+  protected readonly period = computed(() => this.granularity() ?? 'day');
+  private readonly weekly = computed(() => this.period() === 'week');
   /**
-   * Under `granularity="month"` the months of a year are where a choice is
-   * made: the calendar opens there and never goes below it, so a view asked
-   * for as `day` is read as `month`.
+   * Under `month`, `quarter` or `year` the grid of that period is where a
+   * choice is made: the calendar opens there and never goes below it, so a
+   * lower view asked for is read as that grid.
    */
-  protected readonly monthly = computed(() => this.granularity() === 'month');
+  protected readonly lowest = computed(() => lowestView(this.period()));
   /** Which grid is showing. Public, so a template reaches it through `exportAs`. */
-  readonly currentView = computed((): CalendarView => {
-    const asked = this.view() ?? this.ownView();
-    return this.monthly() && asked === 'day' ? 'month' : asked;
-  });
+  readonly currentView = computed(() => viewWithin(this.view() ?? this.ownView(), this.lowest()));
 
   protected readonly resolvedMonths = computed(() =>
     Math.max(1, this.months() ?? this.defaults.months),
   );
+  /** A week picker numbers its weeks unless told otherwise. */
   protected readonly resolvedWeekNumbers = computed(
-    () => this.weekNumbers() ?? this.defaults.weekNumbers,
+    () => this.weekNumbers() ?? (this.weekly() || this.defaults.weekNumbers),
   );
   protected readonly resolvedFixedWeeks = computed(
     () => this.fixedWeeks() ?? this.defaults.fixedWeeks,
@@ -723,6 +796,11 @@ export class SlCalendar implements OnInit {
     }),
   );
 
+  /** The locale's week, starting where the consumer says when it says so. */
+  private readonly weekRules = computed(() =>
+    weekRulesOf(this.format().locale, this.format().firstDayOfWeek),
+  );
+
   protected readonly weekdayLong = computed(() => this.format().weekdayNames('long'));
   protected readonly weekdayNames = computed(() =>
     this.format().weekdayNames(this.layout() === 'fill' ? 'short' : 'narrow'),
@@ -732,7 +810,7 @@ export class SlCalendar implements OnInit {
   protected readonly pageNames = computed(() => {
     const view = this.currentView();
     if (view === 'day') return [this.t('previousMonth'), this.t('nextMonth')];
-    if (view === 'month') return [this.t('previousYear'), this.t('nextYear')];
+    if (view === 'month' || view === 'quarter') return [this.t('previousYear'), this.t('nextYear')];
     return [this.t('previousYears'), this.t('nextYears')];
   });
   protected readonly years = computed(() => yearPage(this.focused().year, YEAR_PAGE));
@@ -740,12 +818,35 @@ export class SlCalendar implements OnInit {
     visibleMonths(this.page(), this.resolvedMonths()),
   );
 
-  /** The year of the month view, or the page of years. */
+  /** The four quarters of the focused year, each with its name and the months it holds. */
+  protected readonly quarters = computed(() => {
+    const year = this.focused().year;
+    const months = new Intl.DateTimeFormat(this.format().locale, {
+      month: 'short',
+      timeZone: 'UTC',
+    });
+
+    return [1, 2, 3, 4].map((quarter) => {
+      const start = quarterStart({ year, quarter });
+      const span = plainSpaces(months.formatRange(utc(start), utc(quarterEnd({ year, quarter }))));
+
+      return {
+        quarter,
+        start,
+        months: span,
+        name: this.t('quarter', { quarter }),
+        label: this.t('quarterName', { quarter, year: String(year), months: span }),
+      };
+    });
+  });
+  protected readonly focusedQuarter = computed(() => yearQuarterOf(this.focused()).quarter);
+
+  /** The year of the month or quarter view, or the page of years. */
   protected readonly periodHeading = computed((): MonthYearPart[] => {
     const focused = this.focused();
     const years = yearPage(focused.year, YEAR_PAGE);
     const value =
-      this.currentView() === 'month'
+      this.currentView() !== 'year'
         ? String(focused.year)
         : `${String(years[0] ?? focused.year)} – ${String(years.at(-1) ?? focused.year)}`;
 
@@ -791,7 +892,7 @@ export class SlCalendar implements OnInit {
 
   ngOnInit() {
     this.ownValue.set(this.defaultValue() ?? null);
-    this.ownView.set(this.defaultView() ?? (this.monthly() ? 'month' : 'day'));
+    this.ownView.set(this.defaultView() ?? this.lowest());
     this.clockToday.set(todayIn(this.timeZone() ?? this.defaults.timeZone));
     const start = this.startingDate();
     this.ownFocused.set(start);
@@ -824,6 +925,7 @@ export class SlCalendar implements OnInit {
       ...month,
       firstDayOfWeek: this.format().firstDayOfWeek,
       fixedWeeks: this.resolvedFixedWeeks(),
+      ...(this.weekly() ? { weekRules: this.weekRules() } : {}),
     });
   }
 
@@ -853,8 +955,15 @@ export class SlCalendar implements OnInit {
   }
 
   protected chosen(date: PlainDate): boolean {
-    return isSelected(date, this.held());
+    return isSelected(date, this.drawnValue());
   }
+
+  /** A chosen week is drawn as the run of its days. */
+  private readonly drawnValue = computed((): CalendarValue => {
+    const held = this.held();
+    if (!this.weekly() || held === null || Array.isArray(held) || isRange(held)) return held;
+    return periodSpan(held, 'week', this.weekRules());
+  });
 
   /**
    * The day under the pointer, held only to name the pending end of an open
@@ -863,12 +972,17 @@ export class SlCalendar implements OnInit {
    */
   protected readonly hovered = signal<PlainDate | null>(null);
 
-  /** The run as it would close on the pending end; `null` while no run is open. */
-  private readonly pending = computed(() =>
-    this.selectionMode() === 'range' && this.editable()
-      ? previewRun(this.held(), this.hovered() ?? this.focused())
-      : null,
-  );
+  /**
+   * The run as it would close on the pending end, in whole weeks in a week
+   * picker; `null` while no run is open. One week to choose draws no pending
+   * run: the row under the pointer is drawn by the stylesheet.
+   */
+  private readonly pending = computed((): DateRange | null => {
+    if (this.selectionMode() !== 'range' || !this.editable()) return null;
+    const run = previewRun(this.held(), this.hovered() ?? this.focused());
+    if (run === null || !this.weekly()) return run;
+    return snapToPeriods(run, 'week', this.weekRules()) as DateRange;
+  });
 
   private readonly previewEnd = computed(() => {
     const pending = this.pending();
@@ -880,7 +994,7 @@ export class SlCalendar implements OnInit {
   });
 
   protected rangeState(date: PlainDate) {
-    return rangeStateOf(date, this.pending() ?? this.held());
+    return rangeStateOf(date, this.pending() ?? this.drawnValue());
   }
 
   /** Every cell of the pending band is a proposal except the start the reader chose. */
@@ -899,7 +1013,13 @@ export class SlCalendar implements OnInit {
 
   protected select(date: PlainDate, reason: ChangeReason, source: Event | undefined) {
     if (!this.editable() || this.inert(date) || this.unavailable(date)) return;
-    this.requestValue(nextValue(date, this.held(), this.selectionMode()), reason, source);
+    const next = nextValue(date, this.held(), this.selectionMode());
+    /* A day pressed in a week picker chooses the week it falls in. */
+    this.requestValue(
+      this.weekly() ? snapToPeriods(next, 'week', this.weekRules()) : next,
+      reason,
+      source,
+    );
     this.requestFocused(date, reason, source);
   }
 
@@ -917,11 +1037,28 @@ export class SlCalendar implements OnInit {
   }
 
   protected weekChoice(): boolean {
-    return this.selectionMode() === 'range' && this.editable();
+    return this.editable() && (this.weekly() || this.selectionMode() === 'range');
   }
 
-  /** A press on a week number, which chooses the week whole, inside the bounds. */
-  protected selectWeek(week: CalendarWeek, source: Event) {
+  /** A week number's name: the week and its days in a week picker, the choice of it in a range. */
+  protected weekName(week: CalendarWeek): string {
+    if (!this.weekly()) return this.t('chooseWeek', { week: week.weekNumber });
+    return this.t(
+      'weekDescription',
+      weekSpan(week.days[0]!.date, this.weekRules(), this.format().locale),
+    );
+  }
+
+  /** A press on a week number: the week whole, in a week picker or a range. */
+  protected pressWeek(week: CalendarWeek, source: Event) {
+    /* The week's first day inside the month shown, so the page stays where it is. */
+    const day = week.days.find((candidate) => !candidate.outsideMonth) ?? week.days[0]!;
+    if (this.weekly()) this.select(day.date, 'pointer', source);
+    else this.selectWeek(week, source);
+  }
+
+  /** A press on a week number in a range, which chooses the week whole, inside the bounds. */
+  private selectWeek(week: CalendarWeek, source: Event) {
     const days = week.days.map((day) => day.date);
     const start = clampDate(days[0]!, this.min(), this.max());
     const end = clampDate(days.at(-1)!, this.min(), this.max());
@@ -934,37 +1071,56 @@ export class SlCalendar implements OnInit {
     return this.format().monthYear(plainDate(this.focused().year, month, 1));
   }
 
-  /** Whether the value's month is this cell of the year on screen. */
-  protected heldMonth(month: number): boolean {
+  protected monthStart(month: number): PlainDate {
+    return plainDate(this.focused().year, month, 1);
+  }
+
+  protected yearStart(year: number): PlainDate {
+    return plainDate(year, 1, 1);
+  }
+
+  /** One date held is a run of one: the period it falls in is the one marked as chosen. */
+  private readonly heldRun = computed(() => {
     const held = this.held();
-    if (held === null || Array.isArray(held) || isRange(held)) return false;
-    return held.year === this.focused().year && held.month === month;
+    if (held === null || Array.isArray(held)) return null;
+    return isRange(held) ? held : { start: held, end: held };
+  });
+
+  /** Where the period a cell starts stands in the value. */
+  protected periodState(first: PlainDate): PeriodState {
+    const view = this.currentView();
+    if (view === 'day') return null;
+    return periodStateOf(first, this.heldRun(), view, this.weekRules());
   }
 
   /**
-   * A month the bounds leave no day of. The bounds are days, so a month is
-   * refused only when it ends before `min` or starts after `max`.
+   * A month, a quarter or a year the bounds leave no day of. The bounds are
+   * days, so a period is refused only when it ends before `min` or starts
+   * after `max`; a period `min` falls inside is still one the reader may choose.
    */
-  protected monthUnavailable(month: number, year = this.focused().year): boolean {
-    const at = year * 12 + month;
+  protected periodUnavailable(first: PlainDate): boolean {
+    const view = this.currentView();
+    const end = view === 'day' ? first : periodSpan(first, view, this.weekRules()).end;
     const min = this.min();
     const max = this.max();
     return (
-      (min !== undefined && at < min.year * 12 + min.month) ||
-      (max !== undefined && at > max.year * 12 + max.month)
+      (min !== undefined && compareDate(end, min) < 0) ||
+      (max !== undefined && compareDate(first, max) > 0)
     );
   }
 
-  /** The value of a month cell is the first day of the month. */
-  protected selectMonth(
-    year: number,
-    month: number,
-    reason: ChangeReason,
-    source: Event | undefined,
-  ) {
-    if (!this.editable() || this.monthUnavailable(month, year)) return;
-    const date = plainDate(year, month, 1);
-    this.requestValue(date, reason, source);
+  /**
+   * A month, a quarter or a year cell chooses the period's first day, or, in
+   * a range, one end of a run of whole periods.
+   */
+  protected selectPeriod(date: PlainDate, reason: ChangeReason, source: Event | undefined) {
+    const view = this.currentView();
+    if (!this.editable() || view === 'day' || this.periodUnavailable(date)) return;
+    this.requestValue(
+      snapToPeriods(nextValue(date, this.held(), this.selectionMode()), view, this.weekRules()),
+      reason,
+      source,
+    );
     this.requestFocused(date, reason, source);
   }
 
@@ -979,7 +1135,7 @@ export class SlCalendar implements OnInit {
       );
       return;
     }
-    const step = this.currentView() === 'month' ? direction : direction * YEAR_PAGE;
+    const step = this.currentView() === 'year' ? direction * YEAR_PAGE : direction;
     this.requestFocused(stepYear(focused, step).date, 'pointer', source);
   }
 
@@ -992,9 +1148,10 @@ export class SlCalendar implements OnInit {
     this.setView('day');
   }
 
+  /** A year walks down to its months, or to its quarters where a quarter is the choice. */
   protected pickYear(year: number, source: Event) {
     this.requestFocused({ ...this.focused(), year, day: 1 }, 'pointer', source);
-    this.setView('month');
+    this.setView(WALKS_TO[this.period()] ?? 'year');
   }
 
   protected onKeyDown(event: KeyboardEvent) {
@@ -1026,7 +1183,8 @@ export class SlCalendar implements OnInit {
      * keys move a year, and Enter or Space chooses. Escape is left alone, so
      * the surface above the calendar may close on it.
      */
-    if (this.monthly() && this.currentView() === 'month') {
+    const view = this.currentView();
+    if (this.lowest() === 'month' && view === 'month') {
       const toMonth = (delta: number) => {
         const index = focused.year * 12 + (focused.month - 1) + delta;
         return plainDate(Math.floor(index / 12), (index % 12) + 1, 1);
@@ -1051,11 +1209,30 @@ export class SlCalendar implements OnInit {
         case 'Enter':
         case ' ':
           consume();
-          this.selectMonth(focused.year, focused.month, 'keyboard', event);
+          this.selectPeriod(plainDate(focused.year, focused.month, 1), 'keyboard', event);
           return;
         default:
           break;
       }
+    }
+
+    /* The quarters, and the years where a year is the choice, keep the months' keyboard. */
+    if (view === this.lowest() && (view === 'quarter' || view === 'year')) {
+      const answer = periodKey(view, {
+        key: event.key,
+        forward,
+        backward,
+        focused,
+        page: yearPage(focused.year, YEAR_PAGE),
+      });
+      if (answer === null) return;
+      if ('move' in answer) return move(answer.move);
+
+      consume();
+      const first =
+        view === 'quarter' ? quarterStart(yearQuarterOf(focused)) : plainDate(focused.year, 1, 1);
+      this.selectPeriod(first, 'keyboard', event);
+      return;
     }
 
     switch (event.key) {
@@ -1086,11 +1263,9 @@ export class SlCalendar implements OnInit {
            passed on, and no layer is asked to close. */
         /* In the day view the key is left alone, so a surface above the
            calendar may still close on it. */
-        if (this.currentView() === 'day' || (this.monthly() && this.currentView() === 'month')) {
-          return;
-        }
+        if (view === this.lowest()) return;
         consume();
-        this.setView(this.currentView() === 'year' ? 'month' : 'day');
+        this.setView(view === 'year' ? viewWithin('month', this.lowest()) : this.lowest());
         return;
       default:
         return;
@@ -1185,4 +1360,8 @@ export class SlCalendar implements OnInit {
       { injector: this.injector },
     );
   }
+}
+
+function utc(date: PlainDate) {
+  return new Date(Date.UTC(date.year, date.month - 1, date.day));
 }

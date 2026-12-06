@@ -28,6 +28,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     sizes: Sizes,
     variants: Variants,
     range: Range,
+    periods: Periods,
     states: States,
     clear: Clear,
     adornments: Adornments,
@@ -253,6 +254,35 @@ export const Range: Story = {
           'A birth date',
           'yearPivot at 0 sends every two-digit year that would land ahead of this one into the last century, so typing 80 is 1980 and not 2080.',
           `<div slDateField locale="pt-BR" aria-label="Nascimento" [yearPivot]="0"></div>`,
+        ),
+    ),
+  }),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => ({
+    props: {
+      sunday: plainDate(2026, 11, 29),
+      october: plainDate(2026, 10, 1),
+      fiscal: plainDate(2026, 1, 1),
+    },
+    template: grid(
+      3,
+      scene(
+        'A week',
+        'W49 2026, posted as 2026-W49.',
+        `<div slDateField locale="en-US" granularity="week" aria-label="Sprint" name="sprint" [defaultValue]="sunday"></div>`,
+      ) +
+        scene(
+          'A quarter',
+          'Q4 2026, posted as 2026-Q4.',
+          `<div slDateField locale="en-US" granularity="quarter" aria-label="Quarter" name="quarter" [defaultValue]="october"></div>`,
+        ) +
+        scene(
+          'A year',
+          'One segment, posted as 2026.',
+          `<div slDateField locale="en-US" granularity="year" aria-label="Fiscal year" name="fiscal" [defaultValue]="fiscal"></div>`,
         ),
     ),
   }),

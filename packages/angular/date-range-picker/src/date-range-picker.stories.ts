@@ -1,5 +1,5 @@
 import { signal } from '@angular/core';
-import { plainDate } from '@slotted/core/date';
+import { plainDate, plainYearQuarter, plainYearWeek } from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
 import type { ReferenceScene } from '@slotted/storybook-workbench';
@@ -46,6 +46,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     length: Length,
     limits: Limits,
     presets: Presets,
+    periods: Periods,
     confirm: Confirm,
     weeks: Weeks,
     unavailable: Unavailable,
@@ -159,6 +160,29 @@ export const Presets: Story = {
         'Three of the product’s own.',
         `<div slDateRangePicker [defaultValue]="stay" count="nights" [presets]="presets"></div>`,
       ),
+    ),
+  }),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => ({
+    props: {
+      horizon: { start: plainYearQuarter(2026, 3), end: plainYearQuarter(2027, 2) },
+      cycle: { start: plainYearWeek(2026, 49), end: plainYearWeek(2027, 2) },
+    },
+    template: grid(
+      1,
+      scene(
+        'Quarters',
+        'Q3 2026 – Q2 2027, four quarters of at most eight.',
+        `<div slDateRangePicker locale="en-US" granularity="quarter" [defaultValue]="horizon" [maxLength]="8"></div>`,
+      ) +
+        scene(
+          'Weeks',
+          'Whole weeks at each end, two to six of them.',
+          `<div slDateRangePicker locale="en-US" granularity="week" [defaultValue]="cycle" [minLength]="2" [maxLength]="6"></div>`,
+        ),
     ),
   }),
 };

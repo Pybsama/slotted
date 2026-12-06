@@ -98,6 +98,17 @@ const scenes: ReferenceSceneMeta[] = [
     }),
   },
   {
+    id: 'periods',
+    title: 'A week, a quarter, a year',
+    note: 'granularity="week", "quarter" or "year" holds a PlainYearWeek, a PlainYearQuarter or the year as a number. The panel opens on that period’s grid, the head names the period and how far it is from today’s, and the bounds are periods.',
+    snippet: defineSnippet({
+      id: 'date-picker-angular-periods',
+      label: 'Periods',
+      language: 'angular',
+      source: `<div slDatePicker granularity="quarter" [defaultValue]="secondQuarter" [max]="thirdQuarter"></div>`,
+    }),
+  },
+  {
     id: 'confirm',
     title: 'With and without a confirmation',
     note: 'One date is written by its press, and the panel closes. confirm keeps a draft until Apply.',
@@ -238,7 +249,7 @@ const api: ApiRow[] = apiRows([
     'PlainDate | DateRange | PlainDate[] | null',
     '—',
     'SlDatePicker',
-    'The value held, which depends on selectionMode. Present means the consumer owns it. Under granularity="month", a PlainYearMonth.',
+    'The value held, which depends on selectionMode. Present means the consumer owns it. Under a period granularity, a PlainYearWeek, a PlainYearMonth, a PlainYearQuarter or the year as a number.',
   ],
   [
     'defaultValue',
@@ -247,7 +258,13 @@ const api: ApiRow[] = apiRows([
     'SlDatePicker',
     'What it starts from, and returns to on a form reset. Read once.',
   ],
-  ['granularity', "'day' | 'month'", 'day', 'SlDatePicker', 'What a choice is.'],
+  [
+    'granularity',
+    "'day' | 'week' | 'month' | 'quarter' | 'year'",
+    'day',
+    'SlDatePicker',
+    'What a choice is. week keeps the days and chooses the week a day falls in; month, quarter and year open on that period’s grid. Under a period the value, defaultValue, min and max are that period, and name submits its ISO 8601 text.',
+  ],
   [
     'selectionMode',
     "'single' | 'range' | 'multiple'",
@@ -269,8 +286,8 @@ const api: ApiRow[] = apiRows([
     'SlDatePicker',
     'The view the calendar opens on.',
   ],
-  ['min', 'PlainDate', '—', 'SlDatePicker', 'The earliest accepted date.'],
-  ['max', 'PlainDate', '—', 'SlDatePicker', 'The latest accepted date.'],
+  ['min', 'PlainDate | PeriodValue', '—', 'SlDatePicker', 'The earliest accepted date.'],
+  ['max', 'PlainDate | PeriodValue', '—', 'SlDatePicker', 'The latest accepted date.'],
   [
     'isDateUnavailable',
     '(date: PlainDate) => boolean',

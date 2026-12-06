@@ -585,3 +585,68 @@ describe('the composition surface', () => {
     ).toBe('Data de vencimento');
   });
 });
+
+describe('periods', () => {
+  const text = (fixture: Fixture) =>
+    [...(root(fixture).querySelector('[data-part="segments"]')?.children ?? [])]
+      .map((child) => {
+        const value = child.textContent ?? '';
+        return child.matches('[data-part="literal"]') ? value : value.trim();
+      })
+      .join('');
+  const hidden = (fixture: Fixture) =>
+    root(fixture).querySelector<HTMLInputElement>('input[type="hidden"]')?.value;
+
+  it('holds a week: its number and week-numbering year, posted as ISO 8601', () => {
+    const fixture = renderTemplate(
+      `<div slDateField aria-label="Sprint" granularity="week" locale="en-US" name="sprint"
+         [value]="{ year: 2026, month: 11, day: 29 }"></div>`,
+    );
+
+    expect(text(fixture)).toBe('W49 2026');
+    expect(hidden(fixture)).toBe('2026-W49');
+    expect(segmentFor(fixture, 'week').getAttribute('aria-valuemax')).toBe('52');
+    expect(root(fixture).querySelector('[data-part="value-text"]')?.textContent).toContain(
+      'Week 49, Nov 29',
+    );
+  });
+
+  it('types a quarter and asks for its first day', () => {
+    const fixture = renderTemplate(
+      `<div slDateField aria-label="Report" granularity="quarter" locale="en-US"
+         [defaultValue]="{ year: 2026, month: 1, day: 1 }" (valueChange)="onRequest($event)"></div>`,
+    );
+
+    press(fixture, segmentFor(fixture, 'quarter'), '4');
+
+    expect(fixture.componentInstance.requests.at(-1)?.value).toEqual(plainDate(2026, 10, 1));
+  });
+
+  it('writes a quarter in the reader’s language and reads a pasted one', () => {
+    const fixture = renderTemplate(
+      `<div slDateField aria-label="Trimestre" granularity="quarter" name="q"
+         (valueChange)="onRequest($event)"></div>`,
+      [provideSlotted({ locale: 'pt-BR', catalogs: { 'pt-BR': PT_BR } })],
+    );
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.assign(paste, { clipboardData: { getData: () => 'T3 2026' } });
+
+    segments(fixture)[0]!.dispatchEvent(paste);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.requests.at(-1)?.value).toEqual(plainDate(2026, 7, 1));
+    expect(text(fixture)).toBe('T3 2026');
+    expect(hidden(fixture)).toBe('2026-Q3');
+  });
+
+  it('holds a year alone', () => {
+    const fixture = renderTemplate(
+      `<div slDateField aria-label="Fiscal year" granularity="year" locale="en-US" name="fy"
+         [value]="{ year: 2027, month: 1, day: 1 }"></div>`,
+    );
+
+    expect(segments(fixture)).toHaveLength(1);
+    expect(text(fixture)).toBe('2027');
+    expect(hidden(fixture)).toBe('2027');
+  });
+});

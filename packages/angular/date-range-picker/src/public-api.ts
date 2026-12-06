@@ -14,5 +14,6 @@ export type {
   DateRangePickerPosition,
   DateRangePickerSize,
   DateRangePickerVariant,
+  PeriodRange,
 } from './date-range-picker-defaults';
 export { SlDateRangePickerFooter } from './date-range-picker-parts';

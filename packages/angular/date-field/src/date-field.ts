@@ -3,23 +3,35 @@ import {
   clearSegment,
   commitTyping,
   createDateFormat,
-  dateOf,
+  dateOf as dayOf,
   EMPTY_SEGMENTS,
   fieldRange,
+  formatPeriod,
   isDateInRange,
   isSameDate,
-  parseISOYearMonth,
+  parsePeriod,
+  periodDateOf,
+  periodISO,
+  periodPattern,
+  periodSegmentsOf,
   plainDate,
-  segmentsOf,
   segmentInputKeys,
   stepSegment,
-  toISODate,
-  toISOYearMonth,
   todayIn,
   typeDigit,
-  yearMonthPattern,
+  weekRulesOf,
+  weeksInYear,
+  weekSpan,
+  yearQuarterOf,
+  yearWeekOf,
 } from '@slotted/core/date';
-import type { DateFieldName, PlainDate, SegmentState } from '@slotted/core/date';
+import type {
+  DateFieldName,
+  DateGranularity,
+  PlainDate,
+  SegmentReference,
+  SegmentState,
+} from '@slotted/core/date';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import {
@@ -67,7 +79,13 @@ import type { DateFieldCalendar, DateFieldSize, DateFieldVariant } from './date-
  * step the calendar's own year view pages by, so the two agree. The cost is
  * written in `specs/components/date-field/contract.json` under `departures`.
  */
-const PAGE_STEP: Record<DateFieldName, number> = { day: 5, month: 5, year: 10 };
+const PAGE_STEP: Record<DateFieldName, number> = {
+  day: 5,
+  month: 5,
+  year: 10,
+  week: 4,
+  quarter: 2,
+};
 
 /**
  * The hidden element carrying the whole date needs an identifier the group can
@@ -127,7 +145,13 @@ export interface DateFieldChangeRequest extends ChangeRequest<PlainDate | null> 
     >
       @for (part of pattern(); track $index) {
         @if (part.type === 'literal') {
-          <span data-part="literal" data-part-literal="" aria-hidden="true">{{ part.value }}</span>
+          <span
+            data-part="literal"
+            data-part-literal=""
+            aria-hidden="true"
+            [attr.data-joined]="joined(part.value) ? '' : null"
+            >{{ part.value }}</span
+          >
         } @else {
           <div
             data-part="segment"
@@ -212,12 +236,13 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
   readonly defaultValue = input<PlainDate | null | undefined>(undefined);
 
   /**
-   * What the control holds: a day, or a month of a year. Under `month` the
-   * field shows the month and the year segments in the locale's order, its
-   * value is the first day of that month, and the hidden input submits
-   * `YYYY-MM`. Defaults to `day`.
+   * What the control holds: a day, or a period whose first day is the value.
+   * `week` draws the week and its week-numbering year (`W49 2026`), `month`
+   * the month and the year in the locale's order, `quarter` the quarter and
+   * the year (`Q4 2026`), `year` the year alone. The hidden input submits ISO
+   * 8601 (`2026-W49`, `2026-12`, `2026`) or `2026-Q4`. Defaults to `day`.
    */
-  readonly granularity = input<'day' | 'month' | undefined>(undefined);
+  readonly granularity = input<DateGranularity | undefined>(undefined);
 
   /** The earliest date the control accepts. Also a form validity rule. */
   readonly min = input<PlainDate | undefined>(undefined);
@@ -335,11 +360,37 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     }),
   );
 
-  /** A field that holds a month draws the locale's pattern without its day. */
-  protected readonly monthly = computed(() => this.granularity() === 'month');
-  protected readonly pattern = computed(() =>
-    this.monthly() ? yearMonthPattern(this.format().pattern) : this.format().pattern,
+  /** What the field holds: a day, or a period named by its first day. */
+  private readonly period = computed<DateGranularity>(() => this.granularity() ?? 'day');
+  /** The locale's week, starting where the consumer says when it says so. */
+  private readonly weekRules = computed(() =>
+    weekRulesOf(
+      this.locale() ?? this.appLocale(),
+      this.firstDayOfWeek() ?? this.defaults.firstDayOfWeek,
+    ),
   );
+  private readonly templates = computed(() => ({
+    week: this.t('weekPattern'),
+    quarter: this.t('quarterPattern'),
+  }));
+  /** A field that holds a period draws the period's own segments. */
+  protected readonly pattern = computed(() =>
+    periodPattern(this.period(), this.format(), this.templates()),
+  );
+  /** An empty week or quarter steps to today's, and a week segment ends where its year does. */
+  private readonly segmentReference = computed<SegmentReference>(() => {
+    const today = this.reference();
+    const rules = this.weekRules();
+    const week = yearWeekOf(today, rules);
+
+    return {
+      ...today,
+      ...(this.period() === 'week' ? { year: week.year } : {}),
+      week: week.week,
+      quarter: yearQuarterOf(today).quarter,
+      weekRules: rules,
+    };
+  });
 
   protected readonly fields = computed(() =>
     this.pattern()
@@ -348,18 +399,19 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
   );
 
   /** The date the segments make, or `null` while any of them is unfilled. */
-  readonly date = computed(() => dateOf(this.segments()));
+  readonly date = computed(() => this.dateOf(this.segments()));
   protected readonly iso = computed(() => {
     const date = this.date();
-    if (date === null) return '';
-    return this.monthly()
-      ? toISOYearMonth({ year: date.year, month: date.month })
-      : toISODate(date);
+    return date === null ? '' : periodISO(date, this.period(), this.weekRules());
   });
   protected readonly spokenDate = computed(() => {
     const date = this.date();
     if (date === null) return '';
-    return this.monthly() ? this.format().monthYear(date) : this.format().describe(date);
+    if (this.period() !== 'week') {
+      return formatPeriod(date, this.period(), this.format(), this.templates(), this.weekRules());
+    }
+
+    return this.t('weekDescription', weekSpan(date, this.weekRules(), this.format().locale));
   });
 
   readonly resolvedSize = computed(
@@ -445,19 +497,22 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
       /* A run of digits still being typed is not a value the consumer refused;
          the guard `time-field` records, taken here for the same reason. */
       if (segments.typing !== null) return;
-      if (isSameDate(dateOf(segments), next)) return;
-      this.segments.set(segmentsOf(next));
+      /* Compared as periods: a run's end is the last day of its quarter, and
+         the segments name the quarter by its first. */
+      const wanted = this.segmentsOf(next);
+      if (isSameDate(this.dateOf(segments), this.dateOf(wanted))) return;
+      this.segments.set(wanted);
     });
   }
 
   ngOnInit() {
-    this.segments.set(segmentsOf(this.value() ?? this.defaultValue() ?? null));
+    this.segments.set(this.segmentsOf(this.value() ?? this.defaultValue() ?? null));
   }
 
   /* ── The value ───────────────────────────────────────────────────────── */
 
   writeValue(value: PlainDate | null | undefined) {
-    this.segments.set(segmentsOf(value ?? null));
+    this.segments.set(this.segmentsOf(value ?? null));
   }
 
   registerOnChange(fn: (value: PlainDate | null) => void) {
@@ -636,7 +691,7 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     if (alt) return;
 
     const held = this.segments();
-    const reference = this.reference();
+    const reference = this.segmentReference();
 
     switch (key) {
       case 'ArrowUp':
@@ -694,12 +749,14 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
   protected onPaste(event: ClipboardEvent) {
     if (!this.editable()) return;
     const text = event.clipboardData?.getData('text/plain') ?? '';
-    const month = this.monthly() ? parseISOYearMonth(text) : null;
+    const period = this.period();
     const parsed =
-      month === null ? this.format().parse(text) : plainDate(month.year, month.month, 1);
+      period === 'day'
+        ? this.format().parse(text)
+        : parsePeriod(text, period, this.format(), this.templates(), this.weekRules());
     if (parsed === null) return;
     event.preventDefault();
-    this.commit(segmentsOf(parsed), 'keyboard', event);
+    this.commit(this.segmentsOf(parsed), 'keyboard', event);
   }
 
   /** A run of typed digits ends when focus leaves, and a short year resolves. */
@@ -708,7 +765,7 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     this.onTouchedFn();
     const held = this.segments();
     if (held.typing === null) return;
-    this.commit(commitTyping(held, this.format(), this.reference()), 'blur', undefined);
+    this.commit(commitTyping(held, this.format(), this.segmentReference()), 'blur', undefined);
   }
 
   /* ── What the template reads ─────────────────────────────────────────── */
@@ -719,10 +776,12 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
 
   protected rangeOf(field: DateFieldName) {
     const held = this.segments();
-    const reference = this.reference();
+    const reference = this.segmentReference();
+    const year = held.year ?? reference.year;
     return fieldRange(field, {
-      year: held.year ?? reference.year,
+      year,
       month: held.month ?? reference.month,
+      weeks: weeksInYear(year, this.weekRules()),
     });
   }
 
@@ -748,13 +807,15 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     const held = this.segments();
     const raw = held[field];
     if (raw === null) {
-      return this.format().pattern.find((part) => part.type === field)?.value ?? '';
+      return this.pattern().find((part) => part.type === field)?.value ?? '';
     }
 
     const typing = held.typing;
     if (typing !== null && typing.field === field) {
       return String(raw).padStart(typing.digits, '0');
     }
+
+    if (field === 'week' || field === 'quarter') return this.format().formatNumber(raw, field);
 
     const reference = this.reference();
     return this.format().formatField(
@@ -767,6 +828,11 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
     );
   }
 
+  /** A prefix that names the number after it — the `Q` of `Q4` — stands against that number. */
+  protected joined(literal: string): boolean {
+    return /\p{L}$/u.test(literal);
+  }
+
   /** Exactly one segment is in the tab sequence, which is the roving model. */
   protected tabIndexOf(field: DateFieldName): number {
     if (this.resolvedDisabled() === true) return -1;
@@ -774,6 +840,16 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
   }
 
   /* ── The machinery ───────────────────────────────────────────────────── */
+
+  /** A day reads its three segments; a period reads its own and names its first day. */
+  private dateOf(segments: SegmentState): PlainDate | null {
+    const period = this.period();
+    return period === 'day' ? dayOf(segments) : periodDateOf(segments, period, this.weekRules());
+  }
+
+  private segmentsOf(date: PlainDate | null): SegmentState {
+    return periodSegmentsOf(date, this.period(), this.weekRules());
+  }
 
   private focusField(name: DateFieldName) {
     this.activeField.set(name);
@@ -794,13 +870,12 @@ export class SlDateField implements ControlValueAccessor, Validator, OnInit {
    * emitted when the run ends.
    */
   private commit(given: SegmentState, reason: ChangeReason, source: Event | undefined) {
-    /* A month has no day segment to fill, so the day is the first of it. */
-    const next = this.monthly() && given.day !== 1 ? { ...given, day: 1, intendedDay: 1 } : given;
+    const next = given;
     const previous = this.date();
     this.segments.set(next);
     if (next.typing !== null) return;
 
-    const nextValue = dateOf(next);
+    const nextValue = this.dateOf(next);
     let cancelled = false;
     const state = createControllable<PlainDate | null>({
       controlled: undefined,

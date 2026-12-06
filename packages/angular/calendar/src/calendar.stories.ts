@@ -34,6 +34,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     selection: Selection,
     range: Range,
     views: Views,
+    periods: Periods,
     months: Months,
     locale: Locale,
     'range-bounds': RangeBounds,
@@ -201,6 +202,37 @@ export const Views: Story = {
              aria-label="Nascimento"
              [defaultFocusedDate]="birth"
            ></div>`,
+        ),
+    ),
+  }),
+};
+
+export const Periods: Story = {
+  parameters: scenario('periods'),
+  render: () => ({
+    props: {
+      sunday: plainDate(2026, 11, 29),
+      april: plainDate(2026, 4, 1),
+      september: plainDate(2026, 9, 30),
+      fiscal: plainDate(2026, 1, 1),
+      earliest: plainDate(2019, 1, 1),
+    },
+    template: grid(
+      1,
+      scene(
+        'A week',
+        'A press on a day or on its number chooses the week. Its seven days take one band.',
+        `<div slCalendar locale="en-US" granularity="week" aria-label="Sprint week" [defaultValue]="sunday"></div>`,
+      ) +
+        scene(
+          'A quarter',
+          'Four tiles, each with its months. A quarter the bounds leave no day of is refused.',
+          `<div slCalendar locale="en-US" granularity="quarter" aria-label="Reporting quarter" [defaultValue]="april" [max]="september"></div>`,
+        ) +
+        scene(
+          'A year',
+          'Twelve years a page, and nothing below them.',
+          `<div slCalendar locale="en-US" granularity="year" aria-label="Fiscal year" [defaultValue]="fiscal" [min]="earliest"></div>`,
         ),
     ),
   }),

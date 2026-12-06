@@ -1,5 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
-import type { PlainDate } from '@slotted/core/date';
+import type { PeriodValue, PlainDate } from '@slotted/core/date';
 import { inheritDefaults } from '@slotted/core';
 
 export type { DateRange } from '@slotted/angular/calendar';
@@ -21,6 +21,12 @@ export type DateRangePickerCalendar = 'gregory';
  * rather than choosing for the product. `days` counts both ends.
  */
 export type DateRangePickerCount = 'days' | 'nights';
+
+/** A run of periods: the week, month, quarter or year each end falls in. */
+export interface PeriodRange<Period extends PeriodValue = PeriodValue> {
+  readonly start: Period | null;
+  readonly end: Period | null;
+}
 
 /** The end being edited: the field carrying `data-current`, and the end the next press in the grid writes. */
 export type DateRangePickerPosition = 'start' | 'end';

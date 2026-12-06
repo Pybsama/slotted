@@ -33,3 +33,5 @@ export {
   nextValue,
   rangeStateOf,
 } from './calendar-selection';
+export { periodSpan, snapToPeriods } from './calendar-periods';
+export type { PeriodState } from './calendar-periods';

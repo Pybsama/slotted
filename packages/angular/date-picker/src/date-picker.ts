@@ -1,16 +1,22 @@
 import {
   addDays,
   createDateFormat,
-  firstDayOf,
   isDateInRange,
   isPlainDate,
-  isPlainYearMonth,
-  lastDayOf,
+  periodDays,
+  periodText,
+  periodValueOf,
   presetValue,
   todayIn,
-  yearMonthOf,
+  weekRulesOf,
 } from '@slotted/core/date';
-import type { PickerPreset, PlainDate, PlainYearMonth } from '@slotted/core/date';
+import type {
+  DateGranularity,
+  PeriodValue,
+  PickerPreset,
+  PlainDate,
+  PlainYearMonth,
+} from '@slotted/core/date';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import {
@@ -74,6 +80,15 @@ import type { PickerPresetView } from '@slotted/angular/picker-panel';
 
 import { SlDatePickerFooter } from './date-picker-parts';
 import { dateHead, dateResult, isRefusedDate, isWholeDate, monthsOf } from './date-panel';
+
+/** What the page keys turn, in the grid each granularity chooses in. */
+const HINT = {
+  day: 'pageKeys',
+  week: 'pageKeys',
+  month: 'yearKeys',
+  quarter: 'yearKeys',
+  year: 'yearsKeys',
+} as const;
 import { injectDatePickerDefaults } from './date-picker-defaults';
 import type {
   DatePickerCalendar,
@@ -161,7 +176,7 @@ import type {
         <div slPickerPanel kind="date">
           @if (presetViews().length > 0) {
             <div slPickerRail [presets]="presetViews()">
-              @if (!monthly()) {
+              @if (jumps()) {
                 <div
                   slPickerJump
                   [locale]="resolvedLocale()"
@@ -184,7 +199,7 @@ import type {
             [meta]="head().meta"
             [value]="head().value"
           >
-            @if (editable() && single() && !monthly()) {
+            @if (editable() && single() && period() === 'day') {
               <button
                 slPickerStep="previous"
                 [label]="words('previousDay')"
@@ -264,31 +279,34 @@ import type {
     '[attr.data-required]': "resolvedRequired() === true ? '' : null",
   },
 })
-export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarValue>
+export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
   implements ControlValueAccessor, Validator, OnInit
 {
   /**
-   * The date, the run or the set; under `granularity="month"`, a
-   * `PlainYearMonth`. Present means the consumer owns it. Its type is the
-   * type `valueChange` reports.
+   * The date, the run or the set; under a period granularity, the period:
+   * `PlainYearWeek`, `PlainYearMonth`, `PlainYearQuarter` or the year as a
+   * number. Present means the consumer owns it. Its type is the type
+   * `valueChange` reports.
    */
   readonly value = input<V | undefined>(undefined);
   readonly defaultValue = input<V | undefined>(undefined);
   /**
-   * What a choice is. `month` opens the calendar on the months of a year and
-   * chooses a month cell; the field shows the month and the year; `value`,
-   * `defaultValue`, `min` and `max` are `PlainYearMonth`, `valueChange`
-   * reports one, and `name` submits `YYYY-MM`.
+   * What a choice is. `week` keeps the days and chooses the week a day falls
+   * in, its weeks numbered and starting where the locale starts them; `month`,
+   * `quarter` and `year` open the calendar on that period's grid. Under a
+   * period, `value`, `defaultValue`, `min` and `max` are that period,
+   * `valueChange` reports one, and `name` submits its ISO 8601 text
+   * (`2026-W49`, `2026-12`, `2026-Q4`, `2026`).
    */
-  readonly granularity = input<'day' | 'month' | undefined>(undefined);
+  readonly granularity = input<DateGranularity | undefined>(undefined);
   /** Present means the consumer owns whether the surface is showing. */
   readonly open = input<boolean | undefined, boolean | string | undefined>(undefined, {
     transform: (value) => (value === undefined ? undefined : booleanAttribute(value)),
   });
   readonly defaultOpen = input(false, { transform: booleanAttribute });
 
-  readonly min = input<PlainDate | PlainYearMonth | undefined>(undefined);
-  readonly max = input<PlainDate | PlainYearMonth | undefined>(undefined);
+  readonly min = input<PlainDate | PeriodValue | undefined>(undefined);
+  readonly max = input<PlainDate | PeriodValue | undefined>(undefined);
   readonly isDateUnavailable = input<((date: PlainDate) => boolean) | undefined>(undefined);
 
   readonly selectionMode = input<CalendarSelectionMode>('single');
@@ -361,7 +379,7 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
    */
   readonly messages = input<PartialMessages<DatePickerMessages> | undefined>(undefined);
   /** The consumer's own shortcuts. The panel writes what each one is. */
-  readonly presets = input<readonly PickerPreset<CalendarValue | PlainYearMonth>[]>([]);
+  readonly presets = input<readonly PickerPreset<CalendarValue | PeriodValue>[]>([]);
 
   readonly valueChange = output<ChangeRequest<V | null>>();
   readonly openChange = output<ChangeRequest<boolean>>();
@@ -416,35 +434,47 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
   });
 
   /**
-   * A month is its own value. Under `granularity="month"` the picker holds a
-   * `PlainYearMonth`; the field and the calendar below it hold the first day of
-   * that month, and the bounds become the first day of `min` and the last day
-   * of `max`, so a month the bounds touch is a month the reader may choose.
+   * A period is its own value. Under a period granularity the picker holds the
+   * period; the field and the calendar below it hold its first day, and the
+   * bounds become the first day of `min` and the last day of `max`, so a
+   * period the bounds touch is a period the reader may choose.
    */
-  protected readonly monthly = computed(() => this.granularity() === 'month');
+  protected readonly period = computed(() => this.granularity() ?? 'day');
+  /** The locale's week, starting where the consumer says when it says so. */
+  private readonly weekRules = computed(() =>
+    weekRulesOf(this.resolvedLocale(), this.firstDayOfWeek()),
+  );
   protected readonly held = computed(() => {
     const value = this.value();
     return value === undefined ? this.ownValue() : this.toDay(value);
   });
-  protected readonly minDay = computed(() => {
-    const min = this.min();
-    return isPlainYearMonth(min) ? firstDayOf(min) : min;
-  });
-  protected readonly maxDay = computed(() => {
-    const max = this.max();
-    return isPlainYearMonth(max) ? lastDayOf(max) : max;
-  });
+  protected readonly minDay = computed(() => this.boundDay(this.min(), 'start'));
+  protected readonly maxDay = computed(() => this.boundDay(this.max(), 'end'));
+  /** The month jump belongs to the day grid. */
+  protected readonly jumps = computed(() => this.period() === 'day' || this.period() === 'week');
 
-  /** A month as the day the field and the calendar hold for it. */
-  private toDay(value: CalendarValue | PlainYearMonth | null | undefined): CalendarValue {
+  /** A period as the day the field and the calendar hold for it: its first. */
+  private toDay(value: CalendarValue | PeriodValue | null | undefined): CalendarValue {
     if (value === undefined || value === null) return null;
-    return isPlainYearMonth(value) ? firstDayOf(value) : value;
+    if (this.period() === 'day' || !isPeriod(value)) return value as CalendarValue;
+    return periodDays(value, this.period() as Exclude<DateGranularity, 'day'>, this.weekRules())
+      .start;
   }
 
-  /** What leaves the picker: the month under `month`, the value otherwise. */
+  /** A bound as a day: the first day of a lower period, the last day of an upper one. */
+  private boundDay(bound: PlainDate | PeriodValue | undefined, edge: 'start' | 'end') {
+    if (bound === undefined || this.period() === 'day' || !isPeriod(bound)) {
+      return bound as PlainDate | undefined;
+    }
+    const unit = this.period() as Exclude<DateGranularity, 'day'>;
+    return periodDays(bound, unit, this.weekRules())[edge];
+  }
+
+  /** What leaves the picker: the period under a period granularity, the value otherwise. */
   private outward(value: CalendarValue): V | null {
-    if (!this.monthly()) return value as V | null;
-    return (isPlainDate(value) ? yearMonthOf(value) : null) as V | null;
+    const period = this.period();
+    if (period === 'day') return value as V | null;
+    return (isPlainDate(value) ? periodValueOf(value, period, this.weekRules()) : null) as V | null;
   }
 
   protected readonly resolvedLocale = computed(() => this.locale() ?? this.appLocale());
@@ -516,7 +546,7 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
     if (chosen.length === 0) return this.t('choose');
     const format = createDateFormat({ locale: this.resolvedLocale() });
     const words = (date: PlainDate) =>
-      this.monthly() ? format.monthYear(date) : format.describe(date);
+      this.period() === 'day' ? format.describe(date) : periodText(date, this.dateWords());
     return this.t('change', { date: chosen.map(words).join(' – ') });
   });
 
@@ -541,10 +571,11 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
 
   private readonly dateWords = computed(() => ({
     format: createDateFormat({ locale: this.resolvedLocale() }),
+    granularity: this.period(),
     locale: this.resolvedLocale(),
-    monthly: this.monthly(),
     t: this.words,
     today: this.currentToday(),
+    weekRules: this.weekRules(),
   }));
 
   protected readonly refused = computed(() => isRefusedDate(this.draft(), this.rules()));
@@ -564,7 +595,7 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
     if (this.refused()) return this.t('refused');
     if (this.layer.narrow()) return '';
 
-    return this.words(this.monthly() ? 'yearKeys' : 'pageKeys');
+    return this.words(HINT[this.period()]);
   });
 
   protected readonly presetViews = computed(() => {
@@ -572,10 +603,10 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
     if (stated.length === 0) return [];
 
     const today = { label: this.words('today'), value: this.currentToday() as CalendarValue };
-    const first = this.single() && !this.monthly() ? [today] : [];
+    const first = this.single() && this.period() === 'day' ? [today] : [];
 
     return [...first, ...stated].map((preset): PickerPresetView => {
-      const value = this.toDay(presetValue(preset as PickerPreset<CalendarValue | PlainYearMonth>));
+      const value = this.toDay(presetValue(preset as PickerPreset<CalendarValue | PeriodValue>));
 
       return {
         disabled: isRefusedDate(value, this.rules()),
@@ -599,7 +630,7 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
 
   /* ── Forms ─────────────────────────────────────────────────────────── */
 
-  writeValue(value: CalendarValue | PlainYearMonth | undefined) {
+  writeValue(value: CalendarValue | PeriodValue | undefined) {
     this.ownValue.set(this.toDay(value));
   }
 
@@ -625,7 +656,7 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
    * them with. `required` is left to Angular's own.
    */
   validate(control: AbstractControl): ValidationErrors | null {
-    const dates = asDates(this.toDay(control.value as CalendarValue | PlainYearMonth | undefined));
+    const dates = asDates(this.toDay(control.value as CalendarValue | PeriodValue | undefined));
     const min = this.minDay();
     const max = this.maxDay();
     const outside = dates.find((date) => !isDateInRange(date, min, max));
@@ -738,16 +769,19 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
 
   /** Escape walks the calendar's view down before it closes the panel. */
   private walkDown(): boolean {
-    if (this.view() === this.lowestView()) return false;
+    const lowest = this.lowestView();
+    if (this.view() === lowest) return false;
 
-    this.view.set(this.view() === 'year' ? 'month' : this.lowestView());
+    /* The years walk down to the months above the days, else to the grid a choice is made in. */
+    this.view.set(this.view() === 'year' && lowest === 'day' ? 'month' : lowest);
 
     return true;
   }
 
-  /** The lowest view is where a choice is made: the days, or the months. */
+  /** The lowest view is where a choice is made: the days for a day or a week, else the period's. */
   protected lowestView(): CalendarView {
-    return this.monthly() ? 'month' : 'day';
+    const period = this.period();
+    return period === 'day' || period === 'week' ? 'day' : period;
   }
 
   private commit(next: CalendarValue, reason: ChangeReason, source: unknown) {
@@ -758,13 +792,14 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
       equals: () => false,
       onRequest: (request) => {
         /* The request keeps its own `cancel` and `cancelled`, and carries the
-           months instead of the days under `month`. */
-        const asked = this.monthly()
-          ? (Object.create(request, {
-              previous: { enumerable: true, value: this.outward(request.previous) },
-              value: { enumerable: true, value: this.outward(request.value) },
-            }) as ChangeRequest<V | null>)
-          : (request as ChangeRequest<V | null>);
+           periods instead of the days under a period granularity. */
+        const asked =
+          this.period() !== 'day'
+            ? (Object.create(request, {
+                previous: { enumerable: true, value: this.outward(request.previous) },
+                value: { enumerable: true, value: this.outward(request.value) },
+              }) as ChangeRequest<V | null>)
+            : (request as ChangeRequest<V | null>);
         this.valueChange.emit(asked);
         cancelled = request.cancelled;
       },
@@ -774,4 +809,11 @@ export class SlDatePicker<V extends CalendarValue | PlainYearMonth = CalendarVal
     if (this.value() === undefined) this.ownValue.set(next);
     this.onChangeFn(this.outward(next));
   }
+}
+
+/** A value written as a period rather than as a day, a run or a set. */
+function isPeriod(value: CalendarValue | PeriodValue): value is PeriodValue {
+  if (typeof value === 'number') return true;
+  if (value === null || Array.isArray(value) || isPlainDate(value)) return false;
+  return !('start' in value);
 }
