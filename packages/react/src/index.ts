@@ -80,6 +80,7 @@ export * from './otp-input';
 export * from './page';
 export * from './page-header';
 export * from './pagination';
+export * from './phone-field';
 export * from './popover';
 export * from './press-selection';
 export * from './relative-time';
