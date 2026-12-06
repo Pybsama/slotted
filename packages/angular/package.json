@@ -56,6 +56,8 @@
     "@slotted/theme": "workspace:*",
     "@storybook/angular-vite": "10.5.10",
     "@vitest/browser-playwright": "4.1.11",
+    "country-flag-icons": "1.6.20",
+    "libphonenumber-js": "1.13.18",
     "marked": "18.0.5",
     "playwright": "1.63.0",
     "storybook": "10.5.10"

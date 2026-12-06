@@ -1,0 +1,91 @@
+<ng-template #flag let-code>
+  @if (svgOf(code); as svg) {
+  <span aria-hidden="true" data-part="flag" data-part-flag="" [innerHTML]="svg"></span>
+  } @else {
+  <span aria-hidden="true" data-part="flag" data-part-flag="">{{ code }}</span>
+  }
+</ng-template>
+
+<div slTextField [size]="resolvedSize()" [variant]="variant()">
+  <span slTextFieldStart>
+    <sl-select
+      slPhoneFieldCountry
+      search
+      variant="plain"
+      [aria-label]="countryLabel()"
+      [disabled]="resolvedDisabled() === true"
+      [fullWidth]="false"
+      [highlightMatch]="false"
+      [locale]="resolvedLocale()"
+      [messages]="selectMessages()"
+      [readOnly]="resolvedReadOnly() === true"
+      [size]="resolvedSize()"
+      [value]="phone.country()"
+      (valueChangeRequest)="onCountry($event)"
+    >
+      <!-- Inside the select, so a row finds the select it belongs to. -->
+      <ng-template #option let-option>
+        <sl-select-item
+          [value]="option.code"
+          [textValue]="option.name + ' +' + option.dial + ' ' + option.code"
+        >
+          <ng-container
+            [ngTemplateOutlet]="flag"
+            [ngTemplateOutletContext]="{ $implicit: option.code }"
+          />
+          <span data-part="option-name" data-part-option-name="">{{ option.name }}</span>
+          <span data-part="option-dial" data-part-option-dial="">+{{ option.dial }}</span>
+        </sl-select-item>
+      </ng-template>
+      <ng-template slSelectValue>
+        <span data-part="country" data-part-country="" [attr.data-country]="phone.country()">
+          <ng-container
+            [ngTemplateOutlet]="flag"
+            [ngTemplateOutletContext]="{ $implicit: phone.country() }"
+          />
+          <span data-part="dial" data-part-dial="">+{{ current()?.dial }}</span>
+        </span>
+      </ng-template>
+      @if (groups().preferred.length > 0) {
+      <sl-select-group [label]="t('preferred')">
+        @for (country of groups().preferred; track country.code) {
+        <ng-container
+          [ngTemplateOutlet]="option"
+          [ngTemplateOutletContext]="{ $implicit: country }"
+        />
+        }
+      </sl-select-group>
+      <sl-select-separator />
+      <sl-select-group [label]="t('allCountries')">
+        @for (country of groups().rest; track country.code) {
+        <ng-container
+          [ngTemplateOutlet]="option"
+          [ngTemplateOutletContext]="{ $implicit: country }"
+        />
+        }
+      </sl-select-group>
+      } @else { @for (country of groups().rest; track country.code) {
+      <ng-container
+        [ngTemplateOutlet]="option"
+        [ngTemplateOutletContext]="{ $implicit: country }"
+      />
+      } }
+    </sl-select>
+  </span>
+  <input
+    slTextFieldInput
+    dir="ltr"
+    type="tel"
+    [attr.aria-label]="ariaLabel() ?? null"
+    [attr.name]="name() ?? null"
+    [attr.placeholder]="placeholder() ?? null"
+    [disabled]="disabled()"
+    [invalid]="invalid()"
+    [mask]="mask()"
+    [readOnly]="readOnly()"
+    [value]="phone.national()"
+    (blur)="onBlur()"
+    (paste)="onPaste($event)"
+    (valueChange)="onType($event)"
+  />
+</div>
