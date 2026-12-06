@@ -36,6 +36,15 @@ export function shortDay(date: PlainDate, locale: string): string {
   return dayFormat(locale, { day: 'numeric', month: 'short', weekday: 'short' }).format(utc(date));
 }
 
+/** A day as a chip in a set writes it: "Dec 4", its year named when it is not this one. */
+export function chipDay(date: PlainDate, today: PlainDate, locale: string): string {
+  return dayFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+    ...(date.year === today.year ? {} : { year: 'numeric' }),
+  }).format(utc(date));
+}
+
 /** A day as the head of a panel writes it, its year named when it is not this one. */
 export function headDay(date: PlainDate, today: PlainDate, locale: string): string {
   return dayFormat(locale, {

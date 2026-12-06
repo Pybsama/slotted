@@ -189,6 +189,7 @@ export { clockHourGroups, clockSlotGroups, clockStop, clockUnitCells } from './c
 export type { ClockCell, ClockGroup, ClockHoursOptions, ClockPeriodNames } from './clock-view';
 export {
   CHOOSE_KEYS,
+  chipDay,
   dayMeta,
   headDay,
   momentMeta,
@@ -205,6 +206,8 @@ export {
   weekdayMeta,
 } from './picker-words';
 export type { PeriodWords } from './picker-words';
+export { dateSetChange, withinLimit } from './date-set';
+export type { DateSetChange } from './date-set';
 export {
   dayTimes,
   isRefusedDay,
