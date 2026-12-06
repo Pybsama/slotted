@@ -73,6 +73,20 @@ The calendar starts the week on the day the locale uses. `firstDayOfWeek` overri
 
 <Example name="default-view" />
 
+## A set of dates
+
+`selectionMode="multiple"` holds a `PlainDate[]`. Each date is a chip in the field, in calendar order, with its year when it is not this one; a chip's × takes its date out, and a date typed whole in the empty segments joins the set. The chips that do not fit are counted in a `+N` chip, so the field keeps one line. `name` submits one input per date.
+
+<Example name="multiple" />
+
+<Example name="multiple-overflow" />
+
+## A limit on the set
+
+`maxValues` caps a set. A press, a typed date or a shortcut past it is refused and announced, and the head reads how many of how many: "3 of 5 days", then "Limit reached". A shortcut's value can be a function, computed when it is pressed.
+
+<Example name="multiple-limit" />
+
 ## A week
 
 `granularity="week"` holds a `PlainYearWeek`. The field reads `W49 2026` and posts `2026-W49`, the calendar numbers its weeks, and a press on a day or on its number chooses the whole week. The trigger and the panel head name the week and its days: "Week 49, Nov 29 – Dec 5".
