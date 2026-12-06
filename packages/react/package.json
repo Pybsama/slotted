@@ -406,6 +406,10 @@
       "types": "./dist/types/rolling-number/index.d.ts",
       "import": "./dist/rolling-number.js"
     },
+    "./scroll-wheel": {
+      "types": "./dist/types/scroll-wheel/index.d.ts",
+      "import": "./dist/scroll-wheel.js"
+    },
     "./roving-focus": {
       "types": "./dist/types/roving-focus/index.d.ts",
       "import": "./dist/roving-focus.js"
