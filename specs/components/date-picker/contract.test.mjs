@@ -155,3 +155,12 @@ test('holds a day, a week, a month, a quarter or a year as its own value', () =>
   );
   assert.ok(contract.scenarios.datePicker.includes('periods'));
 });
+
+test('holds a set of dates as chips, with a limit and words for each change', () => {
+  assert.ok(contract.scenarios.datePicker.includes('multiple'));
+  assert.ok(contract.members.datePicker.parts.includes('tags'));
+  assert.match(contract.set.limit, /maxValues/);
+  for (const key of ['remove', 'added', 'removed', 'ofLimit', 'limitReached']) {
+    assert.ok(contract.messages.includes(key), key);
+  }
+});

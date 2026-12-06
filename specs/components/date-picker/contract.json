@@ -89,7 +89,16 @@
       "variant"
     ]
   },
-  "messages": ["change", "choose", "refused"],
+  "messages": [
+    "change",
+    "choose",
+    "refused",
+    "remove",
+    "added",
+    "removed",
+    "ofLimit",
+    "limitReached"
+  ],
   "imperative": ["focus", "open", "close"],
   "stateAttributes": {
     "disabled": "data-disabled",
@@ -154,7 +163,7 @@
         "required",
         "open"
       ],
-      "parts": ["root", "control", "trigger"]
+      "parts": ["root", "control", "tags", "trigger"]
     }
   },
   "scenarios": {
@@ -162,6 +171,7 @@
       "playground",
       "presets",
       "range-and-set",
+      "multiple",
       "month",
       "periods",
       "confirm",
@@ -191,6 +201,13 @@
     "type": "readonly { label, value | () => value }[]",
     "first": "Today, for one date",
     "result": "the date in words; a run as its two ends"
+  },
+  "set": {
+    "field": "with selectionMode multiple, the chosen dates as removable chips in chronological order before empty segments; a date typed whole joins the set and the segments empty for the next",
+    "overflow": "chips that do not fit collapse into a +N chip, measured by the core collapse",
+    "limit": "maxValues caps the set; a press, a typed date or a shortcut past it is refused, and the head reads '5 of 5 days' with 'Limit reached'",
+    "announcements": "each date that joins or leaves the set is announced with the count after it",
+    "form": "one hidden input per date, all under the same name"
   },
   "presentation": {
     "values": ["auto", "popover"],
