@@ -1,0 +1,22 @@
+[
+  "--slotted-border-subtle",
+  "--slotted-control-border-width",
+  "--slotted-control-focus-ring-offset",
+  "--slotted-control-radius",
+  "--slotted-control-shadow-focus-geometry",
+  "--slotted-disabled-foreground",
+  "--slotted-focus-ring-color",
+  "--slotted-focus-ring-offset",
+  "--slotted-focus-ring-width",
+  "--slotted-font-size-xs",
+  "--slotted-font-weight-medium",
+  "--slotted-phone-field-divider-color",
+  "--slotted-phone-field-flag-height",
+  "--slotted-radius-xs",
+  "--slotted-select-plain-hover-background",
+  "--slotted-space-2",
+  "--slotted-space-3",
+  "--slotted-text-field-radius",
+  "--slotted-text-muted",
+  "--slotted-tone-secondary-subtle-hover"
+]

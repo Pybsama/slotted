@@ -1,0 +1,1045 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. The
+  frame is text-field's, the country is a plain select that the frame draws as its start segment, and the list is select's; only the country, its flag
+  and calling code, and the two columns of a list row are this family's. The
+  flags are country-flag-icons (MIT), the package a product passes in.
+  The examples in apps/docs/examples/<framework>/phone-field/ are re-read
+  against it when either binding changes.
+-->
+<!-- A Brazilian mobile and an American landline, each formatted by its numbering plan. -->
+<section data-scene="default">
+  <div data-ui="stack" data-part="root" data-gap="6">
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="BR"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Brazil +55"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="BR"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#009b3a" d="M0 0h513v342H0z" />
+                      <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                      <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                      <path
+                        fill="#002776"
+                        d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                      /></svg></span
+                  ><span data-part="dial" data-part-dial="">+55</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(11) 98765-4321"
+        />
+      </div>
+    </div>
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="US"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, United States +1"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="US"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#FFF" d="M0 0h513v342H0z" />
+                      <g fill="#D80027">
+                        <path
+                          d="M0 0h513v26.3H0zM0 52.6h513v26.3H0zM0 105.2h513v26.3H0zM0 157.8h513v26.3H0zM0 210.5h513v26.3H0zM0 263.1h513v26.3H0zM0 315.7h513V342H0z"
+                        />
+                      </g>
+                      <path fill="#2E52B2" d="M0 0h256.5v184.1H0z" />
+                      <g fill="#FFF">
+                        <path
+                          d="m47.8 138.9-4-12.8-4.4 12.8H26.2l10.7 7.7-4 12.8 10.9-7.9 10.6 7.9-4.1-12.8 10.9-7.7zM104.1 138.9l-4.1-12.8-4.2 12.8H82.6l10.7 7.7-4 12.8 10.7-7.9 10.8 7.9-4-12.8 10.7-7.7zM160.6 138.9l-4.3-12.8-4 12.8h-13.5l11 7.7-4.2 12.8 10.7-7.9 11 7.9-4.2-12.8 10.7-7.7zM216.8 138.9l-4-12.8-4.2 12.8h-13.3l10.8 7.7-4 12.8 10.7-7.9 10.8 7.9-4.3-12.8 11-7.7zM100 75.3l-4.2 12.8H82.6L93.3 96l-4 12.6 10.7-7.8 10.8 7.8-4-12.6 10.7-7.9h-13.4zM43.8 75.3l-4.4 12.8H26.2L36.9 96l-4 12.6 10.9-7.8 10.6 7.8L50.3 96l10.9-7.9H47.8zM156.3 75.3l-4 12.8h-13.5l11 7.9-4.2 12.6 10.7-7.8 11 7.8-4.2-12.6 10.7-7.9h-13.2zM212.8 75.3l-4.2 12.8h-13.3l10.8 7.9-4 12.6 10.7-7.8 10.8 7.8-4.3-12.6 11-7.9h-13.5zM43.8 24.7l-4.4 12.6H26.2l10.7 7.9-4 12.7L43.8 50l10.6 7.9-4.1-12.7 10.9-7.9H47.8zM100 24.7l-4.2 12.6H82.6l10.7 7.9-4 12.7L100 50l10.8 7.9-4-12.7 10.7-7.9h-13.4zM156.3 24.7l-4 12.6h-13.5l11 7.9-4.2 12.7 10.7-7.9 11 7.9-4.2-12.7 10.7-7.9h-13.2zM212.8 24.7l-4.2 12.6h-13.3l10.8 7.9-4 12.7 10.7-7.9 10.8 7.9-4.3-12.7 11-7.9h-13.5z"
+                        />
+                      </g></svg></span
+                  ><span data-part="dial" data-part-dial="">+1</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(201) 555-0123"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Without flags passed in, the ISO code stands where the flag would, at the same width. -->
+<section data-scene="no-flags">
+  <div data-ui="stack" data-part="root" data-gap="6">
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="DE"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Germany +49"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="DE"
+                  ><span data-part="flag" data-part-flag="">DE</span
+                  ><span data-part="dial" data-part-dial="">+49</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="030 123456"
+        />
+      </div>
+    </div>
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="JP"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Japan +81"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="JP"
+                  ><span data-part="flag" data-part-flag="">JP</span
+                  ><span data-part="dial" data-part-dial="">+81</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="03-1234-5678"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-scene="sizes">
+  <div data-ui="stack" data-part="root" data-gap="6">
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="BR"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="sm"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="sm"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Brazil +55"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="BR"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#009b3a" d="M0 0h513v342H0z" />
+                      <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                      <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                      <path
+                        fill="#002776"
+                        d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                      /></svg></span
+                  ><span data-part="dial" data-part-dial="">+55</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(11) 98765-4321"
+        />
+      </div>
+    </div>
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="BR"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Brazil +55"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="BR"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#009b3a" d="M0 0h513v342H0z" />
+                      <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                      <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                      <path
+                        fill="#002776"
+                        d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                      /></svg></span
+                  ><span data-part="dial" data-part-dial="">+55</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(11) 98765-4321"
+        />
+      </div>
+    </div>
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="BR"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="lg"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="lg"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Brazil +55"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="BR"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#009b3a" d="M0 0h513v342H0z" />
+                      <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                      <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                      <path
+                        fill="#002776"
+                        d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                      /></svg></span
+                  ><span data-part="dial" data-part-dial="">+55</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(11) 98765-4321"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<section data-scene="states">
+  <div data-ui="stack" data-part="root" data-gap="6">
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="BR"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+        data-invalid
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Brazil +55"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="BR"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#009b3a" d="M0 0h513v342H0z" />
+                      <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                      <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                      <path
+                        fill="#002776"
+                        d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                      /></svg></span
+                  ><span data-part="dial" data-part-dial="">+55</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(11) 9876"
+          aria-invalid="true"
+        />
+      </div>
+    </div>
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="BR"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+        data-readonly
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+            data-readonly
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Brazil +55"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="BR"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#009b3a" d="M0 0h513v342H0z" />
+                      <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                      <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                      <path
+                        fill="#002776"
+                        d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                      /></svg></span
+                  ><span data-part="dial" data-part-dial="">+55</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(11) 98765-4321"
+          readonly
+        />
+      </div>
+    </div>
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="BR"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+        data-disabled
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+            data-disabled
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Brazil +55"
+              disabled
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="BR"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#009b3a" d="M0 0h513v342H0z" />
+                      <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                      <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                      <path
+                        fill="#002776"
+                        d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                      /></svg></span
+                  ><span data-part="dial" data-part-dial="">+55</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="(11) 98765-4321"
+          disabled
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- In a right-to-left page the frame mirrors and the country stays at its start; the number and the code still read left to right. -->
+<section data-scene="rtl">
+  <div data-ui="stack" data-part="root" data-gap="6" dir="rtl">
+    <div
+      data-ui="phone-field"
+      data-ui-phone-field=""
+      data-part="root"
+      data-part-root=""
+      data-country="JP"
+    >
+      <div
+        data-ui="text-field"
+        data-ui-text-field=""
+        data-part="root"
+        data-part-root=""
+        data-size="md"
+        data-variant="outline"
+      >
+        <span data-part="start" data-part-start="">
+          <div
+            data-ui="select"
+            data-ui-select=""
+            data-part="root"
+            data-part-root=""
+            data-size="md"
+            data-variant="plain"
+          >
+            <button
+              data-part="trigger"
+              data-part-trigger=""
+              type="button"
+              role="combobox"
+              aria-haspopup="dialog"
+              aria-expanded="false"
+              aria-label="Country, Japan +81"
+            >
+              <span data-part="value" data-part-value=""
+                ><span data-part="country" data-part-country="" data-country="JP"
+                  ><span data-part="flag" data-part-flag=""
+                    ><svg
+                      aria-hidden="true"
+                      focusable="false"
+                      xmlns="http://www.w3.org/2000/svg"
+                      viewBox="0 0 513 342"
+                    >
+                      <path fill="#FFF" d="M0 0h512v342H0z" />
+                      <circle fill="#D80027" cx="256.5" cy="171" r="96" /></svg></span
+                  ><span data-part="dial" data-part-dial="">+81</span></span
+                ></span
+              >
+            </button>
+            <span data-part="arrow" data-part-arrow=""
+              ><span
+                data-ui="icon"
+                data-ui-icon=""
+                data-part="root"
+                data-part-root=""
+                aria-hidden="true"
+                ><svg data-part="glyph" data-part-glyph="" data-glyph="chevron-down"></svg></span
+            ></span>
+          </div>
+        </span>
+        <input
+          data-part="input"
+          data-part-input=""
+          dir="ltr"
+          type="tel"
+          inputmode="tel"
+          autocomplete="tel-national"
+          aria-label="Phone"
+          value="03-1234-5678"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- The country list open: the preferred countries first, then every country, each row a flag, a name that gives way and a code on one vertical line. -->
+<section data-scene="list">
+  <div style="display: grid; gap: 12px; max-inline-size: 320px">
+    <div
+      data-ui="select"
+      data-ui-select=""
+      data-part="positioner"
+      data-part-positioner=""
+      data-side="bottom"
+      data-align="start"
+      data-size="md"
+      data-width="content"
+      data-open
+      style="position: relative"
+    >
+      <div data-part="content" data-part-content="" data-search role="dialog" aria-label="Country">
+        <div data-part="list" data-part-list="" role="listbox" aria-label="Country">
+          <div data-part="group" data-part-group="" role="group" aria-labelledby="phone-preferred">
+            <div data-part="group-label" data-part-group-label="" id="phone-preferred">
+              Suggested
+            </div>
+            <div
+              data-part="item"
+              data-part-item=""
+              role="option"
+              aria-selected="true"
+              data-selected
+              data-current
+            >
+              <span data-part="label" data-part-label=""
+                ><span data-part="flag" data-part-flag=""
+                  ><svg
+                    aria-hidden="true"
+                    focusable="false"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 513 342"
+                  >
+                    <path fill="#009b3a" d="M0 0h513v342H0z" />
+                    <path fill="#fedf00" d="m256.5 19.3 204.9 151.4L256.5 322 50.6 170.7z" />
+                    <circle fill="#FFF" cx="256.5" cy="171" r="80.4" />
+                    <path
+                      fill="#002776"
+                      d="M215.9 165.7c-13.9 0-27.4 2.1-40.1 6 .6 43.9 36.3 79.3 80.3 79.3 27.2 0 51.3-13.6 65.8-34.3-24.9-31-63.2-51-106-51zM334.9 186c.9-5 1.5-10.1 1.5-15.4 0-44.4-36-80.4-80.4-80.4-33.1 0-61.5 20.1-73.9 48.6 10.9-2.2 22.1-3.4 33.6-3.4 46.8.1 89 19.5 119.2 50.6z"
+                    /></svg></span
+                ><span data-part="option-name" data-part-option-name="">Brazil</span
+                ><span data-part="option-dial" data-part-option-dial="">+55</span></span
+              >
+              <span data-part="indicator" data-part-indicator=""
+                ><span
+                  data-ui="icon"
+                  data-ui-icon=""
+                  data-part="root"
+                  data-part-root=""
+                  aria-hidden="true"
+                  ><svg data-part="glyph" data-part-glyph="" data-glyph="check"></svg></span
+              ></span>
+            </div>
+            <div data-part="item" data-part-item="" role="option" aria-selected="false">
+              <span data-part="label" data-part-label=""
+                ><span data-part="flag" data-part-flag=""
+                  ><svg
+                    aria-hidden="true"
+                    focusable="false"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 513 342"
+                  >
+                    <path fill="#FFF" d="M0 0h513v342H0z" />
+                    <g fill="#D80027">
+                      <path
+                        d="M0 0h513v26.3H0zM0 52.6h513v26.3H0zM0 105.2h513v26.3H0zM0 157.8h513v26.3H0zM0 210.5h513v26.3H0zM0 263.1h513v26.3H0zM0 315.7h513V342H0z"
+                      />
+                    </g>
+                    <path fill="#2E52B2" d="M0 0h256.5v184.1H0z" />
+                    <g fill="#FFF">
+                      <path
+                        d="m47.8 138.9-4-12.8-4.4 12.8H26.2l10.7 7.7-4 12.8 10.9-7.9 10.6 7.9-4.1-12.8 10.9-7.7zM104.1 138.9l-4.1-12.8-4.2 12.8H82.6l10.7 7.7-4 12.8 10.7-7.9 10.8 7.9-4-12.8 10.7-7.7zM160.6 138.9l-4.3-12.8-4 12.8h-13.5l11 7.7-4.2 12.8 10.7-7.9 11 7.9-4.2-12.8 10.7-7.7zM216.8 138.9l-4-12.8-4.2 12.8h-13.3l10.8 7.7-4 12.8 10.7-7.9 10.8 7.9-4.3-12.8 11-7.7zM100 75.3l-4.2 12.8H82.6L93.3 96l-4 12.6 10.7-7.8 10.8 7.8-4-12.6 10.7-7.9h-13.4zM43.8 75.3l-4.4 12.8H26.2L36.9 96l-4 12.6 10.9-7.8 10.6 7.8L50.3 96l10.9-7.9H47.8zM156.3 75.3l-4 12.8h-13.5l11 7.9-4.2 12.6 10.7-7.8 11 7.8-4.2-12.6 10.7-7.9h-13.2zM212.8 75.3l-4.2 12.8h-13.3l10.8 7.9-4 12.6 10.7-7.8 10.8 7.8-4.3-12.6 11-7.9h-13.5zM43.8 24.7l-4.4 12.6H26.2l10.7 7.9-4 12.7L43.8 50l10.6 7.9-4.1-12.7 10.9-7.9H47.8zM100 24.7l-4.2 12.6H82.6l10.7 7.9-4 12.7L100 50l10.8 7.9-4-12.7 10.7-7.9h-13.4zM156.3 24.7l-4 12.6h-13.5l11 7.9-4.2 12.7 10.7-7.9 11 7.9-4.2-12.7 10.7-7.9h-13.2zM212.8 24.7l-4.2 12.6h-13.3l10.8 7.9-4 12.7 10.7-7.9 10.8 7.9-4.3-12.7 11-7.9h-13.5z"
+                      />
+                    </g></svg></span
+                ><span data-part="option-name" data-part-option-name="">United States</span
+                ><span data-part="option-dial" data-part-option-dial="">+1</span></span
+              >
+              <span data-part="indicator" data-part-indicator=""
+                ><span
+                  data-ui="icon"
+                  data-ui-icon=""
+                  data-part="root"
+                  data-part-root=""
+                  aria-hidden="true"
+                  ><svg data-part="glyph" data-part-glyph="" data-glyph="check"></svg></span
+              ></span>
+            </div>
+          </div>
+          <div data-part="separator" data-part-separator="" role="separator"></div>
+          <div data-part="group" data-part-group="" role="group" aria-labelledby="phone-all">
+            <div data-part="group-label" data-part-group-label="" id="phone-all">All countries</div>
+            <div data-part="item" data-part-item="" role="option" aria-selected="false">
+              <span data-part="label" data-part-label=""
+                ><span data-part="flag" data-part-flag=""
+                  ><svg
+                    aria-hidden="true"
+                    focusable="false"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 513 342"
+                  >
+                    <path fill="#D80027" d="M0 0h513v342H0z" />
+                    <path d="M0 0h513v114H0z" />
+                    <path fill="#FFDA44" d="M0 228h513v114H0z" /></svg></span
+                ><span data-part="option-name" data-part-option-name="">Germany</span
+                ><span data-part="option-dial" data-part-option-dial="">+49</span></span
+              >
+              <span data-part="indicator" data-part-indicator=""
+                ><span
+                  data-ui="icon"
+                  data-ui-icon=""
+                  data-part="root"
+                  data-part-root=""
+                  aria-hidden="true"
+                  ><svg data-part="glyph" data-part-glyph="" data-glyph="check"></svg></span
+              ></span>
+            </div>
+            <div data-part="item" data-part-item="" role="option" aria-selected="false">
+              <span data-part="label" data-part-label=""
+                ><span data-part="flag" data-part-flag=""
+                  ><svg
+                    aria-hidden="true"
+                    focusable="false"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 513 342"
+                  >
+                    <path fill="#FFF" d="M0 0h512v342H0z" />
+                    <circle fill="#D80027" cx="256.5" cy="171" r="96" /></svg></span
+                ><span data-part="option-name" data-part-option-name="">Japan</span
+                ><span data-part="option-dial" data-part-option-dial="">+81</span></span
+              >
+              <span data-part="indicator" data-part-indicator=""
+                ><span
+                  data-ui="icon"
+                  data-ui-icon=""
+                  data-part="root"
+                  data-part-root=""
+                  aria-hidden="true"
+                  ><svg data-part="glyph" data-part-glyph="" data-glyph="check"></svg></span
+              ></span>
+            </div>
+            <div data-part="item" data-part-item="" role="option" aria-selected="false">
+              <span data-part="label" data-part-label=""
+                ><span data-part="flag" data-part-flag=""
+                  ><svg
+                    aria-hidden="true"
+                    focusable="false"
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 513 342"
+                  >
+                    <g fill="#FFF">
+                      <path d="M0 0h513v341.3H0V0z" />
+                      <path
+                        d="M311.7 230 513 341.3v-31.5L369.3 230h-57.6zM200.3 111.3 0 0v31.5l143.7 79.8h56.6z"
+                      />
+                    </g>
+                    <g fill="#012169">
+                      <path
+                        d="M393.8 230 513 295.7V230H393.8zm-82.1 0L513 341.3v-31.5L369.3 230h-57.6zm146.9 111.3-147-81.7v81.7h147zM90.3 230 0 280.2V230h90.3zm110 14.2v97.2H25.5l174.8-97.2zM118.2 111.3 0 45.6v65.7h118.2zm82.1 0L0 0v31.5l143.7 79.8h56.6zM53.4 0l147 81.7V0h-147zM421.7 111.3 513 61.1v50.2h-91.3zm-110-14.2V0h174.9L311.7 97.1z"
+                      />
+                    </g>
+                    <g fill="#c8102e">
+                      <path d="M288 0h-64v138.7H0v64h224v138.7h64V202.7h224v-64H288V0z" />
+                      <path
+                        d="M311.7 230 513 341.3v-31.5L369.3 230h-57.6zM143.7 230 0 309.9v31.5L200.3 230h-56.6zM200.3 111.3 0 0v31.5l143.7 79.8h56.6zM368.3 111.3 513 31.5V0L311.7 111.3h56.6z"
+                      />
+                    </g></svg></span
+                ><span data-part="option-name" data-part-option-name=""
+                  >United Kingdom of Great Britain and Northern Ireland</span
+                ><span data-part="option-dial" data-part-option-dial="">+44</span></span
+              >
+              <span data-part="indicator" data-part-indicator=""
+                ><span
+                  data-ui="icon"
+                  data-ui-icon=""
+                  data-part="root"
+                  data-part-root=""
+                  aria-hidden="true"
+                  ><svg data-part="glyph" data-part-glyph="" data-glyph="check"></svg></span
+              ></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

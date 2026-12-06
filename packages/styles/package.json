@@ -189,6 +189,8 @@
     "./page-header/tokens.json": "./src/page-header/page-header.tokens.json",
     "./pagination/pagination.css": "./src/pagination/pagination.css",
     "./pagination/tokens.json": "./src/pagination/pagination.tokens.json",
+    "./phone-field/phone-field.css": "./src/phone-field/phone-field.css",
+    "./phone-field/tokens.json": "./src/phone-field/phone-field.tokens.json",
     "./picker-panel/picker-panel.css": "./src/picker-panel/picker-panel.css",
     "./picker-panel/tokens.json": "./src/picker-panel/picker-panel.tokens.json",
     "./popover/popover.css": "./src/popover/popover.css",

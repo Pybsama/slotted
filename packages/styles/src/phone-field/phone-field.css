@@ -1,0 +1,227 @@
+@layer slotted.components {
+  /**
+   * ── A phone number and its country ─────────────────────────────────────
+   *
+   * The frame, the input, the sizes and the variants are `text-field`'s, and
+   * the country list is `select`'s; this sheet draws only what the two do
+   * not: the country inside the button at the frame's start, and the flag and
+   * calling code on each row of the list. The root is a box around the frame
+   * so the two families keep their own selectors.
+   */
+  [data-ui-phone-field][data-part-root] {
+    display: block;
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  /**
+   * A number reads left to right in every script, and so does its calling
+   * code: in a right-to-left page the code keeps its order and only the
+   * frame's sides mirror, so the country still stands at the start. The input
+   * carries `dir="ltr"` in the markup, which also aligns its caret.
+   */
+  [data-ui-phone-field] [data-part-dial],
+  [data-ui-select] [data-part-option-dial] {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
+  /* The flag, the code and the arrow on one line, at the gap the frame uses between its parts. */
+  /* The calling code shares the typed number's baseline, which `text-field`
+     sets so the value's capitals stand in the middle of the frame: centered as
+     a box instead, the code sat 1 to 1.5 pixels below the number. The flag
+     stays centered on the code's line. */
+  [data-ui-phone-field] [data-ui-text-field] > [data-part-start]:has(> [data-ui-select]) {
+    align-self: baseline;
+  }
+
+  /**
+   * The country is a segment of the frame, not a control inside it: flush with
+   * the frame's start edge and as tall as its inside, the frame's own corners
+   * at the start, a hairline between it and the number. A whole select drawn
+   * in the frame showed its own transparent edge, stopped a pixel short of the
+   * frame, and drew a square ring inside a rounded one.
+   */
+  [data-ui-phone-field]
+    [data-ui-text-field][data-part-root]:has(> [data-part-start]:first-child > [data-ui-select]) {
+    padding-inline-start: 0;
+  }
+
+  [data-ui-phone-field]
+    [data-ui-text-field]
+    > [data-part-start]
+    > [data-ui-select][data-part-root] {
+    --_segment-radius: calc(
+      var(--slotted-text-field-radius, var(--slotted-control-radius, 4px)) -
+        var(--slotted-control-border-width, 1px)
+    );
+
+    border: 0;
+    border-end-start-radius: var(--_segment-radius);
+    border-inline-end: var(--slotted-control-border-width, 1px) solid
+      var(--slotted-phone-field-divider-color, var(--slotted-border-subtle, GrayText));
+    border-start-start-radius: var(--_segment-radius);
+    box-shadow: none;
+    min-block-size: calc(var(--_height) - 2 * var(--slotted-control-border-width, 1px));
+    outline: none;
+  }
+
+  /* Open, hovered or focused, the segment takes one tint and keeps its hairline. */
+  [data-ui-phone-field]
+    [data-ui-text-field]
+    > [data-part-start]
+    > [data-ui-select][data-part-root]:is([data-open], :has(> [data-part-trigger]:focus-visible)) {
+    background-color: var(
+      --slotted-select-plain-hover-background,
+      var(--slotted-tone-secondary-subtle-hover)
+    );
+    border-inline-end-color: var(
+      --slotted-phone-field-divider-color,
+      var(--slotted-border-subtle, GrayText)
+    );
+    box-shadow: none;
+    outline: none;
+  }
+
+  /* A disabled segment mutes its chevron with the code beside it; select leaves
+     the arrow at the muted ink, which read as the one live mark in the frame. */
+  [data-ui-phone-field]
+    [data-ui-select][data-part-root]:is([data-disabled], :has(> [data-part-trigger]:disabled))
+    > [data-part-arrow] {
+    color: var(--slotted-disabled-foreground, GrayText);
+  }
+
+  /* Keyboard focus on the country rings the whole frame, as focus on the number does. */
+  [data-ui-phone-field]
+    [data-ui-text-field][data-part-root]:has(
+      > [data-part-start] [data-part-trigger]:focus-visible
+    ) {
+    box-shadow: var(--slotted-control-shadow-focus-geometry, 0 1px 4px -1px)
+      var(--slotted-focus-ring-color, Highlight);
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-control-focus-ring-offset, var(--slotted-focus-ring-offset, 2px));
+  }
+
+  /* The number is written left to right on every page; on a right-to-left
+     page it is aligned to the right, beside the country at the frame's start. */
+  [data-ui-phone-field]:dir(rtl) [data-ui-text-field] > [data-part-input] {
+    text-align: right;
+  }
+
+  [data-ui-phone-field] [data-part-country] {
+    align-items: baseline;
+    display: inline-flex;
+    gap: var(--slotted-space-2, 0.25rem);
+    white-space: nowrap;
+  }
+
+  /**
+   * The flags are 3:2. Sized from the cap height of the text beside them
+   * rather than a pixel step, so a flag at `lg` grows with its code; a hairline
+   * inside the edge keeps a white field (Japan, Indonesia) apart from a light
+   * ground.
+   */
+  [data-ui-phone-field] [data-part-flag],
+  [data-ui-select] [data-part-label]:has(> [data-part-option-dial]) > [data-part-flag] {
+    aspect-ratio: 3 / 2;
+    block-size: var(--slotted-phone-field-flag-height, 0.75lh);
+    border-radius: var(--slotted-radius-xs, 2px);
+    box-shadow: inset 0 0 0 1px var(--slotted-border-subtle, rgb(0 0 0 / 0.12));
+    display: inline-block;
+    flex: none;
+    overflow: hidden;
+  }
+
+  [data-ui-phone-field] [data-part-country] > [data-part-flag] {
+    align-self: center;
+  }
+
+  /* In a list row the flag leads the label, centered on the name's line. */
+  [data-ui-select] [data-part-label]:has(> [data-part-option-dial]) > [data-part-flag] {
+    align-self: center;
+  }
+
+  [data-ui-phone-field] [data-part-flag] > svg,
+  [data-ui-select] [data-part-label]:has(> [data-part-option-dial]) > [data-part-flag] > svg {
+    block-size: 100%;
+    display: block;
+    inline-size: 100%;
+  }
+
+  /* Without a flag, the ISO code stands in its place in a box of one width for
+     every country, two capitals wide, so the code beside it does not move as
+     the country changes. */
+  [data-ui-phone-field] [data-part-flag]:not(:has(> svg)),
+  [data-ui-select]
+    [data-part-label]:has(> [data-part-option-dial])
+    > [data-part-flag]:not(:has(> svg)) {
+    align-items: center;
+    aspect-ratio: auto;
+    block-size: auto;
+    box-shadow: none;
+    color: var(--slotted-text-muted, GrayText);
+    display: inline-flex;
+    font-size: var(--slotted-font-size-xs, 0.6875rem);
+    font-weight: var(--slotted-font-weight-medium, 500);
+    inline-size: 2.5em;
+    justify-content: center;
+    letter-spacing: 0.02em;
+    overflow: visible;
+  }
+
+  [data-ui-phone-field] [data-part-dial] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /**
+   * A row of the list: the name gives way and truncates, the calling code
+   * keeps its width and ends on one vertical line with every other row's.
+   * The list overrides select's two-line clamp because a country's name and
+   * its code read as one line.
+   */
+  [data-ui-select] [data-part-item] > [data-part-label]:has(> [data-part-option-dial]) {
+    align-items: baseline;
+    display: flex;
+    gap: var(--slotted-space-3, 0.5rem);
+    white-space: nowrap;
+  }
+
+  /* Five attributes, past select's own rule for the trim (four, its :not
+     counting one); :has counts its own. A flex label is one line box tall, so select's cap trim
+     and the padding that pays it back are both withdrawn. */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-select]
+      [data-part-item][role='option']
+      > [data-part-label]:has(> [data-part-option-dial]) {
+      padding-block: 0;
+      text-box: normal;
+    }
+  }
+
+  [data-ui-select] [data-part-option-name] {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-ui-select] [data-part-option-dial] {
+    color: var(--slotted-text-muted, GrayText);
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  [data-ui-select] [data-part-item][data-current] [data-part-option-dial] {
+    color: inherit;
+  }
+
+  @media (forced-colors: active) {
+    [data-ui-phone-field] [data-part-flag],
+    [data-ui-select] [data-part-label]:has(> [data-part-option-dial]) > [data-part-flag] {
+      box-shadow: none;
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+  }
+}

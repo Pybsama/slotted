@@ -25,6 +25,10 @@ const BASELINED = [
 /** Families that style an `[data-part-input]` and do not draw one line of text in a frame. */
 const EXEMPT = new Map([
   ['otp-input', 'one character per cell, drawn by the cells rather than by the input'],
+  [
+    'phone-field',
+    'its input is `text-field`’s, placed by that sheet; the family only aligns the number in RTL',
+  ],
   ['prompt-composer', 'a `textarea`: its first line starts at the top'],
   ['rating', 'radio inputs under the symbols, never drawn'],
   ['slider', 'a range input, never text'],
