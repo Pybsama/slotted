@@ -132,6 +132,10 @@
       "types": "./dist/types/fullscreen/index.d.ts",
       "import": "./dist/fullscreen.js"
     },
+    "./mask": {
+      "types": "./dist/types/mask/index.d.ts",
+      "import": "./dist/mask.js"
+    },
     "./media-viewer": {
       "types": "./dist/types/media-viewer/index.d.ts",
       "import": "./dist/media-viewer.js"
@@ -369,7 +373,8 @@
     "vitest": "4.1.11"
   },
   "dependencies": {
-    "@floating-ui/dom": "1.8.0"
+    "@floating-ui/dom": "1.8.0",
+    "@maskito/core": "5.6.1"
   },
   "peerDependencies": {
     "echarts": "^6.1.0"

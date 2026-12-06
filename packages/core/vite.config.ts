@@ -32,6 +32,7 @@ export default defineConfig({
         focus: resolve(import.meta.dirname, 'src/focus/index.ts'),
         'floating-panel': resolve(import.meta.dirname, 'src/floating-panel/index.ts'),
         fullscreen: resolve(import.meta.dirname, 'src/fullscreen/index.ts'),
+        mask: resolve(import.meta.dirname, 'src/mask/index.ts'),
         'media-viewer': resolve(import.meta.dirname, 'src/media-viewer/index.ts'),
         highlight: resolve(import.meta.dirname, 'src/highlight/index.ts'),
         identity: resolve(import.meta.dirname, 'src/identity/index.ts'),
