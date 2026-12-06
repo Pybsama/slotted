@@ -30,17 +30,63 @@
   "fields": ["year", "month", "day"],
   "fieldOrder": "the locale's, from Intl.DateTimeFormat.formatToParts",
   "keyboard": [
-    { "key": "ArrowUp", "effect": "step", "by": 1, "wraps": "within the segment" },
-    { "key": "ArrowDown", "effect": "step", "by": -1, "wraps": "within the segment" },
-    { "key": "PageUp", "effect": "step", "by": "page" },
-    { "key": "PageDown", "effect": "step", "by": "-page" },
-    { "key": "Home", "effect": "bound", "edge": "min" },
-    { "key": "End", "effect": "bound", "edge": "max" },
-    { "key": "ArrowRight", "effect": "move", "to": "next segment in writing order" },
-    { "key": "ArrowLeft", "effect": "move", "to": "previous segment in writing order" },
-    { "key": "0-9", "effect": "type", "advances": "when no further digit fits" },
-    { "key": "Backspace", "effect": "clear", "scope": "segment" },
-    { "key": "Delete", "effect": "clear", "scope": "segment" }
+    {
+      "key": "ArrowUp",
+      "effect": "step",
+      "by": 1,
+      "wraps": "within the segment"
+    },
+    {
+      "key": "ArrowDown",
+      "effect": "step",
+      "by": -1,
+      "wraps": "within the segment"
+    },
+    {
+      "key": "PageUp",
+      "effect": "step",
+      "by": "page"
+    },
+    {
+      "key": "PageDown",
+      "effect": "step",
+      "by": "-page"
+    },
+    {
+      "key": "Home",
+      "effect": "bound",
+      "edge": "min"
+    },
+    {
+      "key": "End",
+      "effect": "bound",
+      "edge": "max"
+    },
+    {
+      "key": "ArrowRight",
+      "effect": "move",
+      "to": "next segment in writing order"
+    },
+    {
+      "key": "ArrowLeft",
+      "effect": "move",
+      "to": "previous segment in writing order"
+    },
+    {
+      "key": "0-9",
+      "effect": "type",
+      "advances": "when no further digit fits"
+    },
+    {
+      "key": "Backspace",
+      "effect": "clear",
+      "scope": "segment"
+    },
+    {
+      "key": "Delete",
+      "effect": "clear",
+      "scope": "segment"
+    }
   ],
   "pageStep": {
     "day": 5,
@@ -69,7 +115,11 @@
   },
   "placeholder": {
     "from": "Intl.DisplayNames dateTimeField",
-    "example": { "pt-BR": "dd/mm/aaaa", "en-US": "mm/dd/yyyy", "de-DE": "tt.mm.jjjj" }
+    "example": {
+      "pt-BR": "dd/mm/aaaa",
+      "en-US": "mm/dd/yyyy",
+      "de-DE": "tt.mm.jjjj"
+    }
   },
   "range": {
     "min": "min",
@@ -79,7 +129,8 @@
   "axes": {
     "size": ["sm", "md", "lg"],
     "variant": ["outline", "subtle", "plain"],
-    "calendar": ["gregory"]
+    "calendar": ["gregory"],
+    "granularity": ["day", "week", "month", "quarter", "year"]
   },
   "resolution": {
     "size": ["prop", "field", "defaults", "md"],
@@ -93,7 +144,17 @@
   "provides": {
     "dateFieldDefaults": ["calendar", "firstDayOfWeek", "size", "timeZone", "variant", "yearPivot"]
   },
-  "messages": ["clear", "day", "month", "year"],
+  "messages": [
+    "clear",
+    "day",
+    "month",
+    "year",
+    "week",
+    "quarter",
+    "weekPattern",
+    "quarterPattern",
+    "weekDescription"
+  ],
   "imperative": ["focus", "clear"],
   "stateAttributes": {
     "disabled": "data-disabled",
@@ -125,7 +186,8 @@
         "variant": "outline",
         "calendar": "gregory",
         "clearable": false,
-        "yearPivot": 20
+        "yearPivot": 20,
+        "granularity": "day"
       },
       "capabilities": [
         "value",
@@ -158,6 +220,7 @@
       "sizes",
       "variants",
       "range",
+      "periods",
       "states",
       "clear",
       "adornments",

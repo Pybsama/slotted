@@ -139,13 +139,14 @@
   "axes": {
     "months": ["1", "2", "3"],
     "selectionMode": ["single", "range", "multiple"],
-    "view": ["day", "month", "year"],
+    "view": ["day", "month", "quarter", "year"],
     "calendar": ["gregory"],
     "weekNumbers": ["off", "on"],
     "fixedWeeks": ["off", "on"],
     "outsideDays": ["shown", "selectable", "hidden"],
     "dayAlign": ["center", "start"],
-    "todayMark": ["dot", "disc"]
+    "todayMark": ["dot", "disc"],
+    "granularity": ["day", "week", "month", "quarter", "year"]
   },
   "resolution": {
     "months": ["prop", "defaults", "1"],
@@ -183,7 +184,10 @@
     "previousYears",
     "markCount",
     "marked",
-    "chooseWeek"
+    "chooseWeek",
+    "weekDescription",
+    "quarter",
+    "quarterName"
   ],
   "marks": "marks, keyed by ISO date, draws a mark part inside that day: a dot in the row today's dot reserves, in the mark's tone (accent, info, success, warning, danger; the day's ink when chosen), and a visually hidden ', N items' (markCount) or ', has items' (marked) after the number, so the day's accessible name says it. It composes with every selection mode, min, max and outsideDays; a hidden outside day draws none",
   "imperative": ["focus", "focusDate"],
@@ -310,6 +314,7 @@
       "selection",
       "range",
       "views",
+      "periods",
       "months",
       "locale",
       "range-bounds",

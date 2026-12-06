@@ -9,7 +9,7 @@
   "controlPart": "control",
   "rootRole": null,
   "contentRole": "dialog",
-  "valueType": "PlainDate | null",
+  "valueType": "PlainDate | PlainYearWeek | PlainYearMonth | PlainYearQuarter | number | null",
   "composes": ["date-field", "calendar", "picker-panel"],
   "core": [
     "@slotted/core/date",
@@ -64,7 +64,8 @@
     "variant": ["outline", "subtle", "plain"],
     "placement": ["bottom-start", "bottom", "bottom-end", "top-start", "top", "top-end"],
     "calendar": ["gregory"],
-    "confirm": ["on", "off"]
+    "confirm": ["on", "off"],
+    "granularity": ["day", "week", "month", "quarter", "year"]
   },
   "resolution": {
     "size": ["prop", "field", "defaults", "md"],
@@ -162,6 +163,7 @@
       "presets",
       "range-and-set",
       "month",
+      "periods",
       "confirm",
       "range-bounds",
       "unavailable",

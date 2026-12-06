@@ -183,3 +183,17 @@ test('names the deferred calendar system as an axis rather than as a silence', (
 test('reads the arithmetic from the one place that owns it', () => {
   assert.ok(contract.core.includes('@slotted/core/date'));
 });
+
+/**
+ * A field may hold a period instead of a day: its first day is the value, and
+ * the segments are the period's own — a week and its week-numbering year, a
+ * quarter and its year, a month and its year, or a year alone.
+ */
+test('holds a day, a week, a month, a quarter or a year', () => {
+  assert.deepEqual(contract.axes.granularity, ['day', 'week', 'month', 'quarter', 'year']);
+  assert.equal(member.defaults.granularity, 'day');
+  for (const key of ['week', 'quarter', 'weekPattern', 'quarterPattern', 'weekDescription']) {
+    assert.ok(contract.messages.includes(key), key);
+  }
+  assert.ok(contract.scenarios.dateField.includes('periods'));
+});

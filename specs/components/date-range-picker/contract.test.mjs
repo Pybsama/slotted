@@ -225,3 +225,17 @@ test('is a bottom sheet on a phone by default, and an application keeps it ancho
   assert.match(contract.presentation.configuration, /DateRangePickerDefaultsProvider/);
   assert.match(contract.presentation.configuration, /provideDateRangePickerDefaults/);
 });
+
+/**
+ * A run of periods: weeks, months, quarters or years, each end its own value,
+ * the length counted in the period, and the calendar opened on the grid that
+ * chooses it. Underneath, the start is its period's first day and the end its
+ * period's last.
+ */
+test('runs over days, weeks, months, quarters or years', () => {
+  assert.deepEqual(contract.axes.granularity, ['day', 'week', 'month', 'quarter', 'year']);
+  for (const count of ['weeks', 'months', 'quarters', 'years']) {
+    assert.ok(contract.messages.includes(`${count}.length`), count);
+  }
+  assert.ok(contract.scenarios.dateRangePicker.includes('periods'));
+});

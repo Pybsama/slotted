@@ -186,3 +186,17 @@ test('reflows by proportion, and withdraws no part of the month', () => {
 test('holds a six-row grid available, so a popup does not resize under the pointer', () => {
   assert.deepEqual(contract.axes.fixedWeeks, ['off', 'on']);
 });
+
+/**
+ * What a choice is: a day, or a period drawn in the grid that holds it — a
+ * week as a band over the days, a month or a quarter as a cell of its year, a
+ * year as a cell of its page. The value is always the period's first day.
+ */
+test('chooses a day, a week, a month, a quarter or a year', () => {
+  assert.deepEqual(contract.axes.granularity, ['day', 'week', 'month', 'quarter', 'year']);
+  assert.deepEqual(contract.axes.view, ['day', 'month', 'quarter', 'year']);
+  for (const key of ['weekDescription', 'quarter', 'quarterName']) {
+    assert.ok(contract.messages.includes(key), key);
+  }
+  assert.ok(contract.scenarios.calendar.includes('periods'));
+});

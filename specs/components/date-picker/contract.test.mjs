@@ -140,3 +140,18 @@ test('is a bottom sheet on a phone by default, and an application keeps it ancho
   assert.match(contract.presentation.configuration, /DatePickerDefaultsProvider/);
   assert.match(contract.presentation.configuration, /provideDatePickerDefaults/);
 });
+
+/**
+ * A period is its own value: a week, a month and a quarter are held as
+ * `PlainYearWeek`, `PlainYearMonth` and `PlainYearQuarter`, and a year as a
+ * number. The field and the calendar below the picker hold the period's first
+ * day, and the conversion is the picker's, at its one boundary.
+ */
+test('holds a day, a week, a month, a quarter or a year as its own value', () => {
+  assert.deepEqual(contract.axes.granularity, ['day', 'week', 'month', 'quarter', 'year']);
+  assert.equal(
+    contract.valueType,
+    'PlainDate | PlainYearWeek | PlainYearMonth | PlainYearQuarter | number | null',
+  );
+  assert.ok(contract.scenarios.datePicker.includes('periods'));
+});
