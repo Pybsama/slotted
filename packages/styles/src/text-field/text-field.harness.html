@@ -1141,3 +1141,18 @@
     </div>
   </div>
 </section>
+
+<!-- A mask's guide. In a page the script in `@slotted/core/mask` measures the input's box and writes these four offsets; this framework-free page has no script, so they are written inline as the box the input takes in a frame with no adornment: the frame's inline padding on each side, its full height. -->
+<section data-scene="mask">
+  <div data-ui="stack" data-part="root" data-gap="6">
+    <div data-ui="text-field" data-part="root" data-size="md" data-variant="outline" data-mono>
+      <input data-part="input" inputmode="numeric" value="529.98" aria-label="CPF" />
+      <span data-part="guide" aria-hidden="true" style="left: 13px; right: 13px; top: 0; bottom: 0"
+        ><span data-typed>529.98</span>_.___-__</span
+      >
+    </div>
+    <div data-ui="text-field" data-part="root" data-size="md" data-variant="outline" data-mono>
+      <input data-part="input" inputmode="numeric" value="529.982.247-25" aria-label="CPF" />
+    </div>
+  </div>
+</section>

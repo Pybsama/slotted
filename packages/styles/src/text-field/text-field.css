@@ -221,6 +221,43 @@
   }
 
   /**
+   * The mask's guide. The script that draws it lays it over the input's own
+   * box, measured, so an adornment before the input never shifts it and its
+   * glyphs fall on the input's: the same font, the typed characters painted
+   * in no colour so they hold their width. Hidden from assistive technology in
+   * the markup, and it takes no pointer, so a press reaches the input under it.
+   */
+  [data-ui-text-field][data-part-root]:has(> [data-part-guide]) {
+    position: relative;
+  }
+
+  [data-ui-text-field] > [data-part-guide] {
+    align-items: center;
+    box-sizing: border-box;
+    color: var(--slotted-text-field-guide-color, var(--slotted-text-muted, GrayText));
+    display: flex;
+    font: inherit;
+    letter-spacing: inherit;
+    overflow: hidden;
+    pointer-events: none;
+    position: absolute;
+    white-space: pre;
+  }
+
+  [data-ui-text-field] > [data-part-guide][hidden] {
+    display: none;
+  }
+
+  [data-ui-text-field] > [data-part-guide] > [data-typed] {
+    color: transparent;
+  }
+
+  /* Where the guide shows, it is the hint; the placeholder would draw over it. */
+  [data-ui-text-field]:has(> [data-part-guide]:not([hidden])) > [data-part-input]::placeholder {
+    color: transparent;
+  }
+
+  /**
    * The family draws its own clear button, so the one WebKit adds to a
    * `type="search"` control would be the second. The native decorations are
    * withdrawn rather than left to overlap.

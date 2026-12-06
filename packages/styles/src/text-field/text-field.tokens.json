@@ -64,6 +64,7 @@
   "--slotted-text-field-disabled-background",
   "--slotted-text-field-disabled-border-color",
   "--slotted-text-field-disabled-color",
+  "--slotted-text-field-guide-color",
   "--slotted-text-field-hover-border-color",
   "--slotted-text-field-icon-size-min",
   "--slotted-text-field-invalid-border-color",
