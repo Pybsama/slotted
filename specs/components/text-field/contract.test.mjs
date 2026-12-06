@@ -40,6 +40,7 @@ test('draws a frame holding the control, its adornments and its buttons', () => 
     'clear',
     'copy',
     'reveal',
+    'guide',
   ]);
   assert.equal(member.nativeElement, 'input');
   assert.equal(contract.controlPart, 'input');
@@ -244,5 +245,29 @@ test('declares one scenario per demonstration the reference page owes', () => {
     'content',
     'composition',
     'keyboard',
+    'mask',
   ]);
+});
+
+/**
+ * Maskito, Taiga's engine, holds the caret, the paste, the deletion in the
+ * middle, the IME composition and the undo history; the presets and their
+ * check digits are the library's own. A model keeps the characters without
+ * their separators unless it asks for the value as it reads, and the guide
+ * is drawn beside the control, hidden from assistive technology, so the
+ * mask never changes what a screen reader announces as the user types.
+ */
+test('holds a typed value to a mask, with an optional guide and a raw model', () => {
+  assert.ok(member.capabilities.includes('mask'));
+  assert.equal(member.defaults.maskValue, 'raw');
+  assert.equal(member.defaults.maskGuide, false);
+  assert.deepEqual(contract.mask, {
+    module: '@slotted/core/mask',
+    engine: '@maskito/core',
+    value: ['raw', 'formatted'],
+    guide: { part: 'guide', hidden: 'aria-hidden', shows: 'focus or value' },
+    defaultsFromMask: ['inputMode', 'autocomplete'],
+    presets: ['cpf', 'cnpj', 'cpf-cnpj', 'cep', 'plate', 'phone-br', 'card', 'iban'],
+    validators: ['isValidCpf', 'isValidCnpj', 'isValidLuhn', 'isValidIban'],
+  });
 });

@@ -303,6 +303,13 @@ export const KNOWN_CAPABILITIES = [
   'required',
   'readOnly',
   'wiring',
+  /**
+   * A pattern the typed value is held to: the slots, the separators, the case
+   * and the keyboard a touch screen opens. It is not mutable: the pattern is
+   * configuration, and the value it shapes is `value`'s state. `text-field`
+   * put the word in this vocabulary.
+   */
+  'mask',
   'focusable',
   'decorative',
   'underline',

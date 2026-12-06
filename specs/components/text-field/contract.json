@@ -97,6 +97,19 @@
     "glyph": "caps-lock",
     "announces": "capsLock"
   },
+  "mask": {
+    "module": "@slotted/core/mask",
+    "engine": "@maskito/core",
+    "value": ["raw", "formatted"],
+    "guide": {
+      "part": "guide",
+      "hidden": "aria-hidden",
+      "shows": "focus or value"
+    },
+    "defaultsFromMask": ["inputMode", "autocomplete"],
+    "presets": ["cpf", "cnpj", "cpf-cnpj", "cep", "plate", "phone-br", "card", "iban"],
+    "validators": ["isValidCpf", "isValidCnpj", "isValidLuhn", "isValidIban"]
+  },
   "literals": {
     "--slotted-text-field-action-size": "The two buttons inside the frame are square and sized from the control's own glyph scale plus its gap, which is arithmetic over tokens rather than a literal; the floor under it is --slotted-target-min, which the theme owns. On a coarse pointer each box reaches --slotted-target-comfortable in the block axis by a padding its ground does not paint, given back as a negative margin, and the input spans the frame's border box, so the control is the frame's height."
   },
@@ -111,7 +124,9 @@
         "revealable": false,
         "showCount": false,
         "copyable": false,
-        "loading": false
+        "loading": false,
+        "maskValue": "raw",
+        "maskGuide": false
       },
       "capabilities": [
         "value",
@@ -124,7 +139,8 @@
         "required",
         "readOnly",
         "wiring",
-        "loading"
+        "loading",
+        "mask"
       ],
       "states": [
         "default",
@@ -147,7 +163,8 @@
         "caps-lock",
         "clear",
         "copy",
-        "reveal"
+        "reveal",
+        "guide"
       ]
     }
   },
@@ -167,7 +184,8 @@
       "types",
       "content",
       "composition",
-      "keyboard"
+      "keyboard",
+      "mask"
     ]
   }
 }
