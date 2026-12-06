@@ -1,0 +1,50 @@
+---
+title: Scroll Wheel
+description: Draws columns of options that scroll and snap, the option on the center line chosen.
+---
+
+<Example name="time-12" />
+
+<Installation />
+
+## A time in hours and minutes
+
+`ScrollWheel` in React and `slScrollWheel` in Angular group the columns and draw the band of the center line behind them. Each `ScrollWheelColumn` is a spinbutton with its own `value`, `defaultValue` and change event. The column scrolls with the platform's own inertia and `scroll-snap`, and the value commits when the scroll settles, so the caption below changes once per gesture, not once per row. `loop` wraps the minutes from 59 to 00 with no visible end.
+
+<Example name="time-24" />
+
+## A twelve-hour time
+
+Columns of different widths share one band, and a `ScrollWheelSeparator` sits on it between them. A column with a `name` posts its value with the form around the wheel, and a form reset returns it to its first value.
+
+<Example name="time-12" />
+
+## A date
+
+A month, a day and a year are three columns. The days a month does not have stay drawn, struck through, and the wheel steps over them; the example moves the day to the last day of the month when the month changes, so the held day always exists.
+
+<Example name="date" />
+
+## Options that are taken
+
+An option with `disabled` is drawn and skipped: a key steps over it, a press on it does nothing, and a scroll that settles on it moves on to the nearest enabled option.
+
+<Example name="disabled-options" />
+
+## A drum
+
+`perspective` turns each row on a cylinder by its distance from the center line while the column moves. The rows keep their boxes, so the turn costs no layout.
+
+<Example name="perspective" />
+
+## Sizes
+
+A row is the control height of its size, so a wheel under a field reads as the same step. On a touch screen a row is never shorter than a finger target. `rows` sets how many rows stand in view; it is odd, so one row stands on the center line.
+
+<Example name="sizes" />
+
+## In a bottom sheet
+
+A wheel inside a sheet scrolls without dragging the sheet: the column contains its own overscroll. The sheet holds a draft and applies it on confirmation, so a scroll never changes the saved time.
+
+<Example name="in-a-sheet" />
