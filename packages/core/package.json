@@ -148,6 +148,10 @@
       "types": "./dist/types/rolling-number/index.d.ts",
       "import": "./dist/rolling-number.js"
     },
+    "./scroll-wheel": {
+      "types": "./dist/types/scroll-wheel/index.d.ts",
+      "import": "./dist/scroll-wheel.js"
+    },
     "./selector-key": {
       "types": "./dist/types/selector-key/index.d.ts",
       "import": "./dist/selector-key.js"
