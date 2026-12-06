@@ -1,14 +1,19 @@
 import {
   addDays,
+  compareDate,
   createDateFormat,
+  dateSetChange,
   isDateInRange,
   isPlainDate,
+  isSameDate,
   periodDays,
   periodText,
   periodValueOf,
   presetValue,
   todayIn,
+  toISODate,
   weekRulesOf,
+  withinLimit,
 } from '@slotted/core/date';
 import type {
   DateGranularity,
@@ -17,6 +22,7 @@ import type {
   PlainDate,
   PlainYearMonth,
 } from '@slotted/core/date';
+import { getLiveAnnouncer } from '@slotted/core/live-announcer';
 import { createControllable } from '@slotted/core/state';
 import type { ChangeReason, ChangeRequest } from '@slotted/core/state';
 import {
@@ -29,6 +35,8 @@ import {
   effect,
   ElementRef,
   forwardRef,
+  afterNextRender,
+  Injector,
   inject,
   input,
   numberAttribute,
@@ -60,7 +68,7 @@ import {
   SlCalendar,
 } from '@slotted/angular/calendar';
 import type { CalendarSelectionMode, CalendarValue, CalendarView } from '@slotted/angular/calendar';
-import { SlDateField, SlDateFieldEnd } from '@slotted/angular/date-field';
+import { SlDateField, SlDateFieldEnd, SlDateFieldStart } from '@slotted/angular/date-field';
 import { SlField } from '@slotted/angular/field';
 import {
   isOpenChord,
@@ -77,6 +85,7 @@ import {
   SlPickerTrigger,
 } from '@slotted/angular/picker-panel';
 import type { PickerPresetView } from '@slotted/angular/picker-panel';
+import { SlDatePickerChips } from './date-picker-chips';
 
 import { SlDatePickerFooter } from './date-picker-parts';
 import { dateHead, dateResult, isRefusedDate, isWholeDate, monthsOf } from './date-panel';
@@ -123,6 +132,8 @@ import type {
     SlCalendar,
     SlDateField,
     SlDateFieldEnd,
+    SlDateFieldStart,
+    SlDatePickerChips,
     SlPickerBody,
     SlPickerFooter,
     SlPickerHead,
@@ -134,41 +145,59 @@ import type {
     SlPickerTrigger,
   ],
   template: `<div data-part="control" data-part-control="" (keydown)="onControlKeyDown($event)">
-      <div
-        slDateField
-        #field="slDateField"
-        [locale]="resolvedLocale()"
-        [timeZone]="resolvedTimeZone()"
-        [firstDayOfWeek]="firstDayOfWeek()"
-        [yearPivot]="yearPivot()"
-        [calendar]="resolvedCalendar()"
-        [size]="resolvedSize()"
-        [variant]="resolvedVariant()"
-        [min]="minDay()"
-        [max]="maxDay()"
-        [granularity]="granularity()"
-        [isDateUnavailable]="isDateUnavailable()"
-        [clearable]="clears()"
-        [name]="name()"
-        [disabled]="resolvedDisabled()"
-        [readOnly]="readOnly()"
-        [invalid]="invalid()"
-        [required]="required()"
-        [value]="singleValue()"
-        (valueChange)="onFieldValue($event)"
-        (focusout)="onControlFocusOut($event)"
-      >
-        <span slDateFieldEnd>
-          <button
-            #trigger
-            slPickerTrigger
-            glyph="calendar"
-            [disabled]="!editable()"
-            [label]="triggerLabel()"
-            [layer]="layer"
-          ></button>
-        </span>
-      </div>
+      <!-- A set draws the field again, empty, after each date typed into it. -->
+      @for (round of [entry()]; track round) {
+        <div
+          slDateField
+          #field="slDateField"
+          [locale]="resolvedLocale()"
+          [timeZone]="resolvedTimeZone()"
+          [firstDayOfWeek]="firstDayOfWeek()"
+          [yearPivot]="yearPivot()"
+          [calendar]="resolvedCalendar()"
+          [size]="resolvedSize()"
+          [variant]="resolvedVariant()"
+          [min]="minDay()"
+          [max]="maxDay()"
+          [granularity]="granularity()"
+          [isDateUnavailable]="isDateUnavailable()"
+          [clearable]="clears() && !multiple()"
+          [name]="multiple() ? undefined : name()"
+          [disabled]="resolvedDisabled()"
+          [readOnly]="readOnly()"
+          [invalid]="invalid()"
+          [required]="required()"
+          [value]="singleValue()"
+          (valueChange)="onFieldValue($event)"
+          (focusout)="onControlFocusOut($event)"
+        >
+          @if (chipDates().length > 0) {
+            <span
+              slDateFieldStart
+              slDatePickerChips
+              [dates]="chipDates()"
+              [disabled]="!editable()"
+              [locale]="resolvedLocale()"
+              [removeLabel]="removeLabel"
+              [today]="currentToday()"
+              (removed)="removeDate($event.date, $event.event)"
+            ></span>
+          }
+          <span slDateFieldEnd>
+            <button
+              #trigger
+              slPickerTrigger
+              glyph="calendar"
+              [disabled]="!editable()"
+              [label]="triggerLabel()"
+              [layer]="layer"
+            ></button>
+          </span>
+        </div>
+      }
+      @for (iso of chipIso(); track iso) {
+        <input type="hidden" [attr.name]="name() ?? null" [value]="iso" />
+      }
     </div>
 
     @if (layer.mounted()) {
@@ -194,10 +223,10 @@ import type {
 
           <div
             slPickerHead
-            [empty]="head().empty"
+            [empty]="limitedHead().empty"
             [invalid]="refused()"
-            [meta]="head().meta"
-            [value]="head().value"
+            [meta]="limitedHead().meta"
+            [value]="limitedHead().value"
           >
             @if (editable() && single() && period() === 'day') {
               <button
@@ -310,6 +339,14 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
   readonly isDateUnavailable = input<((date: PlainDate) => boolean) | undefined>(undefined);
 
   readonly selectionMode = input<CalendarSelectionMode>('single');
+  /**
+   * The most dates a set holds, with `selectionMode="multiple"`. A press, a
+   * typed date or a shortcut past it is refused, and the head says so.
+   */
+  readonly maxValues = input<number | undefined, unknown>(undefined, {
+    transform: (value) =>
+      value === undefined || value === null ? undefined : numberAttribute(value),
+  });
   readonly months = input<number | undefined, unknown>(undefined, {
     transform: (value) =>
       value === undefined || value === null ? undefined : numberAttribute(value),
@@ -551,6 +588,15 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
   });
 
   protected readonly single = computed(() => this.selectionMode() === 'single');
+  protected readonly multiple = computed(() => this.selectionMode() === 'multiple');
+  /** Bumped after a date typed into a set's field, so the field is drawn again, empty. */
+  protected readonly entry = signal(0);
+  protected readonly chipDates = computed(() => (this.multiple() ? asDates(this.held()) : []));
+  protected readonly chipIso = computed(() => this.chipDates().map(toISODate));
+  /** A chip's remove control is named with the chip's own words: "Remove Dec 4". */
+  protected readonly removeLabel = (label: string) => this.t('remove', { date: label });
+  private readonly limit = computed(() => (this.multiple() ? this.maxValues() : undefined));
+  private readonly injector = inject(Injector);
   protected readonly resolvedConfirm = computed(
     () => this.confirm() ?? this.defaults.confirm ?? !this.single(),
   );
@@ -580,6 +626,17 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
 
   protected readonly refused = computed(() => isRefusedDate(this.draft(), this.rules()));
   protected readonly head = computed(() => dateHead(this.draft(), this.dateWords()));
+  /** The head of a set with a limit reads how many of how many, and says when it is full. */
+  protected readonly limitedHead = computed(() => {
+    const base = this.head();
+    const limit = this.limit();
+    const count = asDates(this.draft()).length;
+    if (limit === undefined || count === 0) return base;
+
+    const meta = count >= limit ? this.t('limitReached') : base.meta;
+
+    return { ...base, meta, value: this.t('ofLimit', { count, limit }) };
+  });
   protected readonly selectedMonths = computed(() => monthsOf(this.draft()));
 
   protected readonly shownPage = computed(
@@ -609,7 +666,8 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
       const value = this.toDay(presetValue(preset as PickerPreset<CalendarValue | PeriodValue>));
 
       return {
-        disabled: isRefusedDate(value, this.rules()),
+        disabled:
+          isRefusedDate(value, this.rules()) || !withinLimit(asDates(value).length, this.limit()),
         label: preset.label,
         press: (event) => this.choose(value, event),
         result: dateResult(value, this.dateWords()),
@@ -718,12 +776,42 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
     reason: ChangeReason;
     source?: unknown;
   }) {
-    this.commit(request.value, request.reason, request.source);
+    if (this.multiple()) this.addTyped(request.value, request.source);
+    else this.commit(request.value, request.reason, request.source);
+  }
+
+  /** A chip takes its date out of the set, and focus goes back to the field. */
+  protected removeDate(date: PlainDate, source: Event) {
+    const next = asDates(this.held()).filter((other) => !isSameDate(other, date));
+    this.commit(next, 'pointer', source);
+    this.field?.focus();
+  }
+
+  /** A date the field completed joins the set, and the field empties for the next. */
+  private addTyped(date: PlainDate | null, source: unknown) {
+    if (date === null || isRefusedDate(date, this.rules())) return;
+
+    const dates = asDates(this.held());
+    if (!dates.some((other) => isSameDate(other, date))) {
+      this.commit([...dates, date].sort(compareDate), 'keyboard', source);
+    }
+
+    this.entry.update((round) => round + 1);
+    afterNextRender(() => this.field?.focus(), { injector: this.injector });
+  }
+
+  private announce(message: string) {
+    getLiveAnnouncer(this.element.ownerDocument).announce(message);
   }
 
   /* Without a draft to confirm, what a press completes is written: one date and
      a whole run close the panel, and a set stays open for the next press. */
   protected take({ reason, source, value }: ChangeRequest<CalendarValue>) {
+    if (!withinLimit(asDates(value).length, this.limit())) {
+      this.announce(this.t('limitReached'));
+      return;
+    }
+
     this.draft.set(value);
     if (this.resolvedConfirm() || (isRange(value) && !isWholeDate(value))) return;
     if (this.selectionMode() === 'multiple') this.commit(value, reason, source);
@@ -785,6 +873,12 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
   }
 
   private commit(next: CalendarValue, reason: ChangeReason, source: unknown) {
+    const before = asDates(this.held());
+    if (this.multiple() && !withinLimit(asDates(next).length, this.limit())) {
+      this.announce(this.t('limitReached'));
+      return;
+    }
+
     let cancelled = false;
     const state = createControllable<CalendarValue>({
       controlled: this.value() === undefined ? undefined : this.held(),
@@ -808,6 +902,20 @@ export class SlDatePicker<V extends CalendarValue | PeriodValue = CalendarValue>
     if (cancelled) return;
     if (this.value() === undefined) this.ownValue.set(next);
     this.onChangeFn(this.outward(next));
+    if (this.multiple()) this.announceChange(before, asDates(next));
+  }
+
+  /** A set says the one date that joined or left it, with the count after it. */
+  private announceChange(before: readonly PlainDate[], after: readonly PlainDate[]) {
+    const { added, removed } = dateSetChange(before, after);
+    if (added.length + removed.length !== 1) return;
+
+    const key = added.length === 1 ? 'added' : 'removed';
+    const date = added[0] ?? removed[0];
+    if (date === undefined) return;
+
+    const format = createDateFormat({ locale: this.resolvedLocale() });
+    this.announce(this.t(key, { count: after.length, date: format.describe(date) }));
   }
 }
 

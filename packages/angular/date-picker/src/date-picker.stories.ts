@@ -1,5 +1,12 @@
 import { signal } from '@angular/core';
-import { plainDate, plainYearMonth, plainYearQuarter, plainYearWeek } from '@slotted/core/date';
+import {
+  addDays,
+  dayOfWeek,
+  plainDate,
+  plainYearMonth,
+  plainYearQuarter,
+  plainYearWeek,
+} from '@slotted/core/date';
 import type { PlainDate } from '@slotted/core/date';
 import type { CalendarValue } from '@slotted/angular/calendar';
 import { bindScenes, createReferencePage, scenario } from '@slotted/storybook-workbench';
@@ -17,7 +24,15 @@ interface DatePickerStoryArgs {
   variant: DatePickerVariant;
 }
 
+const LEAVE = [plainDate(2026, 12, 21), plainDate(2026, 12, 22), plainDate(2026, 12, 23)];
+
 const props = () => ({
+  full: [...LEAVE, plainDate(2026, 12, 28), plainDate(2026, 12, 29)],
+  leave: LEAVE,
+  /* Thirty weekdays from December 1, 2026: more than a field holds. */
+  rota: Array.from({ length: 42 }, (_, index) => addDays(plainDate(2026, 12, 1), index))
+    .filter((date) => dayOfWeek(date) % 6 !== 0)
+    .slice(0, 30),
   date: signal<CalendarValue>(plainDate(2026, 11, 30)),
   december: plainYearMonth(2026, 12),
   december1: plainDate(2026, 12, 1),
@@ -39,6 +54,7 @@ const referenceScenes = (): readonly ReferenceScene[] =>
     playground: Playground,
     presets: Presets,
     'range-and-set': RangeAndSet,
+    multiple: Multiple,
     month: Month,
     periods: Periods,
     confirm: Confirm,
@@ -131,6 +147,31 @@ export const RangeAndSet: Story = {
           'A set',
           'Every press adds a date, or takes it out.',
           `<div slDatePicker selectionMode="multiple"></div>`,
+        ),
+    ),
+  }),
+};
+
+export const Multiple: Story = {
+  parameters: scenario('multiple'),
+  render: () => ({
+    props: props(),
+    template: grid(
+      1,
+      scene(
+        'Three days of leave',
+        'Each date a chip; type a date to add one.',
+        `<div slDatePicker selectionMode="multiple" [defaultValue]="leave"></div>`,
+      ) +
+        scene(
+          'A month of shifts',
+          'Thirty dates: the ones that do not fit are +N.',
+          `<div slDatePicker selectionMode="multiple" [defaultValue]="rota"></div>`,
+        ) +
+        scene(
+          'At the limit',
+          'maxValues 5: the head reads 5 of 5 days.',
+          `<div slDatePicker selectionMode="multiple" [defaultValue]="full" [maxValues]="5"></div>`,
         ),
     ),
   }),

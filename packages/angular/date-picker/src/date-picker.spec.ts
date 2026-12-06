@@ -27,6 +27,8 @@ class Host {
   readonly held = signal<PlainDate | null>(NINTH);
   readonly control = new FormControl<PlainDate | null>(null);
   readonly ninth = NINTH;
+  readonly leave = [plainDate(2026, 12, 15), plainDate(2026, 12, 16), plainDate(2027, 1, 4)];
+  readonly decSixth = plainDate(2026, 12, 6);
   readonly january = plainDate(2026, 1, 1);
   readonly values: (CalendarValue | PlainYearMonth | null)[] = [];
   readonly october = plainYearMonth(2026, 10);
@@ -105,8 +107,10 @@ describe('what it is made of', () => {
   });
 
   it('declares every part the contract names, and opens the shared panel', () => {
+    /* The chips of a set are the one part a single date does not draw. */
     const fixture = renderTemplate(
-      `<div slDatePicker defaultOpen locale="en-US" [defaultValue]="ninth"></div>`,
+      `<div slDatePicker defaultOpen locale="en-US" [defaultValue]="ninth"></div>
+       <div slDatePicker locale="en-US" selectionMode="multiple" [defaultValue]="[ninth]"></div>`,
     );
 
     for (const part of contract.members.datePicker.parts) {
@@ -868,5 +872,67 @@ describe('periods', () => {
     click(fixture, button(fixture, /^2027$/));
 
     expect(fixture.componentInstance.periods.at(-1)).toBe(2027);
+  });
+});
+
+describe('multiple', () => {
+  const day = (number: number) =>
+    [...document.querySelectorAll<HTMLElement>('[data-part="day"]')].find(
+      (element) => element.textContent?.trim() === String(number),
+    ) as HTMLElement;
+
+  it('draws the set as chips, the year named only off this year, and posts each date', () => {
+    const fixture = renderTemplate(
+      `<div slDatePicker locale="en-US" name="leave" selectionMode="multiple"
+         [defaultValue]="leave" [today]="decSixth"></div>`,
+    );
+
+    const element = fixture.nativeElement as HTMLElement;
+    const chips = [...element.querySelectorAll('[data-part="tags"] > :not([data-overflow])')];
+    const posted = [...element.querySelectorAll<HTMLInputElement>('input[name="leave"]')];
+
+    expect(chips.map((chip) => chip.textContent?.trim())).toEqual([
+      'Dec 15',
+      'Dec 16',
+      'Jan 4, 2027',
+    ]);
+    expect(posted.map((input) => input.value)).toEqual(['2026-12-15', '2026-12-16', '2027-01-04']);
+  });
+
+  it('takes a date out from its chip', () => {
+    const fixture = renderTemplate(
+      `<div slDatePicker locale="en-US" selectionMode="multiple"
+         [defaultValue]="leave" [today]="decSixth" (valueChange)="onValue($event)"></div>`,
+    );
+    const remove = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>(
+      '[aria-label="Remove Dec 16"]',
+    ) as HTMLButtonElement;
+
+    click(fixture, remove);
+
+    const host = fixture.componentInstance;
+    expect(host.values.at(-1)).toEqual([host.leave[0], host.leave[2]]);
+  });
+
+  it('refuses a press past the limit, says so in the head, and applies a removal', () => {
+    const fixture = renderTemplate(
+      `<div slDatePicker defaultOpen locale="en-US" selectionMode="multiple" [maxValues]="2"
+         [defaultValue]="leave.slice(0, 2)" [today]="decSixth" (valueChange)="onValue($event)"></div>`,
+    );
+    const host = fixture.componentInstance;
+
+    click(fixture, day(18));
+
+    expect(host.values).toEqual([]);
+    expect(document.body.textContent).toContain('2 of 2 days');
+    expect(document.body.textContent).toContain('Limit reached');
+
+    click(fixture, day(15));
+    const apply = [...document.querySelectorAll('button')].find(
+      (element) => element.textContent?.trim() === 'Apply',
+    ) as HTMLButtonElement;
+    click(fixture, apply);
+
+    expect(host.values.at(-1)).toEqual([host.leave[1]]);
   });
 });
