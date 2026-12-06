@@ -209,6 +209,8 @@
     "./result-state/tokens.json": "./src/result-state/result-state.tokens.json",
     "./rolling-number/rolling-number.css": "./src/rolling-number/rolling-number.css",
     "./rolling-number/tokens.json": "./src/rolling-number/rolling-number.tokens.json",
+    "./scroll-wheel/scroll-wheel.css": "./src/scroll-wheel/scroll-wheel.css",
+    "./scroll-wheel/tokens.json": "./src/scroll-wheel/scroll-wheel.tokens.json",
     "./saved-views/saved-views.css": "./src/saved-views/saved-views.css",
     "./saved-views/tokens.json": "./src/saved-views/saved-views.tokens.json",
     "./scroll-area/scroll-area.css": "./src/scroll-area/scroll-area.css",

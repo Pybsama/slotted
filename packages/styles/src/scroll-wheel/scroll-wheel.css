@@ -1,0 +1,196 @@
+@layer slotted.components {
+  /**
+   * The root lines the columns up beside one another and draws the band of
+   * the center line behind them. Its height is a whole number of rows, odd,
+   * so one row stands exactly on the center line.
+   *
+   * A row is the height of a control of the same size: a wheel under a field
+   * reads as the same step, and a row is always above the target minimum.
+   */
+  [data-ui-scroll-wheel][data-part-root] {
+    --_item: var(--slotted-scroll-wheel-item-size, var(--slotted-control-height-md, 34px));
+    --_rows: var(--slotted-scroll-wheel-rows, 5);
+    --_font-size: var(--slotted-control-font-size-md, 0.875rem);
+
+    align-items: stretch;
+    block-size: calc(var(--_item) * var(--_rows));
+    color: var(--slotted-scroll-wheel-color, var(--slotted-text, CanvasText));
+    display: inline-flex;
+    font-family: var(--slotted-control-font-family, system-ui, sans-serif);
+    font-size: var(--_font-size);
+    /* Digits that change under the band keep their width. */
+    font-variant-numeric: tabular-nums;
+    gap: var(--slotted-space-1, 0.125rem);
+    isolation: isolate;
+    justify-content: center;
+    padding-inline: var(--slotted-space-2, 0.25rem);
+    position: relative;
+  }
+
+  [data-ui-scroll-wheel][data-part-root][data-size='sm'] {
+    --_item: var(--slotted-scroll-wheel-item-size, var(--slotted-control-height-sm, 30px));
+    --_font-size: var(--slotted-control-font-size-sm, 0.8125rem);
+  }
+
+  [data-ui-scroll-wheel][data-part-root][data-size='lg'] {
+    --_item: var(--slotted-scroll-wheel-item-size, var(--slotted-control-height-lg, 38px));
+    --_font-size: var(--slotted-control-font-size-lg, 1rem);
+  }
+
+  /**
+   * The band of the center line. It stands behind the columns, so the option
+   * that is chosen is the one read over it, and it spans the whole root, so
+   * the separators sit on it too and the row reads as one value: 09 : 41.
+   */
+  [data-ui-scroll-wheel] > [data-part-indicator] {
+    background-color: var(
+      --slotted-scroll-wheel-indicator-background,
+      var(--slotted-tone-secondary-subtle-hover, ButtonFace)
+    );
+    block-size: var(--_item);
+    border-radius: var(--slotted-scroll-wheel-indicator-radius, var(--slotted-radius-md, 6px));
+    inset-block-start: calc(50% - var(--_item) / 2);
+    inset-inline: 0;
+    pointer-events: none;
+    position: absolute;
+    z-index: -1;
+  }
+
+  /**
+   * One column: a scroll container that snaps each option to the center line.
+   * The snap and the inertia are the platform's, so a flick slows the way
+   * every other list on the device slows. The padding lets the first and the
+   * last option reach the center line, and the mask fades the rows away from
+   * it, so the wheel reads as a drum without drawing one.
+   */
+  [data-ui-scroll-wheel] [data-part-column] {
+    block-size: 100%;
+    box-sizing: border-box;
+    cursor: grab;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 calc(50% - var(--_item) * 1.5),
+      #000 calc(50% + var(--_item) * 1.5),
+      transparent
+    );
+    min-inline-size: calc(var(--_item) * 1.25);
+    outline: none;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-block: calc((var(--_rows) - 1) / 2 * var(--_item));
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    /* A touch screen flashes a tapped element and selects a held word: neither belongs on a wheel. */
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+
+  [data-ui-scroll-wheel] [data-part-column]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-ui-scroll-wheel] [data-part-option] {
+    align-items: center;
+    block-size: var(--_item);
+    box-sizing: border-box;
+    color: var(--slotted-scroll-wheel-option-color, var(--slotted-text-muted, GrayText));
+    display: flex;
+    justify-content: center;
+    padding-inline: var(--slotted-space-3, 0.5rem);
+    scroll-snap-align: center;
+    transition: color var(--slotted-duration-short) var(--slotted-easing-standard);
+    white-space: nowrap;
+  }
+
+  /* The chosen option is told by color alone: a heavier weight would widen the column as it turns. */
+  [data-ui-scroll-wheel] [data-part-option][data-centered] {
+    color: var(--slotted-scroll-wheel-centered-color, var(--slotted-text, CanvasText));
+  }
+
+  /* Only where a pointer hovers: a touch screen keeps :hover on the last tapped row. */
+  @media (hover: hover) {
+    [data-ui-scroll-wheel]
+      [data-part-option]:hover:not(
+        [data-centered],
+        [data-disabled],
+        [data-part-column][data-disabled] *
+      ) {
+      color: var(--slotted-scroll-wheel-centered-color, var(--slotted-text, CanvasText));
+      cursor: pointer;
+    }
+  }
+
+  [data-ui-scroll-wheel] [data-part-option][data-disabled] {
+    color: var(--slotted-disabled-foreground, GrayText);
+    text-decoration: line-through;
+  }
+
+  /**
+   * Focus is drawn on the option that keys move, on the center line, where
+   * the mask is opaque: a ring on the column itself would be faded away at
+   * its ends by the same mask.
+   */
+  [data-ui-scroll-wheel] [data-part-column]:focus-visible [data-part-option][data-centered] {
+    border-radius: var(--slotted-scroll-wheel-indicator-radius, var(--slotted-radius-md, 6px));
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: calc(var(--slotted-focus-ring-width, 2px) * -1);
+  }
+
+  [data-ui-scroll-wheel] > [data-part-separator] {
+    align-self: center;
+    color: var(--slotted-scroll-wheel-color, var(--slotted-text, CanvasText));
+    user-select: none;
+  }
+
+  /**
+   * The drum. Each option stands on a cylinder at its angle from the center
+   * line, which the binding writes as a distance in rows (`--_distance`)
+   * while the column moves. A row turns away, moves toward the center line
+   * by the sine of its angle and back by its cosine, so the rows close up
+   * toward the edges as on a physical wheel. The rows still occupy their
+   * boxes: the cylinder is drawn, not laid out, and a row past a quarter
+   * turn shows its back and is hidden.
+   */
+  [data-ui-scroll-wheel][data-perspective] {
+    --_turn: 20deg;
+    /* The radius whose arc of one turn step is one row. */
+    --_radius: calc(var(--_item) * 2.865);
+  }
+
+  [data-ui-scroll-wheel][data-perspective] [data-part-option] {
+    --_angle: calc(var(--_distance, 0) * var(--_turn));
+
+    backface-visibility: hidden;
+    transform: perspective(calc(var(--_item) * 10))
+      translateY(calc(var(--_radius) * sin(var(--_angle)) - var(--_distance, 0) * var(--_item)))
+      translateZ(calc(var(--_radius) * (cos(var(--_angle)) - 1))) rotateX(calc(var(--_angle) * -1));
+  }
+
+  [data-ui-scroll-wheel][data-part-root][data-disabled] {
+    color: var(--slotted-disabled-foreground, GrayText);
+  }
+
+  [data-ui-scroll-wheel][data-disabled] [data-part-column],
+  [data-ui-scroll-wheel] [data-part-column][data-disabled] {
+    cursor: not-allowed;
+    overflow-y: hidden;
+  }
+
+  [data-ui-scroll-wheel][data-disabled] [data-part-option][data-centered],
+  [data-ui-scroll-wheel] [data-part-column][data-disabled] [data-part-option][data-centered] {
+    color: var(--slotted-disabled-foreground, GrayText);
+  }
+
+  @media (forced-colors: active) {
+    [data-ui-scroll-wheel] > [data-part-indicator] {
+      background-color: Canvas;
+      border: 1px solid CanvasText;
+    }
+
+    [data-ui-scroll-wheel] [data-part-option][data-centered] {
+      color: CanvasText;
+    }
+  }
+}

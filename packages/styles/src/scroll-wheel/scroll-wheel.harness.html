@@ -1,0 +1,356 @@
+<!--
+  The third place this family's DOM is written, after React and Angular. Every
+  scene below is what both bindings emit for a wheel at rest, before the column
+  scrolls: the first option of each column on the center line. The examples in
+  apps/docs/examples/<framework>/scroll-wheel/ are re-read against it when
+  either binding changes.
+-->
+<!-- A time: the first option of each column stands on the center line, as a column at its top does. -->
+<section data-scene="default">
+  <div
+    aria-label="Time"
+    data-part="root"
+    data-part-root=""
+    data-size="md"
+    data-ui="scroll-wheel"
+    data-ui-scroll-wheel=""
+    role="group"
+  >
+    <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
+    <div
+      aria-label="Hour"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="09"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">09</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">10</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">11</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">12</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">13</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">14</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">15</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">16</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">17</div>
+    </div>
+    <span aria-hidden="true" data-part="separator" data-part-separator="">:</span>
+    <div
+      aria-label="Minute"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="41"
+      data-part="column"
+      data-part-column=""
+      data-loop=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">41</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">42</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">43</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">44</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">45</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">46</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">47</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">48</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">49</div>
+    </div>
+  </div>
+</section>
+
+<!-- A twelve-hour time, a third column for the period. -->
+<section data-scene="time-12">
+  <div
+    aria-label="Time"
+    data-part="root"
+    data-part-root=""
+    data-size="md"
+    data-ui="scroll-wheel"
+    data-ui-scroll-wheel=""
+    role="group"
+  >
+    <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
+    <div
+      aria-label="Hour"
+      aria-valuemax="6"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="9"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">9</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">10</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">11</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">12</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">1</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">2</div>
+    </div>
+    <span aria-hidden="true" data-part="separator" data-part-separator="">:</span>
+    <div
+      aria-label="Minute"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="41"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">41</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">42</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">43</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">44</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">45</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">46</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">47</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">48</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">49</div>
+    </div>
+    <div
+      aria-label="Period"
+      aria-valuemax="2"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="AM"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">AM</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">PM</div>
+    </div>
+  </div>
+</section>
+
+<!-- Options that are drawn and skipped. -->
+<section data-scene="disabled-options">
+  <div
+    aria-label="Time"
+    data-part="root"
+    data-part-root=""
+    data-size="md"
+    data-ui="scroll-wheel"
+    data-ui-scroll-wheel=""
+    role="group"
+  >
+    <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
+    <div
+      aria-label="Slot"
+      aria-valuemax="5"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="09:00"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">09:00</div>
+      <div aria-hidden="true" data-part="option" data-part-option="" data-disabled="">09:30</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">10:00</div>
+      <div aria-hidden="true" data-part="option" data-part-option="" data-disabled="">10:30</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">11:00</div>
+    </div>
+  </div>
+</section>
+
+<!-- The drum: options turn by their distance from the center line. -->
+<section data-scene="perspective">
+  <div
+    aria-label="Time"
+    data-part="root"
+    data-part-root=""
+    data-size="md"
+    data-ui="scroll-wheel"
+    data-ui-scroll-wheel=""
+    role="group"
+    data-perspective=""
+  >
+    <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
+    <div
+      aria-label="Hour"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="09"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">09</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">10</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">11</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">12</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">13</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">14</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">15</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">16</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">17</div>
+    </div>
+    <span aria-hidden="true" data-part="separator" data-part-separator="">:</span>
+    <div
+      aria-label="Minute"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="41"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">41</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">42</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">43</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">44</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">45</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">46</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">47</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">48</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">49</div>
+    </div>
+  </div>
+</section>
+
+<!-- A disabled wheel. -->
+<section data-scene="disabled">
+  <div
+    aria-label="Time"
+    data-part="root"
+    data-part-root=""
+    data-size="md"
+    data-ui="scroll-wheel"
+    data-ui-scroll-wheel=""
+    role="group"
+    data-disabled=""
+  >
+    <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
+    <div
+      aria-label="Hour"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="09"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">09</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">10</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">11</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">12</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">13</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">14</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">15</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">16</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">17</div>
+    </div>
+    <span aria-hidden="true" data-part="separator" data-part-separator="">:</span>
+    <div
+      aria-label="Minute"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="41"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">41</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">42</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">43</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">44</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">45</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">46</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">47</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">48</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">49</div>
+    </div>
+  </div>
+</section>
+
+<!-- The small row. -->
+<section data-scene="sizes-sm">
+  <div
+    aria-label="Time"
+    data-part="root"
+    data-part-root=""
+    data-size="sm"
+    data-ui="scroll-wheel"
+    data-ui-scroll-wheel=""
+    role="group"
+  >
+    <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
+    <div
+      aria-label="Hour"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="09"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">09</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">10</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">11</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">12</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">13</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">14</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">15</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">16</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">17</div>
+    </div>
+  </div>
+</section>
+
+<!-- The large row. -->
+<section data-scene="sizes-lg">
+  <div
+    aria-label="Time"
+    data-part="root"
+    data-part-root=""
+    data-size="lg"
+    data-ui="scroll-wheel"
+    data-ui-scroll-wheel=""
+    role="group"
+  >
+    <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
+    <div
+      aria-label="Hour"
+      aria-valuemax="9"
+      aria-valuemin="1"
+      aria-valuenow="1"
+      aria-valuetext="09"
+      data-part="column"
+      data-part-column=""
+      role="spinbutton"
+      tabindex="0"
+    >
+      <div aria-hidden="true" data-part="option" data-part-option="" data-centered="">09</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">10</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">11</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">12</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">13</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">14</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">15</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">16</div>
+      <div aria-hidden="true" data-part="option" data-part-option="">17</div>
+    </div>
+  </div>
+</section>
