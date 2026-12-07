@@ -51,6 +51,7 @@ import { ptBR as link } from './pt-BR/link';
 import { ptBR as loadingOverlay } from './pt-BR/loading-overlay';
 import { ptBR as markdown } from './pt-BR/markdown';
 import { ptBR as mediaViewer } from './pt-BR/media-viewer';
+import { ptBR as mentions } from './pt-BR/mentions';
 import { ptBR as menu } from './pt-BR/menu';
 import { ptBR as message } from './pt-BR/message';
 import { ptBR as messageScroller } from './pt-BR/message-scroller';
@@ -145,6 +146,7 @@ export const PT_BR: SlottedMessages = {
   loadingOverlay,
   markdown,
   mediaViewer,
+  mentions,
   menu,
   message,
   messageScroller,

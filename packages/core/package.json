@@ -36,6 +36,10 @@
       "types": "./dist/types/chart-echarts/index.d.ts",
       "import": "./dist/chart-echarts.js"
     },
+    "./caret-rect": {
+      "types": "./dist/types/caret-rect/index.d.ts",
+      "import": "./dist/caret-rect.js"
+    },
     "./clipboard": {
       "types": "./dist/types/clipboard/index.d.ts",
       "import": "./dist/clipboard.js"
@@ -135,6 +139,10 @@
     "./mask": {
       "types": "./dist/types/mask/index.d.ts",
       "import": "./dist/mask.js"
+    },
+    "./mentions": {
+      "types": "./dist/types/mentions/index.d.ts",
+      "import": "./dist/mentions.js"
     },
     "./media-viewer": {
       "types": "./dist/types/media-viewer/index.d.ts",

@@ -6,6 +6,7 @@ export default defineConfig({
     lib: {
       entry: {
         index: resolve(import.meta.dirname, 'src/index.ts'),
+        'caret-rect': resolve(import.meta.dirname, 'src/caret-rect/index.ts'),
         chart: resolve(import.meta.dirname, 'src/chart/index.ts'),
         'chart-echarts': resolve(import.meta.dirname, 'src/chart-echarts/index.ts'),
         clipboard: resolve(import.meta.dirname, 'src/clipboard/index.ts'),
@@ -32,6 +33,7 @@ export default defineConfig({
         focus: resolve(import.meta.dirname, 'src/focus/index.ts'),
         'floating-panel': resolve(import.meta.dirname, 'src/floating-panel/index.ts'),
         fullscreen: resolve(import.meta.dirname, 'src/fullscreen/index.ts'),
+        mentions: resolve(import.meta.dirname, 'src/mentions/index.ts'),
         mask: resolve(import.meta.dirname, 'src/mask/index.ts'),
         'media-viewer': resolve(import.meta.dirname, 'src/media-viewer/index.ts'),
         highlight: resolve(import.meta.dirname, 'src/highlight/index.ts'),

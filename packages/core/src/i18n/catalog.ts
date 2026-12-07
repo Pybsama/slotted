@@ -49,6 +49,7 @@ import * as linkModule from './messages/link';
 import * as loadingOverlayModule from './messages/loading-overlay';
 import * as markdownModule from './messages/markdown';
 import * as mediaViewerModule from './messages/media-viewer';
+import * as mentionsModule from './messages/mentions';
 import * as menuModule from './messages/menu';
 import * as messageModule from './messages/message';
 import * as messageScrollerModule from './messages/message-scroller';
@@ -142,6 +143,7 @@ export type { LinkMessages } from './messages/link';
 export type { LoadingOverlayMessages } from './messages/loading-overlay';
 export type { MarkdownMessages } from './messages/markdown';
 export type { MediaViewerMessages } from './messages/media-viewer';
+export type { MentionsMessages } from './messages/mentions';
 export type { MenuMessages } from './messages/menu';
 export type { MessageMessages } from './messages/message';
 export type { MessageScrollerMessages } from './messages/message-scroller';
@@ -235,6 +237,7 @@ export { linkMessages } from './messages/link';
 export { loadingOverlayMessages } from './messages/loading-overlay';
 export { markdownMessages } from './messages/markdown';
 export { mediaViewerMessages } from './messages/media-viewer';
+export { mentionsMessages } from './messages/mentions';
 export { menuMessages } from './messages/menu';
 export { messageMessages } from './messages/message';
 export { messageScrollerMessages } from './messages/message-scroller';
@@ -330,6 +333,7 @@ export interface SlottedMessages {
   readonly loadingOverlay: loadingOverlayModule.LoadingOverlayMessages;
   readonly markdown: markdownModule.MarkdownMessages;
   readonly mediaViewer: mediaViewerModule.MediaViewerMessages;
+  readonly mentions: mentionsModule.MentionsMessages;
   readonly menu: menuModule.MenuMessages;
   readonly message: messageModule.MessageMessages;
   readonly messageScroller: messageScrollerModule.MessageScrollerMessages;
@@ -426,6 +430,7 @@ export const EN_US: SlottedMessages = {
   loadingOverlay: loadingOverlayModule.en,
   markdown: markdownModule.en,
   mediaViewer: mediaViewerModule.en,
+  mentions: mentionsModule.en,
   menu: menuModule.en,
   message: messageModule.en,
   messageScroller: messageScrollerModule.en,
