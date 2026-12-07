@@ -4,7 +4,7 @@
   "ui": "app-shell",
   "catalog": {
     "group": "Layout",
-    "summary": "Application frame with header, nav, main and aside."
+    "summary": "App frame with header, nav, main and aside."
   },
   "pattern": "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",
   "control": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/",

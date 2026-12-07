@@ -4,7 +4,7 @@
   "ui": "media-viewer",
   "catalog": {
     "group": "Overlays",
-    "summary": "Full-screen viewer of files: fitted, zoomed, stepped."
+    "summary": "Full-screen file viewer: fit, zoom, step."
   },
   "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",
   "layerPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/",

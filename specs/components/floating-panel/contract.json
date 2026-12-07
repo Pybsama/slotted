@@ -4,7 +4,7 @@
   "ui": "floating-panel",
   "catalog": {
     "group": "Overlays",
-    "summary": "A non-modal tool panel the reader drags over the page."
+    "summary": "A non-modal panel dragged over the page."
   },
   "rootRole": "region",
   "roleReason": "The panel holds nobody: the page under it stays usable, and the shortcuts an application holds back while a dialog is open keep working. A named region says what it is without the dialog role's promise of a modal context; a press on the page is a press on the page.",
