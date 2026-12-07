@@ -1,0 +1,349 @@
+@layer slotted.components {
+  /**
+   * ── Names picked at the caret ──────────────────────────────────────────
+   *
+   * The textarea is the consumer's — `textarea`'s or the prompt composer's —
+   * and keeps its own frame, sizes and states. This sheet draws the layer that
+   * marks the mentions over its text, and the list anchored at the caret.
+   * The root is a one-cell grid, so the layer takes the textarea's box without
+   * a measurement and follows it as it grows.
+   */
+  [data-ui-mentions][data-part-root] {
+    display: grid;
+    min-inline-size: 0;
+    position: relative;
+  }
+
+  [data-ui-mentions][data-part-root] > :is(textarea, [data-part-highlight]) {
+    grid-area: 1 / 1;
+  }
+
+  /**
+   * The layer copies the textarea's text box (written by the core from the
+   * computed style, so a theme's font or padding reaches it) and draws only
+   * the mention grounds: its text is transparent and the textarea's glyphs
+   * show through. Over the textarea rather than under it, so the textarea's
+   * own background, which each variant paints, needs no change; the ground
+   * is translucent so the text under it keeps its contrast.
+   */
+  [data-ui-mentions] > [data-part-highlight] {
+    align-self: stretch;
+    color: transparent;
+    justify-self: stretch;
+    margin: 0;
+    overflow: hidden;
+    overflow-wrap: break-word;
+    pointer-events: none;
+    position: relative;
+    user-select: none;
+    white-space: pre-wrap;
+    z-index: 1;
+  }
+
+  /**
+   * A mention reads as one token: a tinted ground with the radius of a tag,
+   * widened by a spread rather than a padding, because a padding would move
+   * the layer's text off the textarea's.
+   */
+  [data-ui-mentions] [data-part-mark] {
+    --_mark: var(
+      --slotted-mentions-mark-background,
+      color-mix(in oklab, var(--slotted-tone-accent-solid, Highlight) 16%, transparent)
+    );
+
+    background-color: var(--_mark);
+    border-radius: var(--slotted-radius-xs, 2px);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    box-shadow: 0 0 0 var(--slotted-mentions-mark-spread, 1.5px) var(--_mark);
+  }
+
+  [data-ui-mentions][data-disabled] [data-part-mark] {
+    --_mark: color-mix(in oklab, var(--slotted-disabled-foreground, GrayText) 14%, transparent);
+  }
+
+  /* ── The list at the caret ──────────────────────────────────────────── */
+
+  /**
+   * The values are `combobox`'s, read through this family's tokens so a
+   * product can retune the list without touching the combobox: the same
+   * raised surface, the same rows, the same highlight and ring for the row
+   * the arrows reach, since DOM focus stays in the textarea here too.
+   */
+  [data-ui-mentions][data-part-positioner] {
+    --_surface: var(--slotted-mentions-surface, var(--slotted-surface-raised, #ffffff));
+    --_text: var(--slotted-mentions-content-text, var(--slotted-text, #0f172a));
+    --_muted: var(--slotted-mentions-content-text-muted, var(--slotted-text-muted, #5b6b7f));
+    --_border-color: var(
+      --slotted-mentions-content-border-color,
+      var(--slotted-border-subtle, #e2e8f0)
+    );
+    --_border-width: var(--slotted-border-width-thin, 1px);
+    --_radius: var(--slotted-mentions-content-radius, var(--slotted-radius-lg, 8px));
+    --_shadow: var(--slotted-mentions-content-shadow, var(--slotted-shadow-md));
+    --_highlight: var(--slotted-mentions-highlight, var(--slotted-tone-secondary-subtle-active));
+    --_highlight-active: var(
+      --slotted-mentions-highlight-active,
+      var(--slotted-tone-accent-surface)
+    );
+    --_inset: var(--slotted-space-2, 0.25rem);
+    --_item-inset: var(--slotted-control-padding-inline-sm, 0.625rem);
+    --_item-height: var(--slotted-control-height-md, 34px);
+    --_item-radius: max(0px, calc(var(--_radius) - var(--_inset)));
+    --_font-size: var(--slotted-control-font-size-md, 13px);
+    --_secondary-font-size: var(--slotted-control-font-size-sm, 12px);
+    --_gap: var(--slotted-control-gap-md, 0.5rem);
+    --_enter-distance: var(--slotted-space-2, 0.25rem);
+
+    box-sizing: border-box;
+    inline-size: min(
+      var(--slotted-mentions-content-width, 20rem),
+      var(--slotted-positioner-available-width, 100vw)
+    );
+    inset-block-start: 0;
+    isolation: isolate;
+    pointer-events: none;
+    position: absolute;
+    transition: translate var(--slotted-duration-short) var(--slotted-easing-exit);
+    translate: 0 calc(-1 * var(--_enter-distance));
+    z-index: calc(var(--slotted-z-index-popover, 1100) + var(--slotted-layer-depth, 0));
+  }
+
+  [data-ui-mentions][data-part-positioner][data-side='top'] {
+    translate: 0 var(--_enter-distance);
+  }
+
+  [data-ui-mentions][data-part-positioner][data-open] {
+    transition: none;
+    translate: 0 0;
+  }
+
+  [data-ui-mentions][data-part-positioner][data-open][data-positioned] {
+    animation: slotted-mentions-enter-down var(--slotted-duration-medium)
+      var(--slotted-easing-enter);
+  }
+
+  [data-ui-mentions][data-part-positioner][data-open][data-positioned][data-side='top'] {
+    animation-name: slotted-mentions-enter-up;
+  }
+
+  [data-ui-mentions][data-part-positioner][data-detached] {
+    visibility: hidden;
+  }
+
+  @keyframes slotted-mentions-enter-down {
+    from {
+      translate: 0 calc(-1 * var(--_enter-distance));
+    }
+  }
+
+  @keyframes slotted-mentions-enter-up {
+    from {
+      translate: 0 var(--_enter-distance);
+    }
+  }
+
+  @keyframes slotted-mentions-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-mentions][data-part-positioner],
+    [data-ui-mentions][data-part-positioner][data-side='top'] {
+      translate: 0 0;
+    }
+
+    [data-ui-mentions][data-part-positioner][data-open][data-positioned],
+    [data-ui-mentions][data-part-positioner][data-open][data-positioned][data-side='top'] {
+      animation-name: none;
+    }
+  }
+
+  [data-ui-mentions][data-part-positioner] > [data-part-content] {
+    opacity: 0;
+    transition: opacity var(--slotted-duration-short) var(--slotted-easing-exit);
+  }
+
+  [data-ui-mentions][data-part-positioner][data-open] > [data-part-content] {
+    opacity: 1;
+    transition: none;
+  }
+
+  [data-ui-mentions][data-part-positioner][data-open][data-positioned] > [data-part-content] {
+    animation: slotted-mentions-fade var(--slotted-duration-medium) var(--slotted-easing-enter);
+  }
+
+  [data-ui-mentions] > [data-part-content] {
+    background: var(--_surface);
+    border: var(--_border-width) solid var(--_border-color);
+    border-radius: var(--_radius);
+    box-shadow: var(--_shadow);
+    box-sizing: border-box;
+    color: var(--_text);
+    display: grid;
+    font-family: var(--slotted-font-family-sans);
+    font-size: var(--_font-size);
+    grid-template-columns: auto minmax(0, 1fr);
+    max-block-size: min(
+      var(--slotted-mentions-content-max-height, 20rem),
+      calc(var(--slotted-positioner-available-height, 100vh) - var(--slotted-space-5, 0.75rem))
+    );
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--_inset);
+    pointer-events: auto;
+    scroll-padding-block: var(--_inset);
+  }
+
+  /**
+   * A row: the avatar, then the name over its description, each on one line.
+   * Every row of one list is one height, whatever its text, and a name that
+   * does not fit gives up its end to an ellipsis rather than a second line.
+   */
+  [data-ui-mentions] :is([data-part-item], [data-part-placeholder]) {
+    /* The two lines sit together in the middle; the row's spare height stays outside them. */
+    align-content: center;
+    align-items: center;
+    border-radius: var(--_item-radius);
+    box-sizing: border-box;
+    column-gap: var(--_gap);
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    min-block-size: var(--_item-height);
+    padding-block: var(--slotted-space-2, 0.25rem);
+    padding-inline: var(--_item-inset);
+    row-gap: 0;
+  }
+
+  [data-ui-mentions] [data-part-item] {
+    cursor: pointer;
+    line-height: var(--slotted-line-height-sm, 1.45);
+    transition: background-color
+      var(--slotted-control-transition-duration, var(--slotted-duration-short))
+      var(--slotted-control-transition-easing, var(--slotted-easing-standard));
+    user-select: none;
+  }
+
+  /* With a description the row holds two lines, so every row keeps that height. */
+  [data-ui-mentions]
+    > [data-part-content]:has([data-part-description])
+    > :is([data-part-item], [data-part-placeholder]) {
+    min-block-size: calc(var(--_item-height) + var(--slotted-space-6, 1rem));
+  }
+
+  [data-ui-mentions] [data-part-item][data-current] {
+    background-color: var(--_highlight);
+    box-shadow: inset 0 0 0 var(--slotted-border-width-thin, 1px)
+      var(--slotted-mentions-highlight-ring, var(--slotted-tone-accent-border));
+  }
+
+  [data-ui-mentions] [data-part-item]:not([data-disabled]):active {
+    background-color: var(--_highlight-active);
+  }
+
+  [data-ui-mentions] [data-part-item][data-disabled] {
+    color: var(--slotted-disabled-foreground, GrayText);
+    cursor: default;
+  }
+
+  [data-ui-mentions] [data-part-avatar] {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  [data-ui-mentions] [data-part-item][data-disabled] [data-part-avatar] {
+    opacity: 0.5;
+  }
+
+  /* One line each and read as one unit: no leading between name and description. */
+  [data-ui-mentions] :is([data-part-label], [data-part-description]) {
+    grid-column: 2;
+    line-height: 1.2;
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  [data-ui-mentions] [data-part-label] {
+    font-weight: var(--slotted-font-weight-regular, 400);
+  }
+
+  [data-ui-mentions] [data-part-description] {
+    color: var(--_muted);
+    font-size: var(--_secondary-font-size);
+  }
+
+  [data-ui-mentions] [data-part-item][data-disabled] [data-part-description] {
+    color: inherit;
+  }
+
+  /* The query's letters inside a name, so the reader sees why the row matched. */
+  [data-ui-mentions] [data-part-label] mark {
+    background: none;
+    color: inherit;
+    font-weight: var(--slotted-font-weight-semibold, 600);
+  }
+
+  /* A row of the wait is the row's anatomy in one plane; its lines are the skeleton's. */
+  /* The wait is the row: its avatar at the avatar's size, its two lines in the label's and description's boxes. */
+  [data-ui-mentions] [data-part-placeholder] [data-part-avatar] {
+    --slotted-skeleton-size: var(--slotted-avatar-size-sm, 28px);
+  }
+
+  /* A later search keeps the rows on screen; the list is busy, not replaced. */
+  [data-ui-mentions] > [data-part-content][aria-busy='true'] > [data-part-item] {
+    opacity: 0.6;
+    transition: opacity var(--slotted-duration-medium) var(--slotted-easing-standard);
+  }
+
+  /**
+   * The status row: nothing matched, or the search failed. One line, centered,
+   * as tall as a row, so the list does not jump between a wait, an answer and
+   * none.
+   */
+  [data-ui-mentions] [data-part-status] {
+    align-items: center;
+    color: var(--_muted);
+    column-gap: var(--slotted-space-3, 0.5rem);
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: center;
+    min-block-size: calc(var(--_item-height) + var(--slotted-space-4, 0.625rem));
+    overflow: hidden;
+    padding-inline: var(--_item-inset);
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    white-space: nowrap;
+  }
+
+  [data-ui-mentions] [data-part-status] > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-ui-mentions] [data-part-status][data-error] {
+    color: var(--slotted-tone-danger-text, CanvasText);
+    justify-content: space-between;
+  }
+
+  @media (forced-colors: active) {
+    [data-ui-mentions] [data-part-mark] {
+      background-color: transparent;
+      box-shadow: none;
+      outline: 1px solid Highlight;
+    }
+
+    [data-ui-mentions] [data-part-item][data-current] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

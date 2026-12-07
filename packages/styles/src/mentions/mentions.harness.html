@@ -1,0 +1,2022 @@
+<!--
+  The third place this family's DOM is written, after React and Angular,
+  generated from the React examples in apps/docs/examples/react/mentions/.
+  The textarea is textarea's; this family draws the highlight layer over it
+  and the list at the caret. Re-read against both bindings when either changes.
+-->
+<!-- Two mentions tinted over the textarea text; the layer copies its text box. -->
+<section data-scene="default">
+  <div data-part="root" data-part-root="" data-ui="mentions" data-ui-mentions="">
+    <textarea
+      data-part="root"
+      data-resize="block"
+      data-size="md"
+      data-ui="textarea"
+      data-variant="outline"
+      style="--slotted-textarea-rows: 4; --slotted-textarea-max-rows: 12"
+      data-part-root=""
+      data-ui-textarea=""
+      rows="4"
+      aria-autocomplete="list"
+      aria-label="Comment"
+    >
+@Carla Mendes the freight line is billed twice. </textarea
+    ><!-- prettier-ignore -->
+    <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent"><span data-part="mark" data-part-mark="" data-trigger="@" data-id="user:33">@Carla Mendes</span> the freight line is billed twice. </div>
+  </div>
+</section>
+
+<!-- The list at the caret: avatar, name with the query marked, description; the first row current. -->
+<section data-scene="open">
+  <div data-ui="stack" data-ui-stack="" data-part="root" data-part-root="" data-gap="3">
+    <div data-part="root" data-part-root="" data-ui="mentions" data-ui-mentions="" data-open="true">
+      <textarea
+        data-part="root"
+        data-resize="block"
+        data-size="md"
+        data-ui="textarea"
+        data-variant="outline"
+        style="--slotted-textarea-rows: 4; --slotted-textarea-max-rows: 12"
+        data-part-root=""
+        data-ui-textarea=""
+        rows="4"
+        aria-autocomplete="list"
+        aria-label="Comment"
+      >
+@Carla Mendes the freight line is billed twice.  Ask @an</textarea
+      ><!-- prettier-ignore -->
+      <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent"><span data-part="mark" data-part-mark="" data-trigger="@" data-id="user:33">@Carla Mendes</span> the freight line is billed twice.  Ask @an</div>
+    </div>
+    <div
+      data-part="positioner"
+      data-part-positioner=""
+      data-ui="mentions"
+      data-ui-mentions=""
+      data-side="bottom"
+      data-align="start"
+      data-open=""
+      style="
+        position: relative;
+        --slotted-positioner-available-width: 100%;
+        --slotted-positioner-available-height: 320px;
+      "
+    >
+      <div
+        aria-label="Suggestions"
+        data-part="content"
+        data-part-content=""
+        data-trigger="@"
+        role="listbox"
+      >
+        <div
+          aria-selected="true"
+          data-current="true"
+          data-part="item"
+          data-part-item=""
+          role="option"
+        >
+          <span data-part="avatar" data-part-avatar=""
+            ><span
+              data-part="root"
+              data-shape="circle"
+              data-size="sm"
+              data-status="idle"
+              data-surface="tone"
+              data-tone="secondary"
+              data-ui="avatar"
+              data-variant="soft"
+              aria-hidden="true"
+              data-part-root=""
+              data-ui-avatar=""
+              ><span data-part="fallback" data-part-fallback="">AL</span></span
+            ></span
+          ><span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              ><mark data-part="match" data-part-match="">An</mark>a Lima</span
+            ></span
+          ><span data-part="description" data-part-description="">Accounts payable</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="avatar" data-part-avatar=""
+            ><span
+              data-part="root"
+              data-shape="circle"
+              data-size="sm"
+              data-status="idle"
+              data-surface="tone"
+              data-tone="warning"
+              data-ui="avatar"
+              data-variant="soft"
+              aria-hidden="true"
+              data-part-root=""
+              data-ui-avatar=""
+              ><span data-part="fallback" data-part-fallback="">AS</span></span
+            ></span
+          ><span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              ><mark data-part="match" data-part-match="">An</mark>dré Souza</span
+            ></span
+          ><span data-part="description" data-part-description="">Treasury</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="avatar" data-part-avatar=""
+            ><span
+              data-part="root"
+              data-shape="circle"
+              data-size="sm"
+              data-status="idle"
+              data-surface="tone"
+              data-tone="secondary"
+              data-ui="avatar"
+              data-variant="soft"
+              aria-hidden="true"
+              data-part-root=""
+              data-ui-avatar=""
+              ><span data-part="fallback" data-part-fallback="">AD</span></span
+            ></span
+          ><span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              ><mark data-part="match" data-part-match="">An</mark>ita Duarte</span
+            ></span
+          ><span data-part="description" data-part-description="">Logistics</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Two triggers: orders without avatars, one closed order disabled. -->
+<section data-scene="disabled-row">
+  <div data-ui="stack" data-ui-stack="" data-part="root" data-part-root="" data-gap="3">
+    <div data-part="root" data-part-root="" data-ui="mentions" data-ui-mentions="" data-open="true">
+      <textarea
+        data-part="root"
+        data-resize="block"
+        data-size="md"
+        data-ui="textarea"
+        data-variant="outline"
+        style="--slotted-textarea-rows: 4; --slotted-textarea-max-rows: 12"
+        data-part-root=""
+        data-ui-textarea=""
+        rows="4"
+        aria-autocomplete="list"
+        aria-label="Comment"
+      >
+#NW</textarea
+      ><!-- prettier-ignore -->
+      <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent">#NW</div>
+    </div>
+    <div
+      data-part="positioner"
+      data-part-positioner=""
+      data-ui="mentions"
+      data-ui-mentions=""
+      data-side="bottom"
+      data-align="start"
+      data-open=""
+      style="
+        position: relative;
+        --slotted-positioner-available-width: 100%;
+        --slotted-positioner-available-height: 320px;
+      "
+    >
+      <div
+        aria-label="Suggestions"
+        data-part="content"
+        data-part-content=""
+        data-trigger="#"
+        role="listbox"
+      >
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              ><mark data-part="match" data-part-match="">NW</mark>-1042</span
+            ></span
+          ><span data-part="description" data-part-description=""
+            >Alfreds Futterkiste · $4,820.00</span
+          >
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              ><mark data-part="match" data-part-match="">NW</mark>-1043</span
+            ></span
+          ><span data-part="description" data-part-description="">Ernst Handel · $12,310.50</span>
+        </div>
+        <div
+          aria-disabled="true"
+          aria-selected="false"
+          data-disabled="true"
+          data-part="item"
+          data-part-item=""
+          role="option"
+        >
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              ><mark data-part="match" data-part-match="">NW</mark>-1047</span
+            ></span
+          ><span data-part="description" data-part-description="">Que Delícia · $918.20</span>
+        </div>
+        <div
+          aria-selected="true"
+          data-part="item"
+          data-part-item=""
+          role="option"
+          data-current="true"
+        >
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              ><mark data-part="match" data-part-match="">NW</mark>-1051</span
+            ></span
+          ><span data-part="description" data-part-description=""
+            >Rattlesnake Canyon · $2,145.00</span
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A first search past 200 ms: three skeleton rows of varied length. -->
+<section data-scene="loading">
+  <div data-ui="stack" data-ui-stack="" data-part="root" data-part-root="" data-gap="3">
+    <div
+      data-part="root"
+      data-part-root=""
+      data-ui="mentions"
+      data-ui-mentions=""
+      data-loading="true"
+      data-open="true"
+    >
+      <textarea
+        data-part="root"
+        data-resize="block"
+        data-size="md"
+        data-ui="textarea"
+        data-variant="outline"
+        style="--slotted-textarea-rows: 3; --slotted-textarea-max-rows: 12"
+        data-part-root=""
+        data-ui-textarea=""
+        rows="3"
+        aria-autocomplete="list"
+        aria-label="Comment"
+      >
+@ca</textarea
+      ><!-- prettier-ignore -->
+      <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent">@ca</div>
+    </div>
+    <div
+      data-part="positioner"
+      data-part-positioner=""
+      data-ui="mentions"
+      data-ui-mentions=""
+      data-side="bottom"
+      data-align="start"
+      data-open=""
+      style="
+        position: relative;
+        --slotted-positioner-available-width: 100%;
+        --slotted-positioner-available-height: 320px;
+      "
+    >
+      <div
+        aria-busy="true"
+        aria-label="Suggestions"
+        data-loading="true"
+        data-part="content"
+        data-part-content=""
+        data-trigger="@"
+        role="listbox"
+      >
+        <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
+          <span data-part="avatar" data-part-avatar=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="circle"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+            ></span></span
+          ><span data-part="label" data-part-label=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="text"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+              style="--slotted-skeleton-inline-size: 46%"
+            ></span></span
+          ><span data-part="description" data-part-description=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="text"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+              style="--slotted-skeleton-inline-size: 30%"
+            ></span
+          ></span>
+        </div>
+        <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
+          <span data-part="avatar" data-part-avatar=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="circle"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+            ></span></span
+          ><span data-part="label" data-part-label=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="text"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+              style="--slotted-skeleton-inline-size: 38%"
+            ></span></span
+          ><span data-part="description" data-part-description=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="text"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+              style="--slotted-skeleton-inline-size: 44%"
+            ></span
+          ></span>
+        </div>
+        <div aria-hidden="true" data-part="placeholder" data-part-placeholder="">
+          <span data-part="avatar" data-part-avatar=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="circle"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+            ></span></span
+          ><span data-part="label" data-part-label=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="text"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+              style="--slotted-skeleton-inline-size: 54%"
+            ></span></span
+          ><span data-part="description" data-part-description=""
+            ><span
+              aria-hidden="true"
+              data-animation="shimmer"
+              data-loading="true"
+              data-part="root"
+              data-shape="text"
+              data-size="md"
+              data-ui="skeleton"
+              inert=""
+              data-part-root=""
+              data-ui-skeleton=""
+              style="--slotted-skeleton-inline-size: 26%"
+            ></span
+          ></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A query with no match: one centered status line as tall as a row. -->
+<section data-scene="empty">
+  <div data-ui="stack" data-ui-stack="" data-part="root" data-part-root="" data-gap="3">
+    <div data-part="root" data-part-root="" data-ui="mentions" data-ui-mentions="" data-open="true">
+      <textarea
+        data-part="root"
+        data-resize="block"
+        data-size="md"
+        data-ui="textarea"
+        data-variant="outline"
+        style="--slotted-textarea-rows: 3; --slotted-textarea-max-rows: 12"
+        data-part-root=""
+        data-ui-textarea=""
+        rows="3"
+        aria-autocomplete="list"
+        aria-label="Comment"
+      >
+@zé</textarea
+      ><!-- prettier-ignore -->
+      <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent">@zé</div>
+    </div>
+    <div
+      data-part="positioner"
+      data-part-positioner=""
+      data-ui="mentions"
+      data-ui-mentions=""
+      data-side="bottom"
+      data-align="start"
+      data-open=""
+      style="
+        position: relative;
+        --slotted-positioner-available-width: 100%;
+        --slotted-positioner-available-height: 320px;
+      "
+    >
+      <div
+        aria-label="Suggestions"
+        data-part="content"
+        data-part-content=""
+        data-trigger="@"
+        role="listbox"
+      >
+        <div data-part="status" data-part-status=""><span>No matches for “zé”</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- A failed search: the status says so and offers a retry. -->
+<section data-scene="error">
+  <div data-ui="stack" data-ui-stack="" data-part="root" data-part-root="" data-gap="3">
+    <div data-part="root" data-part-root="" data-ui="mentions" data-ui-mentions="" data-open="true">
+      <textarea
+        data-part="root"
+        data-resize="block"
+        data-size="md"
+        data-ui="textarea"
+        data-variant="outline"
+        style="--slotted-textarea-rows: 3; --slotted-textarea-max-rows: 12"
+        data-part-root=""
+        data-ui-textarea=""
+        rows="3"
+        aria-autocomplete="list"
+        aria-label="Comment"
+      >
+@di</textarea
+      ><!-- prettier-ignore -->
+      <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent">@di</div>
+    </div>
+    <div
+      data-part="positioner"
+      data-part-positioner=""
+      data-ui="mentions"
+      data-ui-mentions=""
+      data-side="bottom"
+      data-align="start"
+      data-open=""
+      style="
+        position: relative;
+        --slotted-positioner-available-width: 100%;
+        --slotted-positioner-available-height: 320px;
+      "
+    >
+      <div
+        aria-label="Suggestions"
+        data-part="content"
+        data-part-content=""
+        data-trigger="@"
+        role="listbox"
+      >
+        <div data-error="" data-part="status" data-part-status="">
+          <span>Search failed</span
+          ><button
+            data-ui="button"
+            data-part="root"
+            data-tone="accent"
+            data-variant="ghost"
+            data-size="sm"
+            data-justify="center"
+            type="button"
+            data-part-root=""
+            data-ui-button=""
+          >
+            <span data-part="label" data-part-label="">Try again</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Two hundred rows; the longest name and description end in an ellipsis. -->
+<section data-scene="long-content">
+  <div data-ui="stack" data-ui-stack="" data-part="root" data-part-root="" data-gap="3">
+    <div data-part="root" data-part-root="" data-ui="mentions" data-ui-mentions="" data-open="true">
+      <textarea
+        data-part="root"
+        data-resize="block"
+        data-size="md"
+        data-ui="textarea"
+        data-variant="outline"
+        style="--slotted-textarea-rows: 3; --slotted-textarea-max-rows: 12"
+        data-part-root=""
+        data-ui-textarea=""
+        rows="3"
+        aria-autocomplete="list"
+        aria-label="Comment"
+      >
+@</textarea
+      ><!-- prettier-ignore -->
+      <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent">@</div>
+    </div>
+    <div
+      data-part="positioner"
+      data-part-positioner=""
+      data-ui="mentions"
+      data-ui-mentions=""
+      data-side="bottom"
+      data-align="start"
+      data-open=""
+      style="
+        position: relative;
+        --slotted-positioner-available-width: 100%;
+        --slotted-positioner-available-height: 320px;
+      "
+    >
+      <div
+        aria-label="Suggestions"
+        data-part="content"
+        data-part-content=""
+        data-trigger="@"
+        role="listbox"
+      >
+        <div
+          aria-selected="true"
+          data-current="true"
+          data-part="item"
+          data-part-item=""
+          role="option"
+        >
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Distribution Centre São José dos Campos — Cold Chain and Pharmaceuticals Annex</span
+            ></span
+          ><span data-part="description" data-part-description=""
+            >Rodovia Presidente Dutra, km 154, Galpão 7, Doca 12 a 18, São José dos Campos, SP</span
+          >
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 002</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 37 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 003</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 74 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 004</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 111 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 005</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 148 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 006</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 185 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 007</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 222 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 008</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 259 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 009</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 296 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 010</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 333 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 011</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 370 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 012</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 407 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 013</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 444 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 014</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 481 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 015</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 518 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 016</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 555 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 017</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 592 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 018</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 629 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 019</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 666 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 020</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 703 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 021</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 740 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 022</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 777 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 023</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 814 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 024</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 851 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 025</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 888 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 026</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 25 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 027</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 62 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 028</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 99 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 029</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 136 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 030</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 173 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 031</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 210 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 032</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 247 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 033</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 284 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 034</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 321 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 035</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 358 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 036</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 395 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 037</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 432 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 038</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 469 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 039</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 506 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 040</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 543 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 041</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 580 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 042</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 617 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 043</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 654 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 044</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 691 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 045</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 728 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 046</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 765 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 047</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 802 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 048</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 839 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 049</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 876 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 050</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 13 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 051</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 50 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 052</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 87 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 053</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 124 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 054</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 161 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 055</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 198 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 056</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 235 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 057</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 272 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 058</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 309 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 059</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 346 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 060</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 383 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 061</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 420 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 062</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 457 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 063</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 494 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 064</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 531 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 065</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 568 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 066</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 605 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 067</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 642 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 068</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 679 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 069</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 716 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 070</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 753 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 071</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 790 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 072</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 827 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 073</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 864 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 074</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 1 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 075</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 38 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 076</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 75 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 077</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 112 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 078</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 149 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 079</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 186 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 080</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 223 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 081</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 260 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 082</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 297 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 083</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 334 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 084</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 371 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 085</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 408 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 086</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 445 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 087</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 482 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 088</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 519 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 089</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 556 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 090</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 593 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 091</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 630 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 092</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 667 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 093</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 704 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 094</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 741 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 095</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 778 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 096</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 815 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 097</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 852 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 098</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 889 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 099</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 26 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 100</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 63 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 101</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 100 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 102</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 137 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 103</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 174 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 104</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 211 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 105</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 248 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 106</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 285 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 107</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 322 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 108</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 359 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 109</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 396 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 110</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 433 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 111</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 470 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 112</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 507 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 113</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 544 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 114</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 581 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 115</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 618 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 116</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 655 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 117</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 692 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 118</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 729 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 119</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 766 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 120</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 803 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 121</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 840 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 122</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 877 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 123</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 14 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 124</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 51 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 125</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 88 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 126</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 125 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 127</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 162 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 128</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 199 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 129</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 236 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 130</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 273 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 131</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 310 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 132</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 347 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 133</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 384 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 134</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 421 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 135</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 458 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 136</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 495 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 137</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 532 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 138</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 569 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 139</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 606 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 140</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 643 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 141</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 680 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 142</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 717 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 143</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 754 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 144</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 791 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 145</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 828 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 146</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 865 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 147</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 2 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 148</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 39 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 149</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 76 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 150</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 113 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 151</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 150 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 152</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 187 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 153</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 224 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 154</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 261 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 155</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 298 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 156</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 335 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 157</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 372 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 158</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 409 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 159</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 446 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 160</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 483 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 161</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 520 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 162</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 557 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 163</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 594 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 164</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 631 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 165</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 668 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 166</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 705 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 167</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 742 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 168</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 779 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 169</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 816 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 170</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 853 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 171</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 890 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 172</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 27 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 173</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 64 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 174</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 101 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 175</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 138 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 176</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 175 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 177</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 9 · 212 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 178</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 10 · 249 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 179</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 11 · 286 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 180</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 12 · 323 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 181</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 13 · 360 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 182</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 14 · 397 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 183</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 15 · 434 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 184</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 16 · 471 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 185</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 17 · 508 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 186</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 18 · 545 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 187</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 19 · 582 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 188</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 20 · 619 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 189</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 21 · 656 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 190</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 22 · 693 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 191</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 23 · 730 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 192</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 24 · 767 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 193</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 1 · 804 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 194</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 2 · 841 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 195</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 3 · 878 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 196</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 4 · 15 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 197</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 5 · 52 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 198</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 6 · 89 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 199</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 7 · 126 pallets free</span>
+        </div>
+        <div aria-selected="false" data-part="item" data-part-item="" role="option">
+          <span data-part="label" data-part-label=""
+            ><span data-part="root" data-ui="highlight" data-part-root="" data-ui-highlight=""
+              >Warehouse 200</span
+            ></span
+          ><span data-part="description" data-part-description="">Aisle 8 · 163 pallets free</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Read-only, then disabled: the tints follow the text color. -->
+<section data-scene="states">
+  <div
+    data-part="root"
+    data-part-root=""
+    data-ui="mentions"
+    data-ui-mentions=""
+    data-readonly="true"
+  >
+    <textarea
+      data-readonly=""
+      data-part="root"
+      data-resize="block"
+      data-size="md"
+      data-ui="textarea"
+      data-variant="outline"
+      style="--slotted-textarea-rows: 2; --slotted-textarea-max-rows: 12"
+      data-part-root=""
+      data-ui-textarea=""
+      readonly=""
+      rows="2"
+      aria-autocomplete="list"
+      aria-label="Comment"
+    >
+Approved by @Ana Lima; @Carla Mendes books the carrier.</textarea
+    ><!-- prettier-ignore -->
+    <div aria-hidden="true" data-part="highlight" data-part-highlight="" style="box-sizing: border-box; direction: ltr; border-block-start-width: 1px; border-block-end-width: 1px; border-inline-start-width: 1px; border-inline-end-width: 1px; border-style: solid; padding-block-start: 6.25px; padding-block-end: 6.25px; padding-inline-start: 13px; padding-inline-end: 13px; font-family: 'Geist Variable', ui-sans-serif, system-ui, sans-serif; font-size: 13px; font-stretch: 100%; font-style: normal; font-variant: normal; font-weight: 400; font-feature-settings: normal; font-variation-settings: normal; font-kerning: auto; line-height: 19.5px; letter-spacing: normal; word-spacing: 0px; tab-size: 8; text-align: start; text-indent: 0px; text-transform: none; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; hyphens: manual; border-color: transparent">Approved by <span data-part="mark" data-part-mark="" data-trigger="@" data-id="user:12">@Ana Lima</span>; <span data-part="mark" data-part-mark="" data-trigger="@" data-id="user:33">@Carla Mendes</span> books the carrier.</div>
+  </div>
+</section>
