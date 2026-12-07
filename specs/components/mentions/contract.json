@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 5,
+  "family": "mentions",
+  "ui": "mentions",
+  "catalog": {
+    "group": "Forms",
+    "summary": "Names picked at the caret of a textarea."
+  },
+  "composes": {
+    "input": ["textarea", "prompt-composer"]
+  },
+  "messages": ["suggestions", "loading", "empty", "error", "retry", "results"],
+  "keyboard": [
+    {
+      "key": "ArrowDown",
+      "effect": "open, moves the active row to the next one, wrapping at the end",
+      "focus": "stays in the textarea, caret unmoved",
+      "source": "pattern"
+    },
+    {
+      "key": "ArrowUp",
+      "effect": "open, moves the active row to the previous one, wrapping at the start",
+      "focus": "stays in the textarea, caret unmoved",
+      "source": "pattern"
+    },
+    {
+      "key": "Enter",
+      "effect": "open, replaces the trigger and the query with the active row’s mention and a space, and closes; after a failed search, retries; closed or composing, the textarea’s own Enter",
+      "focus": "the textarea, caret after the inserted space",
+      "source": "pattern"
+    },
+    {
+      "key": "Tab",
+      "effect": "open, accepts the active row as Enter does; closed, moves focus as usual",
+      "focus": "the textarea when open",
+      "source": "family"
+    },
+    {
+      "key": "Escape",
+      "effect": "closes the list and keeps the text; the same query stays closed until the text before the caret changes",
+      "focus": "the textarea",
+      "source": "pattern"
+    },
+    {
+      "key": "Backspace",
+      "effect": "with the caret right after a mention, removes the whole mention",
+      "focus": "the textarea, caret where the mention started",
+      "source": "family"
+    }
+  ],
+  "stateModel": {
+    "value": {
+      "controlled": "value",
+      "uncontrolled": "defaultValue",
+      "request": "onValueChange",
+      "reasons": ["keyboard", "select", "remove", "programmatic"]
+    }
+  },
+  "stateAttributes": {
+    "open": "data-open",
+    "loading": "data-loading",
+    "disabled": "data-disabled",
+    "readonly": "data-readonly"
+  },
+  "dataAttributes": {
+    "data-trigger": "the content and each mark carry the trigger character they belong to",
+    "data-current": "the active row of the list"
+  },
+  "mentions": {
+    "module": "@slotted/core/mentions",
+    "layer": "textarea + mirror",
+    "markup": "<trigger>[<label>](<id>)",
+    "text": "the textarea shows the trigger and the label; the markup is the family's value and posts under `name`",
+    "sources": "one source per trigger: a list filtered on the client, or search(query, { signal }) returning items or a promise; a newer query aborts the older one",
+    "query": "a trigger at the start of the text or after a space or an opening bracket opens the list; the query runs to the caret and stops at a space unless the source allows spaces",
+    "edit": "an edit inside a mention turns it back into text; Backspace right after a mention removes it whole",
+    "aria": ["aria-autocomplete", "aria-controls", "aria-activedescendant"],
+    "announce": "the number of results, politely, once a search settles",
+    "wait": "a search that answers within 200 ms draws nothing; a first search draws skeleton rows, a later one keeps the rows on screen and marks the list busy; once drawn, the wait shows for 400 ms at least",
+    "error": "the status row says the search failed and offers a retry, by button or Enter; typing again also retries"
+  },
+  "members": {
+    "mentions": {
+      "nativeElement": "div",
+      "defaults": {},
+      "capabilities": ["value", "loading", "disabled", "readOnly", "live"],
+      "states": ["default", "open", "loading", "disabled", "readonly"],
+      "parts": [
+        "root",
+        "highlight",
+        "mark",
+        "positioner",
+        "content",
+        "item",
+        "avatar",
+        "label",
+        "description",
+        "placeholder",
+        "status"
+      ]
+    }
+  },
+  "scenarios": {
+    "mentions": [
+      "playground",
+      "comment",
+      "triggers",
+      "async",
+      "empty",
+      "prompt",
+      "value",
+      "long",
+      "states",
+      "rtl"
+    ]
+  }
+}
