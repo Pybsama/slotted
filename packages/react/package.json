@@ -314,6 +314,10 @@
       "types": "./dist/types/media-viewer/index.d.ts",
       "import": "./dist/media-viewer.js"
     },
+    "./mentions": {
+      "types": "./dist/types/mentions/index.d.ts",
+      "import": "./dist/mentions.js"
+    },
     "./menu": {
       "types": "./dist/types/menu/index.d.ts",
       "import": "./dist/menu.js"

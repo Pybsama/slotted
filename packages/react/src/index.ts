@@ -68,6 +68,7 @@ export * from './listbox';
 export * from './loading-overlay';
 export * from './markdown';
 export * from './media-viewer';
+export * from './mentions';
 export * from './menu';
 export * from './menubar';
 export * from './meter';
