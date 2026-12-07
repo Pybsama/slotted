@@ -7,7 +7,7 @@ import { SlStack } from '@slotted/angular/stack';
 import { SlSwitch } from '@slotted/angular/switch';
 import { SlTextarea } from '@slotted/angular/textarea';
 
-const first = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa', 'Fábio', 'Gabriela', 'Hugo'];
+const first = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa', 'Felix', 'Gabriela', 'Hugo'];
 const last = ['Lima', 'Costa', 'Mendes', 'Rocha', 'Teixeira'];
 const directory: MentionItem[] = first.flatMap((given, row) =>
   last.map((family, column) => ({

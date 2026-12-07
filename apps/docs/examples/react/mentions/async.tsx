@@ -8,7 +8,7 @@ import { Stack } from '@slotted/react/stack';
 import { Switch } from '@slotted/react/switch';
 import { Textarea } from '@slotted/react/textarea';
 
-const first = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa', 'Fábio', 'Gabriela', 'Hugo'];
+const first = ['Ana', 'Bruno', 'Carla', 'Diego', 'Elisa', 'Felix', 'Gabriela', 'Hugo'];
 const last = ['Lima', 'Costa', 'Mendes', 'Rocha', 'Teixeira'];
 const directory: MentionItem[] = first.flatMap((given, row) =>
   last.map((family, column) => ({

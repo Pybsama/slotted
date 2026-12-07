@@ -11,7 +11,12 @@ const team = [
 const orders = [
   { id: 'order:1042', label: 'NW-1042', description: 'Alfreds Futterkiste · $4,820.00' },
   { id: 'order:1043', label: 'NW-1043', description: 'Ernst Handel · $12,310.50' },
-  { id: 'order:1047', label: 'NW-1047', description: 'Que Delícia · $918.20', disabled: true },
+  {
+    id: 'order:1047',
+    label: 'NW-1047',
+    description: 'Quick-Stop Markets · $918.20',
+    disabled: true,
+  },
   { id: 'order:1051', label: 'NW-1051', description: 'Rattlesnake Canyon · $2,145.00' },
 ];
 

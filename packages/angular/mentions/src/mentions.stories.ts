@@ -24,7 +24,7 @@ import { ANGULAR_MENTIONS_DOCS, ANGULAR_MENTIONS_TOKENS } from './mentions.docs'
 
 const team: MentionItem[] = [
   { id: 'user:12', label: 'Ana Lima', description: 'Accounts payable', avatar: '' },
-  { id: 'user:18', label: 'André Souza', description: 'Treasury', avatar: '' },
+  { id: 'user:18', label: 'Andrea Santos', description: 'Treasury', avatar: '' },
   { id: 'user:21', label: 'Anita Duarte', description: 'Logistics', avatar: '' },
   { id: 'user:27', label: 'Bruno Costa', description: 'Sales, South region', avatar: '' },
   { id: 'user:33', label: 'Carla Mendes', description: 'Procurement', avatar: '' },
@@ -33,7 +33,12 @@ const team: MentionItem[] = [
 const orders: MentionItem[] = [
   { id: 'order:1042', label: 'NW-1042', description: 'Alfreds Futterkiste · $4,820.00' },
   { id: 'order:1043', label: 'NW-1043', description: 'Ernst Handel · $12,310.50' },
-  { id: 'order:1047', label: 'NW-1047', description: 'Que Delícia · $918.20', disabled: true },
+  {
+    id: 'order:1047',
+    label: 'NW-1047',
+    description: 'Quick-Stop Markets · $918.20',
+    disabled: true,
+  },
   { id: 'order:1051', label: 'NW-1051', description: 'Rattlesnake Canyon · $2,145.00' },
 ];
 
@@ -193,7 +198,7 @@ export const Empty: Story = {
       <sl-mentions [sources]="approvers">
         <textarea slTextarea rows="3"></textarea>
       </sl-mentions>
-      <span slFieldDescription>Type &#64;zé to see a query with no match.</span>
+      <span slFieldDescription>Type &#64;zed to see a query with no match.</span>
     </div>`),
 };
 

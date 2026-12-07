@@ -70,11 +70,11 @@ describe('an edit', () => {
     const { text, caret } = insertMention(
       typed,
       { start: 13, end: 16 },
-      { trigger: '@', label: 'João Reis', id: 'u2' },
+      { trigger: '@', label: 'Joan Reyes', id: 'u2' },
     );
 
-    expect(text.text).toBe('Ask @Ana now @João Reis ');
-    expect(caret).toBe(24);
+    expect(text.text).toBe('Ask @Ana now @Joan Reyes ');
+    expect(caret).toBe(25);
     expect(text.mentions.map((item) => item.id)).toEqual(['u1', 'u2']);
   });
 
@@ -128,14 +128,21 @@ describe('the query', () => {
 });
 
 describe('the filter', () => {
-  const people = [{ label: 'Beatriz Ávila' }, { label: 'Álvaro Ana' }, { label: 'Ana Lima' }];
+  /* Escaped accents: the case is accented names, not text in another language. */
+  const people = [
+    { label: 'Chlo\u00e9 \u00c9mery' },
+    { label: '\u00c9mile Ana' },
+    { label: 'Ana Lima' },
+  ];
 
   it('matches a label or a word of it, accents and case aside, labels that start with it first', () => {
     expect(filterMentions(people, 'an').map((item) => item.label)).toEqual([
       'Ana Lima',
-      'Álvaro Ana',
+      '\u00c9mile Ana',
     ]);
-    expect(filterMentions(people, 'AVI').map((item) => item.label)).toEqual(['Beatriz Ávila']);
+    expect(filterMentions(people, 'EME').map((item) => item.label)).toEqual([
+      'Chlo\u00e9 \u00c9mery',
+    ]);
     expect(filterMentions(people, '')).toHaveLength(3);
   });
 });

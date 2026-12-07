@@ -15,7 +15,7 @@ export default function MentionsEmpty() {
         <Textarea rows={3} />
       </Mentions>
       <FieldDescription>
-        Only two people approve purchases. Type @zé to see a query with no match.
+        Only two people approve purchases. Type @zed to see a query with no match.
       </FieldDescription>
     </Field>
   );

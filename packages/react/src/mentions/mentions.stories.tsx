@@ -22,7 +22,7 @@ import { REACT_MENTIONS_DOCS, REACT_MENTIONS_TOKENS } from './mentions.docs';
 
 const team: MentionItem[] = [
   { id: 'user:12', label: 'Ana Lima', description: 'Accounts payable', avatar: '' },
-  { id: 'user:18', label: 'André Souza', description: 'Treasury', avatar: '' },
+  { id: 'user:18', label: 'Andrea Santos', description: 'Treasury', avatar: '' },
   { id: 'user:21', label: 'Anita Duarte', description: 'Logistics', avatar: '' },
   { id: 'user:27', label: 'Bruno Costa', description: 'Sales, South region', avatar: '' },
   { id: 'user:33', label: 'Carla Mendes', description: 'Procurement', avatar: '' },
@@ -31,7 +31,12 @@ const team: MentionItem[] = [
 const orders: MentionItem[] = [
   { id: 'order:1042', label: 'NW-1042', description: 'Alfreds Futterkiste · $4,820.00' },
   { id: 'order:1043', label: 'NW-1043', description: 'Ernst Handel · $12,310.50' },
-  { id: 'order:1047', label: 'NW-1047', description: 'Que Delícia · $918.20', disabled: true },
+  {
+    id: 'order:1047',
+    label: 'NW-1047',
+    description: 'Quick-Stop Markets · $918.20',
+    disabled: true,
+  },
   { id: 'order:1051', label: 'NW-1051', description: 'Rattlesnake Canyon · $2,145.00' },
 ];
 
@@ -168,7 +173,7 @@ export const Empty: Story = {
       <Mentions sources={[{ trigger: '@', items: team.slice(0, 2) }]}>
         <Textarea rows={3} />
       </Mentions>
-      <FieldDescription>Type @zé to see a query with no match.</FieldDescription>
+      <FieldDescription>Type @zed to see a query with no match.</FieldDescription>
     </Field>
   ),
 };

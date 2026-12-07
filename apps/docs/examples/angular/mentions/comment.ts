@@ -5,7 +5,7 @@ import { SlTextarea } from '@slotted/angular/textarea';
 
 const team = [
   { id: 'user:12', label: 'Ana Lima', description: 'Accounts payable', avatar: '' },
-  { id: 'user:18', label: 'André Souza', description: 'Treasury', avatar: '' },
+  { id: 'user:18', label: 'Andrea Santos', description: 'Treasury', avatar: '' },
   { id: 'user:21', label: 'Anita Duarte', description: 'Logistics', avatar: '' },
   { id: 'user:27', label: 'Bruno Costa', description: 'Sales, South region', avatar: '' },
   { id: 'user:33', label: 'Carla Mendes', description: 'Procurement', avatar: '' },

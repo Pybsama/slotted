@@ -18,7 +18,7 @@ const approvers = [
         <textarea slTextarea rows="3"></textarea>
       </sl-mentions>
       <span slFieldDescription
-        >Only two people approve purchases. Type &#64;zé to see a query with no match.</span
+        >Only two people approve purchases. Type &#64;zed to see a query with no match.</span
       >
     </div>
   `,

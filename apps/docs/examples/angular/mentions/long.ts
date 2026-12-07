@@ -8,11 +8,11 @@ const warehouses: MentionItem[] = Array.from({ length: 200 }, (_, index) => ({
   id: `site:${index + 1}`,
   label:
     index === 0
-      ? 'Distribution Centre São José dos Campos — Cold Chain and Pharmaceuticals Annex'
+      ? 'Distribution Centre San Jose del Valle — Cold Chain and Pharmaceuticals Annex'
       : `Warehouse ${String(index + 1).padStart(3, '0')}`,
   description:
     index === 0
-      ? 'Rodovia Presidente Dutra, km 154, Galpão 7, Doca 12 a 18, São José dos Campos, SP'
+      ? 'Interstate 5, Exit 154, Building 7, Docks 12 to 18, San Jose del Valle, CA'
       : `Aisle ${(index % 24) + 1} · ${(index * 37) % 900} pallets free`,
 }));
 
