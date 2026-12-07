@@ -150,8 +150,8 @@
    * script measures a line. The band below stays where the reader's thumb
    * expects it.
    */
-  [data-ui-prompt-composer] > [data-part-input],
-  [data-ui-prompt-composer] > [data-ui-mentions] > [data-part-input] {
+  [data-ui-prompt-composer] > [data-ui-mentions] > [data-part-input],
+  [data-ui-prompt-composer] > [data-part-input] {
     appearance: none;
     background: transparent;
     border: 0;
@@ -181,13 +181,13 @@
     unicode-bidi: plaintext;
   }
 
-  [data-ui-prompt-composer] > [data-part-input]::placeholder,
-  [data-ui-prompt-composer] > [data-ui-mentions] > [data-part-input]::placeholder {
+  [data-ui-prompt-composer] > [data-ui-mentions] > [data-part-input]::placeholder,
+  [data-ui-prompt-composer] > [data-part-input]::placeholder {
     color: var(--slotted-prompt-composer-placeholder-color, var(--slotted-text-muted, GrayText));
   }
 
-  [data-ui-prompt-composer] > [data-part-input]::selection,
-  [data-ui-prompt-composer] > [data-ui-mentions] > [data-part-input]::selection {
+  [data-ui-prompt-composer] > [data-ui-mentions] > [data-part-input]::selection,
+  [data-ui-prompt-composer] > [data-part-input]::selection {
     background-color: var(
       --slotted-prompt-composer-selection-background,
       var(--slotted-tone-accent-surface, Highlight)
@@ -597,8 +597,14 @@
    * the theme's large shadow, because a surface that is being written on
    * comes forward.
    */
+  [data-ui-prompt-composer][data-part-root]:has(> [data-part-input]:focus-visible) {
+    box-shadow: var(--_lift-focus);
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: var(--slotted-control-focus-ring-offset, var(--slotted-focus-ring-offset, 2px));
+  }
+
+  /* The same ring for the value wrapped by mentions; one list would mix two specificities. */
   [data-ui-prompt-composer][data-part-root]:has(
-      > [data-part-input]:focus-visible,
       > [data-ui-mentions] > [data-part-input]:focus-visible
     ) {
     box-shadow: var(--_lift-focus);
