@@ -1,0 +1,62 @@
+---
+title: Mentions
+description: Lets a reader name people, orders or files at the caret of a textarea, draws each mention over the text, and keeps its id in the value.
+---
+
+<Example name="comment" />
+
+<Installation />
+
+## A comment that mentions a teammate
+
+`Mentions` in React and `sl-mentions` in Angular wrap a textarea the product already has. Typing `@` and a few letters opens a list under the trigger; ArrowDown, ArrowUp and Enter, or a click, write the name followed by a space. The textarea keeps its own editing, undo, spellcheck and form behavior: the mentions are a tint drawn on a layer over its text, not markup inside it. Backspace right after a name removes it whole, and an edit inside a name turns it back into plain text.
+
+<Example name="comment" />
+
+## Several triggers
+
+Each source answers one trigger character, so `@` can list people and `#` orders in the same field. An item with `avatar` draws one, even an empty string, which draws the initials; an item with `disabled` is shown and skipped by the arrows. A trigger opens only at the start of a line or after a space, so an email address opens nothing.
+
+<Example name="triggers" />
+
+## Searching a directory
+
+A source with `search` receives the query and an `AbortSignal`, and returns a promise of items; a newer query aborts the search it replaces. Nothing is drawn for the first 200 ms, so a fast answer does not flash. A first search then draws skeleton rows in the shape of the rows the trigger last returned; a later search keeps its rows on screen, dimmed, until the answer arrives. A failed search says so in the list and offers a retry, which Enter also runs.
+
+<Example name="async" />
+
+## No match
+
+A query nothing matches says so in one row as tall as an option. Enter then writes a new line, as it does with the list closed.
+
+<Example name="empty" />
+
+## In a prompt composer
+
+The family wraps `PromptComposerInput` the same way. While the list is open Enter accepts the row and the message stays in the composer; with the list closed Enter sends, as the composer does on its own.
+
+<Example name="prompt" />
+
+## The value
+
+The value writes each mention as `@[label](id)`: the textarea shows `@Ana Lima` and the value holds `@[Ana Lima](user:12)`. `parseMentions` from `@slotted/core/mentions` splits a value into text and mentions, which gives the ids to notify. With `name`, the value posts with the surrounding form.
+
+<Example name="value" />
+
+## Long lists and long names
+
+Every row keeps one height, and a name or a description that does not fit ends in an ellipsis. The list scrolls inside itself to keep the active row in view and never scrolls the page. In the text, a long mention wraps with the line it is on and its tint follows it.
+
+<Example name="long" />
+
+## Read-only and disabled
+
+The family takes its states from the textarea, so a `Field` that is read-only or disabled sets them. Read-only keeps the text selectable and opens no list; disabled greys the tints with the text.
+
+<Example name="states" />
+
+## Right to left
+
+On a right-to-left page the list opens under the trigger and its rows mirror, the avatar on the right. `dir="auto"` on the textarea keeps a note written in another script in its own direction, and the tints follow the names wherever the bidirectional algorithm places them.
+
+<Example name="rtl" />
