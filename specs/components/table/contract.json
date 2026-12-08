@@ -4,7 +4,7 @@
   "ui": "table",
   "catalog": {
     "group": "Data display",
-    "summary": "Semantic table with sorting, filters and selection."
+    "summary": "Semantic table: sorting, filters, selection."
   },
   "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/table/",
   "patternStatus": "Read on 2026-09-09 from the rendered page and from content/patterns/table/table-pattern.html in w3c/aria-practices, so the sentence that decides the family is the source's rather than the page's summary.",

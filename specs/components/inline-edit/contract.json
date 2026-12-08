@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 5,
+  "family": "inline-edit",
+  "ui": "inline-edit",
+  "catalog": {
+    "group": "Forms",
+    "summary": "A value read and edited in the same box."
+  },
+  "composes": {
+    "editor": ["text-field", "textarea", "number-field", "select", "date-picker"]
+  },
+  "messages": ["edit", "confirm", "cancel", "empty", "failed"],
+  "keyboard": [
+    {
+      "key": "Enter",
+      "effect": "on the preview, opens the editor; in the editor, saves the draft, except in a textarea, where it writes a line break",
+      "focus": "the editor’s first field, its text selected; after saving, the preview",
+      "source": "family"
+    },
+    {
+      "key": "Space",
+      "effect": "on the preview, opens the editor",
+      "focus": "the editor’s first field, its text selected",
+      "source": "pattern"
+    },
+    {
+      "key": "Mod+Enter",
+      "effect": "in the editor, saves the draft, a textarea included",
+      "focus": "the preview",
+      "source": "family"
+    },
+    {
+      "key": "Escape",
+      "effect": "in the editor, drops the draft and shows the saved value; a popup open inside the editor closes first",
+      "focus": "the preview",
+      "source": "family"
+    },
+    {
+      "key": "Tab",
+      "effect": "focus leaving the editor saves the draft; with commitOnBlur off, the editor stays open",
+      "focus": "the next element in the page",
+      "source": "family"
+    }
+  ],
+  "axes": {
+    "size": ["sm", "md", "lg"]
+  },
+  "stateModel": {
+    "value": {
+      "controlled": "value",
+      "uncontrolled": "defaultValue",
+      "request": "onValueChange",
+      "reasons": ["keyboard", "pointer", "blur"]
+    },
+    "editing": {
+      "controlled": "editing",
+      "uncontrolled": "defaultEditing",
+      "request": "onEditingChange",
+      "reasons": ["keyboard", "pointer", "escape", "blur"]
+    }
+  },
+  "stateAttributes": {
+    "editing": "data-editing",
+    "loading": "data-loading",
+    "invalid": "data-invalid",
+    "disabled": "data-disabled",
+    "readonly": "data-readonly"
+  },
+  "dataAttributes": {
+    "data-empty": "the preview, while the value is empty and the placeholder shows",
+    "data-multiline": "the root, when the preview wraps as a textarea does rather than ending in an ellipsis"
+  },
+  "inlineEdit": {
+    "box": "the preview and the editor occupy the same box: opening the editor moves no text and changes no height",
+    "editor": "any control that takes value and onValueChange; the family hands it the draft and the request that changes it",
+    "save": "onCommit(value, { signal }) may return nothing, a refusal message, or a promise of either; while it runs the editor is busy and keeps the draft",
+    "error": "a refusal shows its message under the editor; a rejected promise shows the catalog’s failure message; the draft stays and the field is described by the message",
+    "blur": "focus leaving the root saves, unless it moves into a popup an element of the editor controls",
+    "focus": "opening moves focus into the editor; saving or dropping returns it to the preview",
+    "preview": "a button named by the edit message and the label, described by the value"
+  },
+  "members": {
+    "inline-edit": {
+      "nativeElement": "div",
+      "defaults": {
+        "size": "md",
+        "commitOnBlur": true,
+        "multiline": false
+      },
+      "capabilities": [
+        "value",
+        "editing",
+        "size",
+        "loading",
+        "invalid",
+        "disabled",
+        "readOnly",
+        "live"
+      ],
+      "states": ["default", "editing", "loading", "invalid", "disabled", "readonly"],
+      "parts": [
+        "root",
+        "preview",
+        "value",
+        "indicator",
+        "editor",
+        "actions",
+        "confirm",
+        "cancel",
+        "error"
+      ]
+    }
+  },
+  "scenarios": {
+    "inline-edit": [
+      "playground",
+      "details",
+      "title",
+      "multiline",
+      "select",
+      "failure",
+      "cell",
+      "states",
+      "rtl"
+    ]
+  }
+}

@@ -4,7 +4,7 @@
   "ui": "clock",
   "catalog": {
     "group": "Forms",
-    "summary": "Hours, minutes and seconds of a time, all in view."
+    "summary": "Hours, minutes and seconds, all in view."
   },
   "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/listbox/",
   "rootRole": "group",

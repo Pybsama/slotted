@@ -4,7 +4,7 @@
   "ui": "code-block",
   "catalog": {
     "group": "Data display",
-    "summary": "Highlighted source code with copy and line limits."
+    "summary": "Highlighted code with copy and line limits."
   },
   "rootRole": "none",
   "pattern": null,

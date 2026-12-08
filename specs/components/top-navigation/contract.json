@@ -4,7 +4,7 @@
   "ui": "top-navigation",
   "catalog": {
     "group": "Navigation",
-    "summary": "Application header with brand, search and account."
+    "summary": "App header: brand, search and account."
   },
   "pattern": "https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/examples/disclosure-navigation/",
   "landmarkPattern": "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/",

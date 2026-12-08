@@ -4,7 +4,7 @@
   "ui": "button",
   "catalog": {
     "group": "Actions",
-    "summary": "Button, link button, icon button and toggle button."
+    "summary": "Button, link, icon and toggle buttons."
   },
   "axes": {
     "tone": ["accent", "secondary", "neutral", "info", "success", "warning", "danger"],

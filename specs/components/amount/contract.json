@@ -4,7 +4,7 @@
   "ui": "amount",
   "catalog": {
     "group": "Data display",
-    "summary": "Sum of money in one currency, formatted by locale."
+    "summary": "Money in one currency, formatted by locale."
   },
   "axes": {
     "size": ["inherit", "sm", "md", "lg", "xl"],
