@@ -140,6 +140,10 @@
       "types": "./dist/types/mask/index.d.ts",
       "import": "./dist/mask.js"
     },
+    "./inline-edit": {
+      "types": "./dist/types/inline-edit/index.d.ts",
+      "import": "./dist/inline-edit.js"
+    },
     "./mentions": {
       "types": "./dist/types/mentions/index.d.ts",
       "import": "./dist/mentions.js"

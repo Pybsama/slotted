@@ -46,6 +46,7 @@ import { ptBR as filterBar } from './pt-BR/filter-bar';
 import { ptBR as form } from './pt-BR/form';
 import { ptBR as fullscreen } from './pt-BR/fullscreen';
 import { ptBR as importExportCenter } from './pt-BR/import-export-center';
+import { ptBR as inlineEdit } from './pt-BR/inline-edit';
 import { ptBR as keys } from './pt-BR/keys';
 import { ptBR as link } from './pt-BR/link';
 import { ptBR as loadingOverlay } from './pt-BR/loading-overlay';
@@ -141,6 +142,7 @@ export const PT_BR: SlottedMessages = {
   form,
   fullscreen,
   importExportCenter,
+  inlineEdit,
   keys,
   link,
   loadingOverlay,

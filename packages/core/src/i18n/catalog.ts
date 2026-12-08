@@ -44,6 +44,7 @@ import * as filterBarModule from './messages/filter-bar';
 import * as formModule from './messages/form';
 import * as fullscreenModule from './messages/fullscreen';
 import * as importExportCenterModule from './messages/import-export-center';
+import * as inlineEditModule from './messages/inline-edit';
 import * as keysModule from './messages/keys';
 import * as linkModule from './messages/link';
 import * as loadingOverlayModule from './messages/loading-overlay';
@@ -138,6 +139,7 @@ export type { FilterBarMessages } from './messages/filter-bar';
 export type { FormMessages } from './messages/form';
 export type { FullscreenMessages } from './messages/fullscreen';
 export type { ImportExportCenterMessages } from './messages/import-export-center';
+export type { InlineEditMessages } from './messages/inline-edit';
 export type { KeysMessages } from './messages/keys';
 export type { LinkMessages } from './messages/link';
 export type { LoadingOverlayMessages } from './messages/loading-overlay';
@@ -232,6 +234,7 @@ export { filterBarMessages } from './messages/filter-bar';
 export { formMessages } from './messages/form';
 export { fullscreenMessages } from './messages/fullscreen';
 export { importExportCenterMessages } from './messages/import-export-center';
+export { inlineEditMessages } from './messages/inline-edit';
 export { keysMessages } from './messages/keys';
 export { linkMessages } from './messages/link';
 export { loadingOverlayMessages } from './messages/loading-overlay';
@@ -328,6 +331,7 @@ export interface SlottedMessages {
   readonly form: formModule.FormMessages;
   readonly fullscreen: fullscreenModule.FullscreenMessages;
   readonly importExportCenter: importExportCenterModule.ImportExportCenterMessages;
+  readonly inlineEdit: inlineEditModule.InlineEditMessages;
   readonly keys: keysModule.KeysMessages;
   readonly link: linkModule.LinkMessages;
   readonly loadingOverlay: loadingOverlayModule.LoadingOverlayMessages;
@@ -425,6 +429,7 @@ export const EN_US: SlottedMessages = {
   form: formModule.en,
   fullscreen: fullscreenModule.en,
   importExportCenter: importExportCenterModule.en,
+  inlineEdit: inlineEditModule.en,
   keys: keysModule.en,
   link: linkModule.en,
   loadingOverlay: loadingOverlayModule.en,
