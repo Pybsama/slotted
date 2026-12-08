@@ -1,0 +1,316 @@
+@layer slotted.components {
+  /**
+   * ── A value read and edited in the same box ───────────────────────────
+   *
+   * The preview is drawn on the geometry of the control that replaces it: the
+   * control height, the control's inline padding and a border of the
+   * control's width, transparent at rest. Opening the editor puts a
+   * text field's text on the pixel the preview's text stood on, so nothing
+   * moves when the reader starts typing. The editor is the consumer's
+   * control and keeps its own frame; this sheet draws only the preview, the
+   * actions that float under the box and the error.
+   */
+  [data-ui-inline-edit][data-part-root] {
+    --_font-size: var(--slotted-control-font-size-md, 13px);
+    --_height: var(--slotted-control-height-md, 34px);
+    /**
+     * The inset is the family's, not the control's: the ground hangs past the
+     * text by this much, and a description list leaves 8 pixels between a term
+     * and its value. The editor takes the same inset below, so its text stays
+     * where the preview's stood.
+     */
+    --_padding-inline: var(--slotted-inline-edit-padding-inline, var(--slotted-space-2, 0.25rem));
+    --_gap: var(--slotted-control-gap-md, 8px);
+    --_icon-size: var(--slotted-control-icon-size-md, 16px);
+    --_border: var(--slotted-control-border-width, 1px);
+
+    display: grid;
+    min-inline-size: 0;
+    position: relative;
+
+    /**
+     * The value's text stands where the same value would stand as plain text:
+     * at the start of its column, centered on the line beside a term or a
+     * cell. The box takes its inset and its height from the space around it,
+     * the way Notion and Linear draw a hover ground past the text.
+     */
+    --_line: calc(var(--slotted-line-height-md, 1.5) * var(--_font-size));
+    margin-block: calc((var(--_line) - var(--_height)) / 2);
+    margin-inline: calc(-1 * (var(--_padding-inline) + var(--_border)));
+  }
+
+  [data-ui-inline-edit][data-part-root][data-size='sm'] {
+    --_font-size: var(--slotted-control-font-size-sm, 12px);
+    --_height: var(--slotted-control-height-sm, 28px);
+    --_gap: var(--slotted-control-gap-sm, 6px);
+    --_icon-size: var(--slotted-control-icon-size-sm, 14px);
+  }
+
+  [data-ui-inline-edit][data-part-root][data-size='lg'] {
+    --_font-size: var(--slotted-control-font-size-lg, 15px);
+    --_height: var(--slotted-control-height-lg, 40px);
+    --_padding-inline: var(
+      --slotted-inline-edit-padding-inline-lg,
+      var(--slotted-space-3, 0.375rem)
+    );
+    --_gap: var(--slotted-control-gap-lg, 10px);
+    --_icon-size: var(--slotted-control-icon-size-lg, 18px);
+  }
+
+  /**
+   * The preview is a button the size of the editor's frame. Its ground
+   * appears under the pointer, the wash an inner control takes, so the box
+   * reads as editable without an edge that a table of values would repeat
+   * on every row.
+   */
+  [data-ui-inline-edit] > [data-part-preview] {
+    align-items: center;
+    appearance: none;
+    background: transparent;
+    border: var(--_border) solid transparent;
+    border-radius: var(--slotted-inline-edit-radius, var(--slotted-control-radius, 4px));
+    box-sizing: border-box;
+    color: inherit;
+    column-gap: var(--_gap);
+    cursor: pointer;
+    display: flex;
+    font-family: var(--slotted-control-font-family, system-ui, sans-serif);
+    font-size: var(--_font-size);
+    font-weight: inherit;
+    inline-size: 100%;
+    margin: 0;
+    min-block-size: var(--_height);
+    min-inline-size: 0;
+    padding-block: 0;
+    padding-inline: var(--_padding-inline);
+    text-align: start;
+    transition: background-color var(--slotted-control-transition-duration)
+      var(--slotted-control-transition-easing);
+  }
+
+  [data-ui-inline-edit] > [data-part-preview]:enabled:hover {
+    background-color: var(
+      --slotted-inline-edit-hover-background,
+      var(--slotted-tone-secondary-subtle-hover)
+    );
+  }
+
+  [data-ui-inline-edit] > [data-part-preview]:enabled:active {
+    background-color: var(
+      --slotted-inline-edit-active-background,
+      var(--slotted-tone-secondary-subtle-active)
+    );
+  }
+
+  [data-ui-inline-edit] > [data-part-preview]:focus-visible {
+    outline: var(--slotted-focus-ring-width, 2px) solid var(--slotted-focus-ring-color, Highlight);
+    outline-offset: calc(var(--slotted-focus-ring-offset, 2px) * -1);
+  }
+
+  /**
+   * One line, ended by an ellipsis: a long value is shown whole by opening
+   * the editor, and the box keeps the height of a control.
+   */
+  [data-ui-inline-edit] > [data-part-preview] > [data-part-value] {
+    flex: 1 1 auto;
+    line-height: var(--slotted-line-height-md, 1.5);
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /**
+   * The capitals stand in the middle of the box, where a text field puts the
+   * capitals of its input. Centering the line box instead put each face's
+   * capitals at a height of its own. The padding gives the trimmed box its
+   * line back, so the descenders stay inside the clip the ellipsis needs.
+   */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-inline-edit][data-part-root]:not([data-multiline])
+      > [data-part-preview]
+      > [data-part-value]:not(
+        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
+      ) {
+      padding-block: calc((1lh - 1cap) / 2);
+      text-box: trim-both cap alphabetic;
+    }
+  }
+
+  [data-ui-inline-edit] > [data-part-preview][data-empty] > [data-part-value] {
+    color: var(--slotted-inline-edit-placeholder-color, var(--slotted-text-muted, GrayText));
+  }
+
+  /**
+   * The pencil says the value can be changed. On a fine pointer it appears
+   * with the hover and with focus, so a list of values does not repeat it on
+   * every row; a touch screen has no hover, and draws it always.
+   */
+  [data-ui-inline-edit] > [data-part-preview] > [data-part-indicator] {
+    color: var(--slotted-text-muted, GrayText);
+    display: inline-flex;
+    flex: none;
+    --slotted-icon-size: var(--_icon-size);
+    transition: opacity var(--slotted-control-transition-duration)
+      var(--slotted-control-transition-easing);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    [data-ui-inline-edit] > [data-part-preview] > [data-part-indicator] {
+      opacity: 0;
+    }
+
+    [data-ui-inline-edit]
+      > [data-part-preview]:enabled:is(:hover, :focus-visible)
+      > [data-part-indicator] {
+      opacity: 1;
+    }
+  }
+
+  /**
+   * A preview that wraps stands on a textarea's geometry: the same block
+   * padding, derived from one line box in the control height, and the same
+   * line height, so the first line and every line under it keep their place.
+   */
+  [data-ui-inline-edit][data-part-root][data-multiline] {
+    margin-block: calc(-1 * max(0px, (var(--_height) - var(--_line)) / 2));
+  }
+
+  [data-ui-inline-edit][data-part-root][data-multiline] > [data-part-preview] {
+    align-items: start;
+    line-height: var(--slotted-textarea-line-height, var(--slotted-line-height-md, 1.5));
+    padding-block: max(0px, calc((var(--_height) - 1lh) / 2 - var(--_border)));
+  }
+
+  [data-ui-inline-edit][data-part-root][data-multiline] > [data-part-preview] > [data-part-value] {
+    line-height: inherit;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  [data-ui-inline-edit][data-part-root][data-multiline]
+    > [data-part-preview]
+    > [data-part-indicator] {
+    block-size: 1lh;
+    align-items: center;
+  }
+
+  /**
+   * The editor's control takes the box the preview had, and the family's
+   * inset through the control scale, the way a table hands its cell's inset
+   * to a `plain` control. Its focus ring is drawn inside that box and it
+   * takes no lift: nothing the open editor draws reaches past the box, so a
+   * term beside it or a row's rule under it is never covered.
+   */
+  [data-ui-inline-edit] > [data-part-editor] {
+    --slotted-control-padding-inline-sm: var(--_padding-inline);
+    --slotted-control-padding-inline-md: var(--_padding-inline);
+    --slotted-control-padding-inline-lg: var(--_padding-inline);
+    --slotted-control-focus-ring-offset: calc(-1 * var(--slotted-focus-ring-width, 2px));
+    --slotted-control-shadow: none;
+    --slotted-control-shadow-focus-geometry: 0 0 0 0;
+
+    display: grid;
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+  }
+
+  /**
+   * Save and cancel in one raised tray, attached under the editor's end by
+   * the gap of `--slotted-space-2`, over whatever follows: opening the editor
+   * pushes nothing down. The tray is placed out of flow in the editor's grid
+   * area, which is its containing block, so it follows the editor's height,
+   * one line or a textarea, and never sizes the row.
+   * When the space below belongs to a clipping edge, the binding sets
+   * `data-side="top"` from `actionsSide` and the tray opens over the editor.
+   */
+  [data-ui-inline-edit][data-part-root][data-editing] {
+    isolation: isolate;
+    z-index: 1;
+  }
+
+  [data-ui-inline-edit] > [data-part-actions] {
+    --_tray-gap: var(--slotted-space-2, 0.25rem);
+    /* The buttons' corners follow the tray's, one padding in. */
+    --slotted-control-radius: calc(
+      var(--slotted-inline-edit-actions-radius, var(--slotted-radius-lg, 8px)) -
+        var(--slotted-space-1, 0.125rem) - var(--slotted-border-width-thin, 1px)
+    );
+
+    background: var(--slotted-inline-edit-actions-surface, var(--slotted-surface-raised, Canvas));
+    border: var(--slotted-border-width-thin, 1px) solid
+      var(--slotted-inline-edit-actions-border, var(--slotted-border-subtle, CanvasText));
+    border-radius: var(--slotted-inline-edit-actions-radius, var(--slotted-radius-lg, 8px));
+    box-shadow: var(--slotted-inline-edit-actions-shadow, var(--slotted-shadow-md));
+    column-gap: var(--slotted-space-1, 0.125rem);
+    display: flex;
+    grid-area: 1 / 1 / 2 / 2;
+    padding: var(--slotted-space-1, 0.125rem);
+    inset-block-start: calc(100% + var(--_tray-gap));
+    inset-inline-end: 0;
+    position: absolute;
+    z-index: 1;
+  }
+
+  [data-ui-inline-edit][data-side='top'] > [data-part-actions] {
+    inset-block-end: calc(100% + var(--_tray-gap));
+    inset-block-start: auto;
+  }
+
+  /**
+   * The reason a save was refused, under the editor, on one line. It keeps
+   * clear of the tray hanging over its end and ends in an ellipsis first.
+   */
+  [data-ui-inline-edit] > [data-part-error] {
+    color: var(--slotted-tone-danger-text, CanvasText);
+    font-size: var(--slotted-control-font-size-sm, 12px);
+    line-height: var(--slotted-line-height-sm, 1.4);
+    margin-block-start: var(--slotted-space-2, 0.25rem);
+    min-inline-size: 0;
+    overflow: hidden;
+    padding-inline: var(--_padding-inline)
+      calc(
+        2 * var(--slotted-control-height-sm, 28px) + 3 * var(--slotted-space-1, 0.125rem) + 2 *
+          var(--slotted-border-width-thin, 1px) + var(--slotted-space-2, 0.25rem)
+      );
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /** The wait belongs to the confirm button; the editor under it stays readable. */
+  [data-ui-inline-edit][data-loading] > [data-part-editor] {
+    cursor: progress;
+  }
+
+  [data-ui-inline-edit][data-disabled] > [data-part-preview] {
+    color: var(--slotted-disabled-foreground, GrayText);
+    cursor: not-allowed;
+  }
+
+  [data-ui-inline-edit]:is([data-disabled], [data-readonly])
+    > [data-part-preview]
+    > [data-part-indicator] {
+    display: none;
+  }
+
+  [data-ui-inline-edit][data-readonly] > [data-part-preview] {
+    cursor: default;
+  }
+
+  @media (forced-colors: active) {
+    [data-ui-inline-edit] > [data-part-preview]:enabled:hover {
+      border-color: Highlight;
+    }
+
+    [data-ui-inline-edit] > [data-part-error] {
+      color: CanvasText;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-ui-inline-edit] > [data-part-preview],
+    [data-ui-inline-edit] > [data-part-preview] > [data-part-indicator] {
+      transition: none;
+    }
+  }
+}

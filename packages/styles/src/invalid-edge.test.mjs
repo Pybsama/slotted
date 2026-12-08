@@ -27,6 +27,8 @@ const ELSEWHERE = {
   field: 'a counter past its limit says so in figures and in weight',
   'field-group': 'it paints no invalid state; its fields paint their own',
   form: 'it paints no invalid state; its fields paint their own',
+  'inline-edit':
+    'the frame is the composed editor control, which takes `invalid` from the field the family hands it',
   message: 'a message that did not go says so in words under its surface',
   'phone-field': 'the frame is the composed `text-field`, which takes `data-invalid`',
   'picker-panel': 'the footer says in words what is wrong, and Apply is off',

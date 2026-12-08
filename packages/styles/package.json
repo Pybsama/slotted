@@ -165,6 +165,8 @@
     "./markdown/tokens.json": "./src/markdown/markdown.tokens.json",
     "./media-viewer/media-viewer.css": "./src/media-viewer/media-viewer.css",
     "./media-viewer/tokens.json": "./src/media-viewer/media-viewer.tokens.json",
+    "./inline-edit/inline-edit.css": "./src/inline-edit/inline-edit.css",
+    "./inline-edit/tokens.json": "./src/inline-edit/inline-edit.tokens.json",
     "./mentions/mentions.css": "./src/mentions/mentions.css",
     "./mentions/tokens.json": "./src/mentions/mentions.tokens.json",
     "./menu/menu.css": "./src/menu/menu.css",
