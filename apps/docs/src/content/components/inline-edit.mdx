@@ -1,0 +1,56 @@
+---
+title: Inline Edit
+description: Shows a value as text and turns it into the consumer's own control in the same box when pressed, with save and cancel in a tray under its end.
+---
+
+<Example name="details" />
+
+<Installation />
+
+## Values in a description list
+
+`InlineEdit` in React and `sl-inline-edit` in Angular draw a value as plain text that a press turns into a field. The preview stands on the geometry of the control that replaces it, so the text does not move when the editor opens and the row keeps its height. The editor is the product's own control: React hands it a `field` to spread on `TextField`, `Textarea` or `NumberField`; Angular hands the same values to an `slInlineEditEditor` template. Enter saves, Escape drops the draft, and focus leaving the editor saves.
+
+<Example name="details" />
+
+## Sizes
+
+`size` follows the control scale, so a title takes `lg` and a table cell takes `sm`. The editor receives the size and draws its control at the same step.
+
+<Example name="title" />
+
+## Several lines
+
+`multiline` lets the preview wrap on a textarea's geometry: the first line keeps its place when the textarea opens. In a textarea Enter writes a line, and Ctrl+Enter or Cmd+Enter saves.
+
+<Example name="multiline" />
+
+## A choice from a list
+
+A select works as the editor too. Choosing an option keeps the editor open, so the save button or Enter saves the choice. `renderValue` in React and an `slInlineEditValue` template in Angular draw the preview of a value that is not text, such as the label of the chosen option.
+
+<Example name="select" />
+
+## Saving and refusals
+
+`onCommit` in React and `commit` in Angular receive the draft and an `AbortSignal`. Returning nothing accepts the draft, and returning a message refuses it with that reason. A promise of either works too. While the save runs, the save button shows its own spinner and cancel is unavailable. A refusal keeps the draft, marks the field invalid and shows the reason under it, and a rejected promise shows the catalog's failure message. Type "Chai" to see a refusal, or turn the catalog offline to see a failure.
+
+<Example name="failure" />
+
+## In a table
+
+At `sm` with a `plain` field, a value starts on its column's text and centers on the row. Opening the editor leaves the row's height as it was, and the tray floats over the next row. Near the bottom edge of a scrolling or clipping box, the tray opens above the editor.
+
+<Example name="cell" />
+
+## States
+
+An empty value shows the placeholder, or the catalog's "Not set". `defaultEditing` in React and `[editing]` in Angular open the editor on the first render. Disabled keeps the button and refuses it. Read-only draws the value without a button and without the pencil.
+
+<Example name="states" />
+
+## Right to left
+
+On a right-to-left page the pencil sits at the start of the value, and the tray hangs under the editor's end on the left.
+
+<Example name="rtl" />
