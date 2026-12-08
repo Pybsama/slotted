@@ -59,6 +59,7 @@ export * from './i18n';
 export * from './icon';
 export * from './image';
 export * from './inline';
+export * from './inline-edit';
 export * from './inline-message';
 export * from './kbd';
 export * from './link';
