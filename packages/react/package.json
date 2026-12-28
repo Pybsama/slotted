@@ -614,6 +614,7 @@
     "test": "vitest run --project unit",
     "test:browser": "vitest run --project browser --project motion",
     "test:perf": "vitest run --config vitest.perf.config.ts",
+    "test:webkit": "vitest run --config vitest.webkit.config.ts",
     "typecheck": "tsc -p tsconfig.json --noEmit --pretty false",
     "verify": "pnpm test && pnpm test:browser && pnpm typecheck"
   },

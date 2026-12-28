@@ -44,14 +44,17 @@ describe('createDismissableLayer', () => {
    * The platform's way back reaches the layer and never the page under it: the
    * layer holds one history entry while it stands, a `popstate` that leaves
    * the entry is the gesture, and a layer closed by any other path takes its
-   * entry back. jsdom traverses the history on a task of its own, so each
-   * traversal is awaited through the `popstate` it dispatches.
+   * entry back. jsdom traverses the history on a task of its own: the reader's
+   * traversal is awaited through the `popstate` it dispatches, and the stack's
+   * own, which the page never hears, through the state it lands on.
    */
   describe('back', () => {
     const popped = () =>
       new Promise<void>((resolve) =>
         window.addEventListener('popstate', () => resolve(), { once: true }),
       );
+    const released = () =>
+      vi.waitFor(() => expect(history.state).toEqual({ navigationId: 7 }), { interval: 1 });
 
     beforeEach(() => {
       mount('<div id="layer"></div>');
@@ -94,17 +97,35 @@ describe('createDismissableLayer', () => {
       expect(refused).toBe(1);
       expect(history.state.__slottedLayer).toBe(token);
       handle.destroy();
-      await popped();
-      expect(history.state).toEqual({ navigationId: 7 });
+      await released();
     });
 
     it('takes its entry back when closed by another path, and reads no gesture in that', async () => {
       const log = recorder();
       const handle = createDismissableLayer(element('layer'), { ...log, back: true });
       handle.destroy();
-      await popped();
-      expect(history.state).toEqual({ navigationId: 7 });
+      await released();
       expect(log.reasons).toEqual([]);
+    });
+
+    it('takes its entry back in silence, and leaves the reader’s Back to the page', async () => {
+      const heard = vi.fn();
+      window.addEventListener('popstate', heard);
+      const closing = createDismissableLayer(element('layer'), { ...recorder(), back: true });
+      closing.destroy();
+      await released();
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      const silent = heard.mock.calls.length;
+
+      const open = createDismissableLayer(element('layer'), { ...recorder(), back: true });
+      const gesture = popped();
+      history.back();
+      await gesture;
+
+      expect(silent).toBe(0);
+      expect(heard).toHaveBeenCalledTimes(1);
+      open.destroy();
+      window.removeEventListener('popstate', heard);
     });
 
     it('leaves a navigation made while it stood alone: the entry is not stepped back over a push that kept its state', async () => {
@@ -128,14 +149,29 @@ describe('createDismissableLayer', () => {
       const next = createDismissableLayer(element('layer'), { ...second, back: true });
       /* No entry of its own while the first one's traversal is on its way. */
       expect(history.state.__slottedLayer).toBe(closed);
-      await popped();
-      await Promise.resolve();
+      await vi.waitFor(() => expect(history.state.__slottedLayer).not.toBe(closed));
       expect(history.state.__slottedLayer).toEqual(expect.any(String));
-      expect(history.state.__slottedLayer).not.toBe(closed);
       expect(second.reasons).toEqual([]);
       next.destroy();
-      await popped();
-      expect(history.state).toEqual({ navigationId: 7 });
+      await released();
+    });
+
+    it('reads no gesture in a traversal that lands after the wait for it', () => {
+      vi.useFakeTimers();
+      const back = vi.spyOn(history, 'back').mockImplementation(() => {});
+      const log = recorder();
+      createDismissableLayer(element('layer'), { ...recorder(), back: true }).destroy();
+      vi.advanceTimersByTime(1000);
+      const next = createDismissableLayer(element('layer'), { ...log, back: true });
+
+      history.replaceState({ navigationId: 7 }, '');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+
+      expect(back).toHaveBeenCalledTimes(1);
+      expect(log.reasons).toEqual([]);
+      next.destroy();
+      back.mockRestore();
+      vi.useRealTimers();
     });
 
     it('asks the topmost layer that holds an entry, one gesture at a time', async () => {

@@ -171,11 +171,6 @@ interface DocumentStack {
    * when it stood at that pointer's press.
    */
   pressed: ReadonlySet<Layer> | null;
-  /**
-   * How many `popstate` events are the stack's own doing — a `history.back()`
-   * that takes a closed layer's entry away — and not the reader's gesture.
-   */
-  ownPops: number;
   detach: () => void;
 }
 
@@ -185,6 +180,16 @@ interface DocumentLock {
   padding: string;
   /** Cancels the lock's write while it waits for the layout. */
   pending?: (() => void) | undefined;
+}
+
+/** A closed layer's entry on its way out of the session history. */
+interface Traversal {
+  /** The layer has called `history.back()`: the next `popstate` is its own, not the reader's. */
+  own: boolean;
+  /** Settles when the traversal lands, or when none is made. */
+  landed: Promise<void>;
+  /** Ends the wait. */
+  end: () => void;
 }
 
 /** Per document, so two copies of the library on one page keep two stacks. */
@@ -198,28 +203,46 @@ const stacks = new WeakMap<Document, DocumentStack>();
  * page back past the new entry and the new layer read that as the reader's
  * gesture and closed as it opened. A layer that opens while one is on its
  * way pushes its entry once it has landed, so there is never an entry for it
- * to cross. The wait is bounded, for a traversal that never dispatches.
+ * to cross. The wait is bounded; the event of a traversal that lands after it is
+ * still the layer's own.
  */
-const traversals = new WeakMap<Document, Promise<void>>();
+const traversals = new WeakMap<Document, Traversal>();
 const TRAVERSAL_WAIT = 500;
 
-/** Starts the wait for a traversal. Returns the function that ends it early, when none is made. */
-function awaitTraversal(doc: Document): () => void {
+/**
+ * Starts the wait for a traversal. Its `popstate` is the layer's own and stops
+ * here: a router that hears one reads a navigation of the reader's to the
+ * current page, and drops the navigation that is still loading. The listener is
+ * the wait's and not the stack's, which detaches when its last layer goes.
+ *
+ * WebKit and Firefox call the capture listeners of a window first. Chromium
+ * calls the listeners in the order they were added, so there a router created
+ * before the layer still hears the event; it has `CloseWatcher` since version
+ * 126, and no layer holds an entry where that exists.
+ */
+function awaitTraversal(doc: Document): Traversal {
   const view = doc.defaultView;
-  let done = () => {};
-  const landed = new Promise<void>((resolve) => {
-    done = () => {
-      view?.removeEventListener('popstate', done, true);
+  const traversal: Traversal = { own: false, landed: Promise.resolve(), end: () => {} };
+  const onPopState = (event: Event) => {
+    if (traversal.own) event.stopImmediatePropagation();
+    traversal.end();
+  };
+
+  traversal.landed = new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, TRAVERSAL_WAIT);
+    traversal.end = () => {
+      view?.removeEventListener('popstate', onPopState, true);
       clearTimeout(timer);
-      if (traversals.get(doc) === landed) traversals.delete(doc);
+      if (traversals.get(doc) === traversal) traversals.delete(doc);
       resolve();
     };
-    const timer = setTimeout(done, TRAVERSAL_WAIT);
-    view?.addEventListener('popstate', done, true);
   });
-  traversals.set(doc, landed);
-  return done;
+  view?.addEventListener('popstate', onPopState, true);
+  traversals.set(doc, traversal);
+
+  return traversal;
 }
+
 const locks = new WeakMap<Document, DocumentLock>();
 
 function documentStack(doc: Document): DocumentStack {
@@ -230,7 +253,6 @@ function documentStack(doc: Document): DocumentStack {
     layers: [],
     pressStart: null,
     pressed: null,
-    ownPops: 0,
     detach: () => {},
   };
 
@@ -245,7 +267,7 @@ function documentStack(doc: Document): DocumentStack {
   doc.addEventListener('pointerdown', onPress, true);
   doc.addEventListener('click', onPress, true);
   doc.addEventListener('focusin', onFocusIn, true);
-  /* Before the router's own listener, which is what makes the gesture the layer's. */
+  /* Capture for the same reason; Chromium calls a window's listeners in the order they were added. */
   view?.addEventListener('popstate', onPopState, true);
 
   state.detach = () => {
@@ -409,15 +431,13 @@ function pushEntry(doc: Document, layer: Layer) {
 /**
  * A `popstate` that left a layer's entry is the platform's way back. The
  * topmost layer holding an entry is asked, with the reason `back`; one that
- * refuses puts its entry back, so the page under it stays where it was. A
- * `popstate` the stack caused itself, taking a closed layer's entry away, is
- * counted and not read.
+ * refuses puts its entry back, so the page under it stays where it was. The
+ * `popstate` of a closed layer's own traversal is not read: where the wait for
+ * it is asked first, it does not arrive here.
  */
 function handlePopState(doc: Document, state: DocumentStack, event: Event) {
-  if (state.ownPops > 0) {
-    state.ownPops -= 1;
-    return;
-  }
+  if (traversals.get(doc)?.own) return;
+
   const token = currentToken(doc);
   for (const layer of [...state.layers].reverse()) {
     if (layer.entry === null) continue;
@@ -441,21 +461,23 @@ function handlePopState(doc: Document, state: DocumentStack, event: Event) {
  * The question is asked again a task after the close. A press that closes
  * the layer and navigates closes it first, and a router that pushes from a
  * microtask pushes after the close. A layer that opens meanwhile waits, as for a
- * traversal on its way.
+ * traversal on its way. A router that pushes later, once a loader is done,
+ * pushes over the entry the layer went back to.
  *
- * shortcut: a router that pushes later than one task is undone; a longer wait if one does.
+ * shortcut: a push between `history.back()` and its landing, a few
+ * milliseconds, is undone; wait for the landing in a router's own hook if one is.
  */
-function releaseEntry(doc: Document, state: DocumentStack, layer: Layer) {
+function releaseEntry(doc: Document, layer: Layer) {
   const entry = layer.entry;
   layer.entry = null;
   const history = doc.defaultView?.history;
   const current = () => currentToken(doc) === entry?.token && doc.location.href === entry.href;
   if (entry === null || !history || !current()) return;
 
-  const done = awaitTraversal(doc);
+  const traversal = awaitTraversal(doc);
   setTimeout(() => {
-    if (!current()) return done();
-    state.ownPops += 1;
+    if (!current()) return traversal.end();
+    traversal.own = true;
     history.back();
   }, 0);
 }
@@ -620,7 +642,7 @@ export function createDismissableLayer(
     const pending = traversals.get(doc);
     if (pending === undefined) pushEntry(doc, layer);
     else
-      void pending.then(() => {
+      void pending.landed.then(() => {
         if (!destroyed) pushEntry(doc, layer);
       });
   }
@@ -680,7 +702,7 @@ export function createDismissableLayer(
       layer.releaseScroll?.();
       layer.watcher?.destroy();
       layer.watcher = null;
-      releaseEntry(doc, state, layer);
+      releaseEntry(doc, layer);
       node.style.removeProperty(LAYER_DEPTH_PROPERTY);
       if (node.getAttribute('style') === '') node.removeAttribute('style');
 

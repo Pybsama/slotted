@@ -32,20 +32,15 @@ afterEach(() => {
  * one, and the next test reads a history one entry short. jsdom lands the
  * traversal two tasks after the call, so a test that ends while it is on its
  * way — the current entry still carries a layer's token, and no layer is open
- * — first waits for it, and then a fresh entry drops whatever stands ahead.
+ * — first waits for it, which no `popstate` tells the page, and then a fresh entry drops whatever stands ahead.
  */
 beforeEach(async () => {
-  const state: unknown = window.history.state;
-  if (typeof state === 'object' && state !== null && '__slottedLayer' in state) {
-    await new Promise<void>((resolve) => {
-      const done = () => {
-        window.removeEventListener('popstate', done);
-        clearTimeout(timer);
-        resolve();
-      };
-      const timer = setTimeout(done, 100);
-      window.addEventListener('popstate', done);
-    });
-  }
+  const held = () => {
+    const state: unknown = window.history.state;
+    return typeof state === 'object' && state !== null && '__slottedLayer' in state;
+  };
+  for (let waited = 0; held() && waited < 100; waited += 1)
+    await new Promise((resolve) => setTimeout(resolve, 1));
+
   window.history.pushState(null, '');
 });

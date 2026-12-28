@@ -35,7 +35,7 @@
     "test:scripts": "node --test scripts/test-changed.test.mjs",
     "check": "node scripts/run-gates.mjs format:changed lint:changed typecheck test:contracts test:scripts test:package-layers test:release test:docs test:i18n test:language",
     "check:affected": "pnpm check && pnpm test:changed",
-    "check:full": "pnpm check:gates && turbo run verify verify:site && pnpm --filter @slotted/react test:perf",
+    "check:full": "pnpm check:gates && turbo run verify verify:site && pnpm --filter @slotted/react test:perf && pnpm --filter @slotted/react test:webkit",
     "check:gates": "node scripts/run-gates.mjs format:check lint typecheck test:contracts test:scripts test:package-layers test:release test:docs test:i18n test:language",
     "eval:agent-docs": "node tools/agent-docs/bin/eval.mjs"
   },

@@ -21,7 +21,7 @@ jobs:
     if: ${{ !startsWith(github.event.head_commit.message, 'chore(release):') }}
     runs-on: ubuntu-24.04
     # `pnpm check:full`, split so its slowest parts run on runners of their own:
-    # the gates, React's two suites, Angular, the docs site, the docs checks that
+    # the gates, React's three suites, Angular, the docs site, the docs checks that
     # read no built page, and every other package. Each job builds only what its
     # checks read; both Docs jobs build React and Angular.
     strategy:
@@ -41,6 +41,11 @@ jobs:
               pnpm exec turbo run build --filter='@slotted/react^...' --filter=@slotted/themes &&
               pnpm --filter @slotted/react test:browser &&
               pnpm --filter @slotted/react test:perf
+          - name: React WebKit
+            webkit: true
+            run: >-
+              pnpm exec turbo run build --filter='@slotted/react^...' &&
+              pnpm --filter @slotted/react test:webkit
           - name: Angular
             chromium: true
             run: pnpm exec turbo run verify --filter=@slotted/angular
@@ -74,6 +79,12 @@ jobs:
       - name: Install Chromium
         if: ${{ matrix.chromium }}
         run: pnpm --filter @slotted/react exec playwright install --only-shell chromium
+
+      # What Chromium does not show, `*.webkit.browser.test.tsx`. The runner image
+      # lacks WebKit's system libraries.
+      - name: Install WebKit
+        if: ${{ matrix.webkit }}
+        run: pnpm --filter @slotted/react exec playwright install --with-deps webkit
 
       - name: Validate
         run: ${{ matrix.run }}
