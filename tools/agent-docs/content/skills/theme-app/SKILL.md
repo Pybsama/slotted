@@ -22,6 +22,7 @@ Take the first row that reaches the change.
 | A scheme's values chosen by the reader: an OLED black page, flat shadows        | a variant: per scheme, a derivation or a CSS value per token    | the theme's `variants`; `data-slotted-variant-<axis>` set to the value; `themeConformance` checks each value |
 | Spacing, corners, type, lines, shadows or motion                                | a token of a group in `{{docsDir}}/tokens.md`                   | the theme's `base`; `schemes` for a value per scheme; `densities` per density                                |
 | One family's look                                                               | a token the family's page lists under Tokens                    | the theme's `components`                                                                                     |
+| A value of the product no family reads: the stage of a pipeline                 | a token of the product, under a prefix of its own               | the theme's `tokens`: `base` for one value, else `light`, `dark` and `high-contrast`                         |
 | What no token reaches                                                           | a theme rule                                                    | the theme's `rules`                                                                                          |
 
 Every color token derives from the six seeds within contrast bounds, so a
@@ -39,7 +40,7 @@ has.
 
 1. Build it with `extendTheme` on the theme of `@slotted/themes/default`: a
    name of its own, and only what changes — `seeds`, then `base`, `schemes`
-   and `densities`, then `components`, then `rules`. A face the product brings
+   and `densities`, then `components`, then `tokens`, then `rules`. A face the product brings
    goes in `fonts`, and the `font-family` group names it; headings read
    `--slotted-font-family-heading`.
 2. Compile it with `slotted-build-theme`, load the stylesheet it writes in
@@ -102,12 +103,13 @@ has.
    token.
 3. Else a theme rule. It lives in `slotted.theme-rules`, selects only
    `data-ui`, `data-part`, `[hidden]` on a part that leaves, the attributes a
-   family writes and the theme's attributes, and reads and writes only tokens, or a property with a prefix
-   of the application's; the compiler names the file, the line and the
-   selector of a rule it refuses. A rule for one scheme begins with
-   the nesting selector, which names the theme root that carries the scheme.
-   The same selector without it asks for a descendant of the root and is
-   refused:
+   family writes and the theme's attributes. It reads and writes tokens, and
+   properties under the application's prefix; it reads such a property only
+   where `tokens` or a rule of the theme declares it. The compiler names the
+   file, the line and the selector of a rule it refuses. A rule for one scheme
+   begins with the nesting selector, which names the theme root that carries
+   the scheme. The same selector without it asks for a descendant of the root
+   and is refused:
 
    ```css
    &[data-slotted-scheme='dark'] [data-ui='card'] {

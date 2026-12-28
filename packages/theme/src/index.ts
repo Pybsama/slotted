@@ -53,6 +53,8 @@ export { renderTheme } from './render';
 export { splitTopLevel } from './rules';
 export { ruleErrors } from './rule-policy';
 export type { RuleError } from './rule-policy';
+export { declaredProperties, themeTokenNames } from './theme-tokens';
+export type { ThemeTokens } from './theme-tokens';
 export { applyTheme, THEME_CHANGE_EVENT } from './apply';
 export { seedStyle } from './seeds';
 export type { ThemeChangeDetail } from './apply';

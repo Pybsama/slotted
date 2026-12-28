@@ -18,10 +18,10 @@ the problem, the family is used instead (CP-04).
 
 Level: MUST
 Applies to: every element of the application's own that paints, spaces or moves
-Rule: An element of the application's own reads only tokens of the groups `{{docsDir}}/tokens.md` lists for the application.
-Why: A token of a family-only group is that family's adjustment and changes with it; an application group is the theme's promise.
-Do: A strip of day cells spaces with `--slotted-space-2`, paints a busy day with `--slotted-tone-warning-surface` and rounds with `--slotted-radius-sm`.
-Don't: A cell takes its height from `--slotted-avatar-size-sm` because the number fit.
+Rule: An element of the application's own reads only tokens of the groups `{{docsDir}}/tokens.md` lists for the application, and the names the application's theme declares in `tokens`.
+Why: A token of a family-only group is that family's adjustment and changes with it; an application group is the theme's promise. A color of the product declared in `tokens` follows every scheme, and one written in the application's stylesheet follows only the schemes it lists.
+Do: A strip of day cells spaces with `--slotted-space-2`, paints a busy day with `--slotted-tone-warning-surface` and rounds with `--slotted-radius-sm`. A pipeline paints a stage with a name of its own that `tokens` states in `light`, `dark` and `high-contrast`.
+Don't: A cell takes its height from `--slotted-avatar-size-sm` because the number fit. A stylesheet of the application repeats a color per `data-slotted-scheme`.
 Check: Every custom property of the element's own CSS that starts with --slotted- is listed in a group of tokens.md above "Read by their family only".
 
 ### OE-02 · Weaker states yield

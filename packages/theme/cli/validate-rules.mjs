@@ -4,8 +4,8 @@ import { ruleErrors } from '../dist/index.js';
 
 const at = (filename, loc) => `${filename}:${(loc?.line ?? 0) + 1}:${loc?.column ?? 0}`;
 
-const policy = (css, filename) =>
-  ruleErrors(css).map(
+const policy = (css, filename, declared) =>
+  ruleErrors(css, declared).map(
     ({ line, selector, message }) => `${filename}:${line} ${selector}: ${message}`,
   );
 
@@ -13,24 +13,25 @@ const policy = (css, filename) =>
  * The errors of one file of theme rules, each naming the file, the line and
  * the selector of the rule at fault. lightningcss reads the text first, so a
  * syntax error is reported with its column; what a rule may select and read
- * is `ruleErrors`, the check `defineTheme` runs on every rule at runtime.
+ * is `ruleErrors`, the check `defineTheme` runs on every rule at runtime, with
+ * `declared` the names `declaredProperties` finds in the whole theme.
  *
  * Some text the policy refuses is also text lightningcss cannot parse — a
  * declaration outside a style rule is one. There the policy's message wins,
  * so the build and `defineTheme` refuse it in the same words; the syntax
  * error stands only where the policy has nothing to say.
  */
-export function validateRules(css, filename) {
+export function validateRules(css, filename, declared) {
   try {
     transform({ filename, code: Buffer.from(css), errorRecovery: false });
   } catch (error) {
     let refused;
     try {
-      refused = policy(css, filename);
+      refused = policy(css, filename, declared);
     } catch {
       refused = [];
     }
     return refused.length > 0 ? refused : [`${at(filename, error.loc)} ${error.message}`];
   }
-  return policy(css, filename);
+  return policy(css, filename, declared);
 }

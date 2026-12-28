@@ -1,4 +1,5 @@
 import { parseSeed, toHex, type Oklch } from './color';
+import { cycleIn } from './cycle';
 import {
   COMPONENT_TOKENS,
   contract,
@@ -20,7 +21,8 @@ import {
 } from './recipe';
 import { ruleErrors } from './rule-policy';
 import { splitTopLevel } from './rules';
-import { hasUnsafeStructuralChar, validateTheme, type FlatTheme } from './validate';
+import { declaredProperties, themeTokenErrors, type ThemeTokens } from './theme-tokens';
+import { hasUnsafeStructuralChar, unsafeValue, validateTheme, type FlatTheme } from './validate';
 
 export const DENSITIES = ['comfortable', 'compact', 'dense'] as const;
 export type Density = (typeof DENSITIES)[number];
@@ -70,6 +72,11 @@ export interface ThemeDefinition {
   readonly variants?: Readonly<Record<string, Readonly<Record<string, ThemeVariant>>>>;
   readonly reducedMotion?: Values<MotionToken>;
   readonly components?: Values<ComponentToken>;
+  /**
+   * Custom properties of the product's own, for the elements of the application:
+   * any name outside `--slotted-*` and `--_*`, in `base` or in every scheme.
+   */
+  readonly tokens?: ThemeTokens;
   readonly fonts?: readonly FontFaceDefinition[];
   /** CSS text, or the URL of a `.css` file the CLI reads at build time. */
   readonly rules?: readonly (string | URL)[];
@@ -240,6 +247,8 @@ function themeErrors(definition: ThemeDefinition): string[] {
     }
   }
   errors.push(...variantErrors(definition, schemeTokens));
+  errors.push(...themeTokenErrors(definition.tokens));
+  const declared = declaredProperties(definition);
   // A rule given as a URL is read, and held to the same policy, by `slotted-build-theme`.
   for (const [index, rule] of (definition.rules ?? []).entries()) {
     if (typeof rule !== 'string') {
@@ -252,7 +261,7 @@ function themeErrors(definition: ThemeDefinition): string[] {
       errors.push(`rules[${index}]: ${(error as Error).message}`);
       continue;
     }
-    for (const { line, selector, message } of ruleErrors(rule))
+    for (const { line, selector, message } of ruleErrors(rule, declared))
       errors.push(`rules[${index}]:${line} ${selector}: ${message}`);
   }
   // `family` is written through `JSON.stringify` and stays a quoted CSS string whatever
@@ -289,10 +298,6 @@ function derivationErrors(label: string, rule: Derivation): string[] {
   }
 
   return hasUnsafeStructuralChar(css) ? [unsafeValue(label, 'writes', css)] : [];
-}
-
-function unsafeValue(label: string, verb: 'is' | 'writes', value: string): string {
-  return `${label} ${verb} ${JSON.stringify(value)}, which contains an unquoted ;, { or }, or leaves a string, a comment or an escape open`;
 }
 
 /**
@@ -374,27 +379,6 @@ function variantCycles(definition: ThemeDefinition): string[] {
   });
 }
 
-function cycleIn(reads: ReadonlyMap<string, ReadonlySet<string>>): string[] | null {
-  const done = new Set<string>();
-  const visit = (name: string, path: readonly string[]): string[] | null => {
-    if (path.includes(name)) return [...path.slice(path.indexOf(name)), name];
-    if (done.has(name)) return null;
-    for (const next of reads.get(name) ?? []) {
-      const cycle = visit(next, [...path, name]);
-      if (cycle !== null) return cycle;
-    }
-    done.add(name);
-    return null;
-  };
-
-  for (const name of reads.keys()) {
-    const cycle = visit(name, []);
-    if (cycle !== null) return cycle;
-  }
-
-  return null;
-}
-
 /**
  * Throws when `theme` could not have come from `defineTheme`. `renderTheme`
  * calls it on every theme, because an object typed `Theme` — one read back
@@ -443,10 +427,10 @@ function mergeNested<K extends string, V extends object>(
 
 /**
  * A theme built on another: `base`, `reducedMotion` and `components` merged
- * key by key; `schemes`, `densities` and `corners` merged per scheme/density/corner;
- * `variants` merged per axis, value and scheme; `seeds`
- * merged per seed name; `recipe` replaced whole when `overrides` carries one;
- * `fonts` and `rules` appended after `base`'s own.
+ * key by key; `schemes`, `densities`, `corners` and `tokens` merged by name in
+ * each scheme, density and corner; `variants` merged per axis, value and scheme;
+ * `seeds` merged per seed name; `recipe` replaced whole when `overrides` carries
+ * one; `fonts` and `rules` appended after `base`'s own.
  */
 export function extendTheme(
   base: Theme,
@@ -466,6 +450,7 @@ export function extendTheme(
     variants: mergeVariants(parent.variants, overrides.variants),
     reducedMotion: { ...(parent.reducedMotion ?? {}), ...(overrides.reducedMotion ?? {}) },
     components: { ...(parent.components ?? {}), ...(overrides.components ?? {}) },
+    tokens: mergeNested(parent.tokens, overrides.tokens),
     fonts: [...(parent.fonts ?? []), ...(overrides.fonts ?? [])],
     rules: [...(parent.rules ?? []), ...(overrides.rules ?? [])],
   });

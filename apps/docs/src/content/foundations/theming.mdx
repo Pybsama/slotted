@@ -86,6 +86,27 @@ The application then imports `src/theme/brand.css` in place of `@slotted/themes/
 
 `defineTheme`, from the same package, writes a theme from nothing rather than from the default.
 
+### Colors of the product
+
+A product has values that no component reads: the stages of a pipeline, the priorities of a queue. `tokens` declares them in the theme, under names of the application's own:
+
+```ts
+export default extendTheme(
+  defaultTheme,
+  {
+    tokens: {
+      base: { '--acme-lane-gap': '12px' },
+      light: { '--acme-stage-new': 'oklch(0.62 0.15 255)' },
+      dark: { '--acme-stage-new': 'oklch(0.74 0.13 255)' },
+      'high-contrast': { '--acme-stage-new': 'oklch(0.45 0.2 255)' },
+    },
+  },
+  { name: 'acme' },
+);
+```
+
+The application's CSS reads `var(--acme-stage-new)` and follows the scheme as the components do, in `system` and in a region with a scheme of its own. A name goes in `base` when one value serves every scheme, and in all three schemes when it does not. The build refuses a name that one scheme leaves out, and a name that starts with `--slotted-`.
+
 ### Applying a theme without a build
 
 `applyTheme` compiles a theme module in the browser and adds it to the page. It returns a function that removes it:
@@ -111,6 +132,6 @@ A theme reaches a control at three levels, each narrower than the one before it:
 | Family tokens  | `components`      | One family, such as `--slotted-text-field-radius`                 |
 | Theme rules    | `rules`           | What no token reaches, as CSS scoped to the theme                 |
 
-The family tokens of each family are listed in the Theming section of its page. Theme rules may select only the public attributes (`data-ui`, `data-part` and the attributes a family writes) and read only tokens. `slotted-build-theme` rejects any other selector and names the file, the line and the selector.
+The family tokens of each family are listed in the Theming section of its page. Theme rules may select only the public attributes (`data-ui`, `data-part` and the attributes a family writes), and `[hidden]` on a part to state how it leaves. They read only tokens, the names of `tokens` included. `slotted-build-theme` rejects any other selector and names the file, the line and the selector.
 
 Every heading and title reads `--slotted-font-family-heading`, so a theme gives headings their own typeface by setting that one token.

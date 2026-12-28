@@ -12,6 +12,7 @@ import { contract } from './generated/contract';
 import { LAYER_ORDER_STATEMENT } from './layer-order';
 import { derivationCss, SCHEMES, SEED_NAMES, type Scheme } from './recipe';
 import { processRules } from './rules';
+import { rereadTokens } from './theme-tokens';
 
 /** `high-contrast` paints black on white, so the light user-agent style matches it. */
 /** A grown control's side as a share of its height: the comfortable density draws 13 px on 34 and 16 on 38. */
@@ -90,15 +91,23 @@ function schemeValues(theme: Theme, scheme: Scheme): Record<string, string> {
 }
 
 /**
- * The declarations of one scheme. A token a variant states takes the value that
- * is switched on, and the scheme's own value when none is.
+ * The declarations of one scheme, the product's tokens after the library's. A
+ * token a variant states takes the value that is switched on, and the scheme's
+ * own value when none is.
  */
 function schemeDeclarations(theme: Theme, scheme: Scheme): string {
   const values = schemeValues(theme, scheme);
   for (const name of new Set(schemeVariants(theme, scheme).map((stated) => stated.name)))
     values[name] = `var(${schemeProperty(scheme, name)}, ${values[name]})`;
 
-  return declarations(values);
+  const own: Readonly<Record<string, string>> = theme.tokens?.[scheme] ?? {};
+  const changed = [
+    ...SEED_NAMES.map((seed) => `--slotted-seed-${seed}`),
+    ...Object.keys(values),
+    ...Object.keys(own),
+  ];
+
+  return declarations({ ...values, ...own, ...rereadTokens(theme, changed) });
 }
 
 /**
@@ -179,7 +188,9 @@ function cornerValues(theme: Theme, corner: Corner): Record<string, string> {
     if (/^--slotted-radius-(xs|sm|md|lg)$/.test(name) || value.includes('var(--slotted-radius-'))
       values[name] = value;
   }
-  return { ...values, ...(own ?? {}) };
+  Object.assign(values, own);
+
+  return { ...values, ...rereadTokens(theme, Object.keys(values)) };
 }
 
 const propertyRule = (seed: string) =>
@@ -225,7 +236,7 @@ export function renderTheme(theme: Theme): string {
     block(
       [themeSelector(name)],
       /* Text no family draws inherits the body step, not the browser's 16px. */
-      `${declarations({ ...seeds, ...(theme.base ?? {}), ...(theme.components ?? {}) })}\n` +
+      `${declarations({ ...seeds, ...(theme.base ?? {}), ...(theme.components ?? {}), ...(theme.tokens?.base ?? {}) })}\n` +
         'font-size: var(--slotted-font-size-md);\nline-height: var(--slotted-line-height-md);',
     ),
     /*
@@ -285,6 +296,7 @@ export function renderTheme(theme: Theme): string {
       if (source !== undefined) values[token.name] = source;
     }
 
+    Object.assign(values, rereadTokens(theme, Object.keys(values)));
     blocks.push(block(densitySelectors(name, density), declarations(values)));
   }
 

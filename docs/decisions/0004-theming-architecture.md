@@ -8,7 +8,7 @@ A theme was a JSON file of literal token values. It could not carry a rule, a fo
 
 ## Decision
 
-**A theme is a module.** `defineTheme` from `@slotted/theme` takes seeds, a recipe, token values on the three axes, component tokens, fonts and CSS rules, and is typed against the token contract and the component tokens the family stylesheets read. `extendTheme` builds one theme on another. `slotted-build-theme` compiles a theme module to `<name>.css`, `<name>.js` and `<name>.d.ts`; `applyTheme` compiles and applies one at runtime.
+**A theme is a module.** `defineTheme` from `@slotted/theme` takes seeds, a recipe, token values on the three axes, component tokens, the product's own tokens, fonts and CSS rules, and is typed against the token contract and the component tokens the family stylesheets read. `extendTheme` builds one theme on another. `slotted-build-theme` compiles a theme module to `<name>.css`, `<name>.js` and `<name>.d.ts`; `applyTheme` compiles and applies one at runtime.
 
 **Color is derived from seeds in CSS.** Five seeds (`accent`, `neutral`, `success`, `warning`, `danger`) are registered custom properties. Every color token is an `oklch(from var(--slotted-seed-*) …)` derivation with a lightness bound that depends on hue and chroma, so any seed keeps the contrast ratios; `evaluateRecipe` computes the same values in JavaScript.
 

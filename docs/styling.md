@@ -123,7 +123,8 @@ CMS needs no key.
 ## Themes
 
 A theme is a module, not a value file. `defineTheme` (`@slotted/theme`) takes
-seeds, a recipe, token values, component tokens, fonts and CSS rules;
+seeds, a recipe, token values, component tokens, the product's own tokens,
+fonts and CSS rules;
 `extendTheme` builds one theme on another. `slotted-build-theme` compiles a
 theme module to CSS at build time; `applyTheme` compiles and applies one at
 runtime.
@@ -216,6 +217,41 @@ A theme rule lives in `slotted.theme-rules` and may select only `data-ui`,
 `data-part`, the public attributes and `[hidden]` on a part, reading only
 tokens. An application rule stays outside `slotted`, in its own layer or
 unlayered.
+
+### The product's own tokens
+
+A color of the product that no family reads — the stage of a pipeline, the
+priority of a queue — is declared in `tokens`, beside the values of the
+library, and read by the elements of the application and by the theme's rules:
+
+```js
+export default extendTheme(
+  defaultTheme,
+  {
+    tokens: {
+      base: { '--acme-lane-gap': '12px' },
+      light: { '--acme-stage-new': 'oklch(0.62 0.15 255)' },
+      dark: { '--acme-stage-new': 'oklch(0.74 0.13 255)' },
+      'high-contrast': { '--acme-stage-new': 'oklch(0.45 0.2 255)' },
+    },
+  },
+  { name: 'acme' },
+);
+```
+
+- A name is any custom property outside `--slotted-*` and `--_*`. It stands in
+  `base`, for one value under every scheme, or in all three schemes; a scheme
+  that leaves it out is refused, because the value of another scheme would show
+  there.
+- A value reads the tokens of the library, the seeds and other names of
+  `tokens`. A `base` value that reads a color, a seed, a density or a corner is
+  declared again in each scope that changes it.
+- The properties are written in the same blocks and the same layer as the
+  tokens of the library, so `system`, a nested theme, the scheme of an ancestor
+  and `data-slotted-seeds` reach them. `applyTheme` carries them.
+- `extendTheme` merges them by name in each scheme.
+- `slotted-build-theme` writes their names in the `.d.ts` of the theme, as the
+  type `TokenName`.
 
 ### Restyling a control
 
@@ -323,8 +359,10 @@ and `@layer` are refused at any depth, because the compiler writes them
 around the rules. A prelude that starts with `--` is a custom property only
 inside a style rule; anywhere else it is checked as a selector.
 
-A declaration reads `var()` of a contract token, a component token or a seed;
-`var(--_*)` and any other `--slotted-*` are refused, and so is a `style()`
+A declaration reads `var()` of a contract token, a component token, a seed, or a
+property the theme declares: a name of `tokens`, or one that a rule of the
+theme writes or registers. `var(--_*)`, any other `--slotted-*` and a name the
+theme does not declare are refused, with a fallback too, and so is a `style()`
 query over them, in a value (`if(style(--_x: …))`) or in `@container`. A
 declaration that writes a private property (`--_*`) is refused, and so is a
 declaration outside a style rule, which inside the compiled `@scope` would

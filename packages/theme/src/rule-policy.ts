@@ -602,7 +602,8 @@ function selectorErrors(selector: string, parent: Subject | undefined): string[]
 export function propertyWriteError(name: string): string | undefined {
   if (name.startsWith('--_'))
     return `${name}: a theme rule cannot write a private property of a family`;
-  if (isUnknownToken(name)) return `${name} is not a token; the nearest is ${nearestToken(name)}`;
+  if (isUnknownToken(name))
+    return `${name} is not a token; the nearest is ${nearestName(name, TOKENS)}`;
   return undefined;
 }
 
@@ -619,24 +620,40 @@ function drawError(name: string, subject: Subject | undefined): string | undefin
 /** At-rules the compiler writes around a theme's rules, which a rule cannot carry at any depth. */
 const COMPILER_AT_RULES = /^@(scope|import|layer)\b/i;
 
+/** A custom property a `var()`, or a `style()` query, reads. */
+interface PropertyRead {
+  readonly name: string;
+  readonly reader: 'var' | 'style';
+}
+
 /**
  * The reason a `var()`, or a `style()` query in a value or in `@container`,
- * reads a property no theme may read, or `undefined`.
+ * reads a property no theme may read, or `undefined`. A name outside
+ * `--slotted-*` is held to `declared`, where the caller knows the theme's names.
  */
-export function tokenReadError(name: string, reader: 'var' | 'style' = 'var'): string | undefined {
+export function tokenReadError(
+  name: string,
+  reader: PropertyRead['reader'] = 'var',
+  declared?: ReadonlySet<string>,
+): string | undefined {
   if (name.startsWith('--_')) return `${reader}(${name}) reads a private property of a family`;
   if (isUnknownToken(name))
-    return `${reader}(${name}) is not a token; the nearest is ${nearestToken(name)}`;
-  return undefined;
+    return `${reader}(${name}) is not a token; the nearest is ${nearestName(name, TOKENS)}`;
+  if (declared === undefined || TOKENS.has(name) || declared.has(name)) return undefined;
+
+  const nearest = nearestName(name, declared);
+  const advice = nearest === '' ? 'declare it in tokens' : `the nearest is ${nearest}`;
+
+  return `${reader}(${name}) is not a token of the theme; ${advice}`;
 }
 
 const isUnknownToken = (name: string) => name.startsWith('--slotted-') && !TOKENS.has(name);
 
-/** The token with the fewest edits from `name`, the first of equals. */
-function nearestToken(name: string): string {
+/** The name with the fewest edits from `name`, the first of equals; empty when there is none. */
+function nearestName(name: string, among: ReadonlySet<string>): string {
   let nearest = '';
   let fewest = Number.POSITIVE_INFINITY;
-  for (const token of TOKENS) {
+  for (const token of among) {
     const edits = editDistance(name, token);
     if (edits >= fewest) continue;
 
@@ -717,6 +734,37 @@ function declaredProperty(text: string): string | undefined {
   }
 }
 
+/** What `(` at `index` opens, when it is a `var()` or a `style()` over a custom property. */
+function readAt(css: string, index: number): PropertyRead | undefined {
+  const reader = identBefore(css, index)?.toLowerCase();
+  if (reader !== 'var' && reader !== 'style') return undefined;
+  try {
+    const { name } = readIdent(css, skipBlank(css, index + 1));
+
+    return name.startsWith('--') ? { name, reader } : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Every custom property a value reads, outside strings and comments, with escapes decoded. */
+export function valueReads(value: string): PropertyRead[] {
+  const reads: PropertyRead[] = [];
+  scanCssText(value, {
+    onCodeChar(char, index) {
+      const read = char === '(' ? readAt(value, index) : undefined;
+      if (read !== undefined) reads.push(read);
+    },
+  });
+
+  return reads;
+}
+
+/** Every custom property a rule text declares, in a block of declarations or by `@property`. */
+export function writtenProperties(css: string): ReadonlySet<string> {
+  return inspectRule(css).written;
+}
+
 /**
  * Every policy violation in a theme's CSS text: each style rule's selector,
  * nested rules and rules in conditional groups included; every `@scope`,
@@ -726,10 +774,30 @@ function declaredProperty(text: string): string | undefined {
  * style rule; and every `var()` and `style()` query the text reads, outside
  * strings and comments, with escapes in the function and property names
  * decoded. The text is taken to be balanced; `splitTopLevel` refuses one that
- * is not.
+ * is not. A read of a name outside `--slotted-*` is refused when `declared`,
+ * the names of the theme (`declaredProperties`), does not hold it.
  */
-export function ruleErrors(css: string): RuleError[] {
+export function ruleErrors(css: string, declared?: ReadonlySet<string>): RuleError[] {
+  const { errors, reads } = inspectRule(css);
+  for (const { name, reader, line, selector } of reads) {
+    const message = tokenReadError(name, reader, declared);
+    if (message !== undefined) errors.push({ line, selector, message });
+  }
+
+  return errors.sort((a, b) => a.line - b.line);
+}
+
+/** What a rule text holds: its violations but for what it reads, its reads, and what it declares. */
+interface RuleText {
+  readonly errors: RuleError[];
+  readonly reads: (PropertyRead & Pick<RuleError, 'line' | 'selector'>)[];
+  readonly written: ReadonlySet<string>;
+}
+
+function inspectRule(css: string): RuleText {
   const errors: RuleError[] = [];
+  const reads: RuleText['reads'] = [];
+  const written = new Set<string>();
   const lineAt = (index: number) => css.slice(0, index).split('\n').length;
   const comments: [number, number][] = [];
   const stack: Block[] = [];
@@ -767,6 +835,7 @@ export function ruleErrors(css: string): RuleError[] {
     } catch {
       return;
     }
+    written.add(name);
     const message = registrationError(name);
     if (message !== undefined) errors.push({ line, selector: text, message });
   };
@@ -781,12 +850,12 @@ export function ruleErrors(css: string): RuleError[] {
     const { text, line } = prelude(end);
     const name = text.startsWith('@') ? undefined : declaredProperty(text);
     if (name === undefined) return;
+    if (name.startsWith('--')) written.add(name);
     const message = block?.declarations
       ? (propertyWriteError(name) ?? drawError(name, block.subject))
       : `${name}: a declaration outside a style rule applies to the theme root`;
     if (message !== undefined) errors.push({ line, selector: block?.selector ?? '', message });
   };
-  const reads: { index: number; block: Block | undefined; reader: 'var' | 'style' }[] = [];
 
   scanCssText(css, {
     onComment(from, to) {
@@ -795,8 +864,9 @@ export function ruleErrors(css: string): RuleError[] {
     onCodeChar(char, index) {
       const parent = stack[stack.length - 1];
       if (char === '(' && !parent?.opaque) {
-        const reader = identBefore(css, index)?.toLowerCase();
-        if (reader === 'var' || reader === 'style') reads.push({ index, block: parent, reader });
+        const read = readAt(css, index);
+        if (read !== undefined)
+          reads.push({ ...read, line: lineAt(index), selector: parent?.selector ?? '' });
       }
       if (char === '{') {
         const { text, line } = prelude(index);
@@ -817,6 +887,7 @@ export function ruleErrors(css: string): RuleError[] {
           });
         } else if (property !== undefined) {
           // A custom property whose value is a `{}` block, inside a block of declarations.
+          written.add(property);
           const message = propertyWriteError(property);
           if (message !== undefined) errors.push({ line, selector: parent!.selector, message });
           stack.push({ ...parent!, styles: false, declarations: false, opaque: true });
@@ -848,16 +919,5 @@ export function ruleErrors(css: string): RuleError[] {
   // A last declaration with no `;` after it, outside every block.
   declaration(css.length);
 
-  for (const { index, block, reader } of reads) {
-    let name: string | undefined;
-    try {
-      name = readIdent(css, skipBlank(css, index + 1)).name;
-    } catch {
-      name = undefined;
-    }
-    const message = name?.startsWith('--') ? tokenReadError(name, reader) : undefined;
-    if (message !== undefined)
-      errors.push({ line: lineAt(index), selector: block?.selector ?? '', message });
-  }
-  return errors.sort((a, b) => a.line - b.line);
+  return { errors, reads, written };
 }

@@ -6,6 +6,7 @@ import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { buildTheme } from '../cli/build.mjs';
+import { renderTheme } from '../dist/index.js';
 
 const fixture = fileURLToPath(new URL('fixtures/cli/theme.mjs', import.meta.url));
 
@@ -48,3 +49,64 @@ test('refuses a theme whose rules fail validation, naming the file, line and sel
     await rm(out, { recursive: true, force: true });
   }
 });
+
+test('carries the tokens of the product to the stylesheet, the module and the types', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'slotted-theme-'));
+  const stage = (value) => `{ '--acme-stage-new': '${value}' }`;
+  try {
+    await withModule(
+      'tokens',
+      `{ tokens: { base: { '--acme-lane-gap': '12px' }, light: ${stage('red')}, dark: ${stage('lime')}, 'high-contrast': ${stage('blue')} },
+         rules: ['[data-ui="card"] { gap: var(--acme-lane-gap); }'] }`,
+      (module) => buildTheme(module, out),
+    );
+    const css = await readFile(join(out, 'tokens.css'), 'utf8');
+    const built = (await import(join(out, 'tokens.js'))).default;
+
+    for (const value of ['red', 'lime', 'blue'])
+      assert.ok(css.includes(`--acme-stage-new: ${value};`), value);
+    assert.equal(
+      renderTheme(built),
+      css,
+      'applyTheme renders the published module to the same CSS',
+    );
+    assert.ok(
+      (await readFile(join(out, 'tokens.d.ts'), 'utf8')).includes(
+        "export type TokenName =\n  | '--acme-lane-gap'\n  | '--acme-stage-new';\n",
+      ),
+    );
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+test('refuses a rule that reads a name neither the theme nor its other rules declare', async () => {
+  const out = await mkdtemp(join(tmpdir(), 'slotted-theme-'));
+  try {
+    await withModule(
+      'undeclared',
+      `{ rules: ['[data-ui="card"] { gap: var(--acme-gpa); }', '[data-ui="list"] { --acme-gap: 1px; }'] }`,
+      (module) =>
+        assert.rejects(
+          buildTheme(module, out),
+          /undeclared\.generated\.mjs#rules\[\d\]:1 .*var\(--acme-gpa\) is not a token of the theme; the nearest is --acme-gap/,
+        ),
+    );
+  } finally {
+    await rm(out, { recursive: true, force: true });
+  }
+});
+
+/** Runs `use` on a theme module that extends the fixture, written beside it and removed after. */
+async function withModule(name, overrides, use) {
+  const module = fileURLToPath(new URL(`fixtures/cli/${name}.generated.mjs`, import.meta.url));
+  await writeFile(
+    module,
+    `import base from './theme.mjs';\nimport { extendTheme } from '@slotted/theme';\nexport default extendTheme(base, ${overrides}, { name: '${name}' });\n`,
+  );
+  try {
+    await use(module);
+  } finally {
+    await rm(module, { force: true });
+  }
+}

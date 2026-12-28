@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { defineTheme, renderTheme } from '../dist/index.js';
+import { declaredProperties, defineTheme, renderTheme, themeTokenNames } from '../dist/index.js';
 import { validateRules } from './validate-rules.mjs';
 
 /**
@@ -24,15 +24,16 @@ export async function buildTheme(modulePath, outDir) {
   if (theme?.kind !== 'slotted-theme') {
     throw new Error(`${modulePath}: the default export is not a theme from defineTheme`);
   }
-  const errors = [];
-  const rules = [];
-  for (const [index, rule] of (theme.rules ?? []).entries()) {
-    const text = typeof rule === 'string' ? rule : await readFile(rule, 'utf8');
+  const rules = await Promise.all(
+    (theme.rules ?? []).map((rule) => (typeof rule === 'string' ? rule : readFile(rule, 'utf8'))),
+  );
+  const declared = declaredProperties({ ...theme, rules });
+  const errors = (theme.rules ?? []).flatMap((rule, index) => {
     const filename =
       typeof rule === 'string' ? `${modulePath}#rules[${index}]` : fileURLToPath(rule);
-    errors.push(...validateRules(text, filename));
-    rules.push(text);
-  }
+
+    return validateRules(rules[index], filename, declared);
+  });
   if (errors.length > 0) {
     throw new Error(`Invalid theme rules:\n${errors.map((error) => `- ${error}`).join('\n')}`);
   }
@@ -47,7 +48,21 @@ export async function buildTheme(modulePath, outDir) {
   );
   await writeFile(
     resolve(outDir, `${built.name}.d.ts`),
-    "import type { Theme } from '@slotted/theme';\n\ndeclare const theme: Theme;\nexport default theme;\n",
+    "import type { Theme } from '@slotted/theme';\n\n" +
+      tokenNamesType(built) +
+      'declare const theme: Theme;\nexport default theme;\n',
   );
   return { name: built.name, css };
+}
+
+/** The product's names as a type, so a misspelled one fails where the application writes it. */
+function tokenNamesType(theme) {
+  const names = [...themeTokenNames(theme.tokens)].sort();
+  if (names.length === 0) return '';
+
+  return `/** The custom properties this theme declares for the product. */
+export type TokenName =
+${names.map((name) => `  | '${name}'`).join('\n')};
+
+`;
 }

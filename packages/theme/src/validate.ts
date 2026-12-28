@@ -143,6 +143,11 @@ export function hasUnsafeStructuralChar(value: unknown): boolean {
   return unsafe || end.openQuote !== null || end.openCommentAt !== null || end.openEscape;
 }
 
+/** Why a value `hasUnsafeStructuralChar` refuses cannot be written, after the place that states it. */
+export function unsafeValue(label: string, verb: 'is' | 'writes', value: string): string {
+  return `${label} ${verb} ${JSON.stringify(value)}, which contains an unquoted ;, { or }, or leaves a string, a comment or an escape open`;
+}
+
 function checkStructuralSafety(errors: string[], label: string, values: unknown): void {
   for (const [name, value] of Object.entries(asMap(values))) {
     if (hasUnsafeStructuralChar(value)) {
