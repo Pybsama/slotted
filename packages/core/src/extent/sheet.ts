@@ -67,6 +67,12 @@ const REFUSED_CLOSE_MS = 300;
 const SCROLL_IDLE_MS = 150;
 /** How far below the top of the layer a sheet starts squaring its corners, in pixels. */
 const SQUARE_REACH_PX = 64;
+/**
+ * How many frames a fling keeps the spacer folded for, once the content it ran
+ * through fits the screen: the layer has nothing left to scroll, and the fling
+ * ends on that edge when the compositor next moves it (`fitAgain`).
+ */
+const FLING_END_FRAMES = 3;
 /** Two positions this close are the same stop. */
 const SAME_PX = 2;
 /** Where a key is the control's own, and scrolls nothing. */
@@ -319,6 +325,8 @@ class SheetController implements Sheet {
   private moving = false;
   /** The opening in flight, and how to call it off. */
   private pending: (() => void) | null = null;
+  /** The unfolding a fling holds back (`fitAgain`), and how to call it off. */
+  private unfolding: (() => void) | null = null;
   /** The relayout a resize asked for, on the next frame; cancels it. */
   private resizing: (() => void) | null = null;
   /** The open state the family last told, under `sync`. */
@@ -448,7 +456,7 @@ class SheetController implements Sheet {
   update() {
     if (!this.laidOut || this.entering) return;
 
-    this.relayout();
+    this.relayout(this.moving);
   }
 
   sync(open: boolean, extent?: number) {
@@ -491,6 +499,7 @@ class SheetController implements Sheet {
   destroy() {
     this.pending?.();
     this.resizing?.();
+    this.cancelUnfolding();
     this.travel?.cancel();
     this.arrived();
     this.observer?.disconnect();
@@ -767,6 +776,7 @@ class SheetController implements Sheet {
   private anchor(on: boolean) {
     if (on === this.anchored) return;
 
+    this.cancelUnfolding();
     const top = this.position();
     this.anchored = on;
     this.shift = on ? this.span : this.base;
@@ -871,6 +881,8 @@ class SheetController implements Sheet {
       this.entered();
     }
 
+    /* The fling is over: what it held back is done now, before the stop is read. */
+    if (this.unfolding !== null) this.unfold();
     this.markTop();
     const inContent = this.position() > this.span + SAME_PX;
     this.read(inContent);
@@ -1151,11 +1163,13 @@ class SheetController implements Sheet {
 
     if (this.resizing !== null) return;
 
+    /* Read here: content that shrank under the scroll moves it too, and says so before the frame. */
+    const flung = this.moving;
     let ran = false;
     const cancel = this.nextFrame(() => {
       ran = true;
       this.resizing = null;
-      this.relayout();
+      this.relayout(flung);
     });
     if (!ran) this.resizing = cancel;
   };
@@ -1174,7 +1188,7 @@ class SheetController implements Sheet {
   private readonly followLayer = () => {
     this.resizing?.();
     this.resizing = null;
-    this.relayout();
+    this.relayout(this.moving);
   };
 
   /* A closed layer drawn with no box has nothing to follow. */
@@ -1182,7 +1196,7 @@ class SheetController implements Sheet {
     if (this.layer.clientHeight > 0) this.followLayer();
   };
 
-  private readonly relayout = () => {
+  private relayout(flung: boolean) {
     if (!this.laidOut) return;
 
     const raw = this.position();
@@ -1192,11 +1206,54 @@ class SheetController implements Sheet {
     const before = this.written;
     this.lay();
     if (this.written !== before) this.resized = true;
+    if (this.anchored && !this.layer.hasAttribute('data-sheet-scrolls')) {
+      this.fitAgain(flung);
+      return;
+    }
+
+    this.cancelUnfolding();
     if (this.entering || this.moving || this.written === before) return;
 
     const wanted = (scrolled ? raw : (atRest ? this.rest() : extent) * this.span) - this.shift;
     if (Math.abs(this.layer.scrollTop - wanted) > 1) this.layer.scrollTop = wanted;
-  };
+  }
+
+  /**
+   * Content read past the top that shrank until it fits the screen. The folded
+   * spacer leaves nothing to scroll, and the panel stood at the top of the
+   * screen with the page under it.
+   *
+   * With a fling in flight the spacer stays folded until the fling has ended:
+   * unfolded under it, the scroll had somewhere to go, and the fling ran on to
+   * the close. The panel is drawn at its place meanwhile.
+   */
+  private fitAgain(flung: boolean) {
+    if (!flung || !this.deferred) {
+      this.unfold();
+      return;
+    }
+
+    const room = Math.max(0, this.layer.clientHeight - this.panel.offsetHeight);
+    this.panel.style.transform = `translateY(${String(room)}px)`;
+    this.unfolding ??= this.afterFrames(FLING_END_FRAMES, () => this.unfold());
+  }
+
+  /** Content that fits is off the top: the sheet stands on its highest stop, spacer and all. */
+  private unfold() {
+    this.read(false);
+    this.anchor(false);
+    this.layer.scrollTop = (this.laidStops.at(-1) ?? 1) * this.span - this.shift;
+    this.markTop();
+  }
+
+  /** Calls off an unfolding held back, and gives the panel back to where it is laid out. */
+  private cancelUnfolding() {
+    if (this.unfolding === null) return;
+
+    this.unfolding();
+    this.unfolding = null;
+    this.panel.style.removeProperty('transform');
+  }
 
   /**
    * The panel is held at least as tall as its highest stop, so content that
@@ -1217,6 +1274,20 @@ class SheetController implements Sheet {
     const id = view.requestAnimationFrame(work);
 
     return () => view.cancelAnimationFrame(id);
+  }
+
+  /** Work `count` frames from now, and the function that calls it off. */
+  private afterFrames(count: number, work: () => void): () => void {
+    let cancel: () => void = () => undefined;
+    const wait = (left: number) => {
+      cancel = this.nextFrame(() => {
+        if (left > 1) wait(left - 1);
+        else work();
+      });
+    };
+    wait(count);
+
+    return () => cancel();
   }
 
   /** The opening's travel up, once the stops are laid out. */
