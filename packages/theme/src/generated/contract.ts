@@ -2899,6 +2899,16 @@ export type ComponentToken =
   | '--slotted-alert-text-gap'
   | '--slotted-alert-title-font-family'
   | '--slotted-alert-title-font-weight'
+  | '--slotted-amount-color'
+  | '--slotted-amount-danger-color'
+  | '--slotted-amount-display-font-weight'
+  | '--slotted-amount-font-size-lg'
+  | '--slotted-amount-font-size-md'
+  | '--slotted-amount-font-size-sm'
+  | '--slotted-amount-font-size-xl'
+  | '--slotted-amount-secondary-color'
+  | '--slotted-amount-secondary-font-size'
+  | '--slotted-amount-success-color'
   | '--slotted-app-shell-aside-color'
   | '--slotted-app-shell-aside-extent'
   | '--slotted-app-shell-aside-size-lg'
@@ -3044,8 +3054,10 @@ export type ComponentToken =
   | '--slotted-calendar-over-selected-color'
   | '--slotted-calendar-period-background'
   | '--slotted-calendar-period-block-size'
+  | '--slotted-calendar-period-detail-color'
   | '--slotted-calendar-preview-background'
   | '--slotted-calendar-preview-border-color'
+  | '--slotted-calendar-quarter-block-size'
   | '--slotted-calendar-radius'
   | '--slotted-calendar-range-active-background'
   | '--slotted-calendar-range-background'
@@ -3781,6 +3793,7 @@ export type ComponentToken =
   | '--slotted-form-aside-size'
   | '--slotted-form-color'
   | '--slotted-form-field-gap'
+  | '--slotted-form-leave-background'
   | '--slotted-form-measure'
   | '--slotted-form-section-gap'
   | '--slotted-form-summary-background'
@@ -3833,6 +3846,16 @@ export type ComponentToken =
   | '--slotted-import-export-center-inset-inline-sm'
   | '--slotted-import-export-center-min-inline-size-sm'
   | '--slotted-import-export-center-status-column'
+  | '--slotted-inline-edit-actions-border'
+  | '--slotted-inline-edit-actions-radius'
+  | '--slotted-inline-edit-actions-shadow'
+  | '--slotted-inline-edit-actions-surface'
+  | '--slotted-inline-edit-active-background'
+  | '--slotted-inline-edit-hover-background'
+  | '--slotted-inline-edit-padding-inline'
+  | '--slotted-inline-edit-padding-inline-lg'
+  | '--slotted-inline-edit-placeholder-color'
+  | '--slotted-inline-edit-radius'
   | '--slotted-inline-message-actions-gap'
   | '--slotted-inline-message-actions-offset'
   | '--slotted-inline-message-column-gap'
@@ -3965,6 +3988,19 @@ export type ComponentToken =
   | '--slotted-media-viewer-tile-glyph-size'
   | '--slotted-media-viewer-tile-size'
   | '--slotted-media-viewer-zoom-surface'
+  | '--slotted-mentions-content-border-color'
+  | '--slotted-mentions-content-max-height'
+  | '--slotted-mentions-content-radius'
+  | '--slotted-mentions-content-shadow'
+  | '--slotted-mentions-content-text'
+  | '--slotted-mentions-content-text-muted'
+  | '--slotted-mentions-content-width'
+  | '--slotted-mentions-highlight'
+  | '--slotted-mentions-highlight-active'
+  | '--slotted-mentions-highlight-ring'
+  | '--slotted-mentions-mark-background'
+  | '--slotted-mentions-mark-spread'
+  | '--slotted-mentions-surface'
   | '--slotted-menu-backdrop-filter'
   | '--slotted-menu-border-color'
   | '--slotted-menu-gap'
@@ -4209,6 +4245,8 @@ export type ComponentToken =
   | '--slotted-pagination-surface-hover'
   | '--slotted-pagination-target'
   | '--slotted-pagination-text-gap'
+  | '--slotted-phone-field-divider-color'
+  | '--slotted-phone-field-flag-height'
   | '--slotted-picker-panel-backdrop-filter'
   | '--slotted-picker-panel-border-color'
   | '--slotted-picker-panel-color'
@@ -4384,6 +4422,7 @@ export type ComponentToken =
   | '--slotted-rating-invalid-edge-width'
   | '--slotted-rating-lit-color'
   | '--slotted-rating-symbol-size'
+  | '--slotted-relative-time-color'
   | '--slotted-result-state-actions-block-gap'
   | '--slotted-result-state-actions-gap'
   | '--slotted-result-state-column-gap'
@@ -4399,11 +4438,19 @@ export type ComponentToken =
   | '--slotted-result-state-title-font-size'
   | '--slotted-result-state-title-font-weight'
   | '--slotted-result-state-title-letter-spacing'
+  | '--slotted-rolling-number-color'
   | '--slotted-saved-views-panel-inline-size'
   | '--slotted-scroll-area-fade-size'
   | '--slotted-scroll-area-inset'
   | '--slotted-scroll-area-thumb-color'
   | '--slotted-scroll-area-track-color'
+  | '--slotted-scroll-wheel-centered-color'
+  | '--slotted-scroll-wheel-color'
+  | '--slotted-scroll-wheel-indicator-background'
+  | '--slotted-scroll-wheel-indicator-radius'
+  | '--slotted-scroll-wheel-item-size'
+  | '--slotted-scroll-wheel-option-color'
+  | '--slotted-scroll-wheel-rows'
   | '--slotted-section-border'
   | '--slotted-section-description-gap'
   | '--slotted-section-description-measure'
@@ -4490,6 +4537,19 @@ export type ComponentToken =
   | '--slotted-select-subtle-border-color'
   | '--slotted-select-subtle-hover-background'
   | '--slotted-select-surface'
+  | '--slotted-sensitive-ink'
+  | '--slotted-sensitive-offset'
+  | '--slotted-sensitive-radius'
+  | '--slotted-sensitive-ring-offset'
+  | '--slotted-sensitive-spot'
+  | '--slotted-sensitive-spot-hover'
+  | '--slotted-session-timeout-danger'
+  | '--slotted-session-timeout-dial-size'
+  | '--slotted-session-timeout-error-color'
+  | '--slotted-session-timeout-loading-opacity'
+  | '--slotted-session-timeout-tone'
+  | '--slotted-session-timeout-value-size'
+  | '--slotted-session-timeout-warning'
   | '--slotted-sheet-border-color'
   | '--slotted-sheet-exit-duration'
   | '--slotted-sheet-exit-easing'
@@ -4845,6 +4905,7 @@ export type ComponentToken =
   | '--slotted-text-field-disabled-background'
   | '--slotted-text-field-disabled-border-color'
   | '--slotted-text-field-disabled-color'
+  | '--slotted-text-field-guide-color'
   | '--slotted-text-field-hover-border-color'
   | '--slotted-text-field-icon-size-min'
   | '--slotted-text-field-invalid-border-color'
@@ -4965,6 +5026,14 @@ export type ComponentToken =
   | '--slotted-timeline-time-font-size'
   | '--slotted-timeline-title-weight'
   | '--slotted-timeline-track-min'
+  | '--slotted-timer-color'
+  | '--slotted-timer-danger'
+  | '--slotted-timer-gap'
+  | '--slotted-timer-paused-opacity'
+  | '--slotted-timer-paused-period'
+  | '--slotted-timer-ring-size'
+  | '--slotted-timer-ring-stroke'
+  | '--slotted-timer-warning'
   | '--slotted-toast-actions-gap'
   | '--slotted-toast-backdrop-filter'
   | '--slotted-toast-border-color'
@@ -5092,6 +5161,21 @@ export type ComponentToken =
   | '--slotted-tour-spotlight-radius'
   | '--slotted-tour-surface'
   | '--slotted-tour-text'
+  | '--slotted-tracker-cell-block-size'
+  | '--slotted-tracker-cell-block-size-lg'
+  | '--slotted-tracker-cell-block-size-sm'
+  | '--slotted-tracker-cell-min'
+  | '--slotted-tracker-color'
+  | '--slotted-tracker-color-muted'
+  | '--slotted-tracker-danger'
+  | '--slotted-tracker-dimmed-opacity'
+  | '--slotted-tracker-gap'
+  | '--slotted-tracker-info'
+  | '--slotted-tracker-radius'
+  | '--slotted-tracker-region-gap'
+  | '--slotted-tracker-success'
+  | '--slotted-tracker-unknown'
+  | '--slotted-tracker-warning'
   | '--slotted-transfer-pane-min-inline-size'
   | '--slotted-transfer-rows'
   | '--slotted-tree-border-color'
@@ -5203,6 +5287,16 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-alert-text-gap",
   "--slotted-alert-title-font-family",
   "--slotted-alert-title-font-weight",
+  "--slotted-amount-color",
+  "--slotted-amount-danger-color",
+  "--slotted-amount-display-font-weight",
+  "--slotted-amount-font-size-lg",
+  "--slotted-amount-font-size-md",
+  "--slotted-amount-font-size-sm",
+  "--slotted-amount-font-size-xl",
+  "--slotted-amount-secondary-color",
+  "--slotted-amount-secondary-font-size",
+  "--slotted-amount-success-color",
   "--slotted-app-shell-aside-color",
   "--slotted-app-shell-aside-extent",
   "--slotted-app-shell-aside-size-lg",
@@ -5348,8 +5442,10 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-calendar-over-selected-color",
   "--slotted-calendar-period-background",
   "--slotted-calendar-period-block-size",
+  "--slotted-calendar-period-detail-color",
   "--slotted-calendar-preview-background",
   "--slotted-calendar-preview-border-color",
+  "--slotted-calendar-quarter-block-size",
   "--slotted-calendar-radius",
   "--slotted-calendar-range-active-background",
   "--slotted-calendar-range-background",
@@ -6085,6 +6181,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-form-aside-size",
   "--slotted-form-color",
   "--slotted-form-field-gap",
+  "--slotted-form-leave-background",
   "--slotted-form-measure",
   "--slotted-form-section-gap",
   "--slotted-form-summary-background",
@@ -6137,6 +6234,16 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-import-export-center-inset-inline-sm",
   "--slotted-import-export-center-min-inline-size-sm",
   "--slotted-import-export-center-status-column",
+  "--slotted-inline-edit-actions-border",
+  "--slotted-inline-edit-actions-radius",
+  "--slotted-inline-edit-actions-shadow",
+  "--slotted-inline-edit-actions-surface",
+  "--slotted-inline-edit-active-background",
+  "--slotted-inline-edit-hover-background",
+  "--slotted-inline-edit-padding-inline",
+  "--slotted-inline-edit-padding-inline-lg",
+  "--slotted-inline-edit-placeholder-color",
+  "--slotted-inline-edit-radius",
   "--slotted-inline-message-actions-gap",
   "--slotted-inline-message-actions-offset",
   "--slotted-inline-message-column-gap",
@@ -6269,6 +6376,19 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-media-viewer-tile-glyph-size",
   "--slotted-media-viewer-tile-size",
   "--slotted-media-viewer-zoom-surface",
+  "--slotted-mentions-content-border-color",
+  "--slotted-mentions-content-max-height",
+  "--slotted-mentions-content-radius",
+  "--slotted-mentions-content-shadow",
+  "--slotted-mentions-content-text",
+  "--slotted-mentions-content-text-muted",
+  "--slotted-mentions-content-width",
+  "--slotted-mentions-highlight",
+  "--slotted-mentions-highlight-active",
+  "--slotted-mentions-highlight-ring",
+  "--slotted-mentions-mark-background",
+  "--slotted-mentions-mark-spread",
+  "--slotted-mentions-surface",
   "--slotted-menu-backdrop-filter",
   "--slotted-menu-border-color",
   "--slotted-menu-gap",
@@ -6513,6 +6633,8 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-pagination-surface-hover",
   "--slotted-pagination-target",
   "--slotted-pagination-text-gap",
+  "--slotted-phone-field-divider-color",
+  "--slotted-phone-field-flag-height",
   "--slotted-picker-panel-backdrop-filter",
   "--slotted-picker-panel-border-color",
   "--slotted-picker-panel-color",
@@ -6688,6 +6810,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-rating-invalid-edge-width",
   "--slotted-rating-lit-color",
   "--slotted-rating-symbol-size",
+  "--slotted-relative-time-color",
   "--slotted-result-state-actions-block-gap",
   "--slotted-result-state-actions-gap",
   "--slotted-result-state-column-gap",
@@ -6703,11 +6826,19 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-result-state-title-font-size",
   "--slotted-result-state-title-font-weight",
   "--slotted-result-state-title-letter-spacing",
+  "--slotted-rolling-number-color",
   "--slotted-saved-views-panel-inline-size",
   "--slotted-scroll-area-fade-size",
   "--slotted-scroll-area-inset",
   "--slotted-scroll-area-thumb-color",
   "--slotted-scroll-area-track-color",
+  "--slotted-scroll-wheel-centered-color",
+  "--slotted-scroll-wheel-color",
+  "--slotted-scroll-wheel-indicator-background",
+  "--slotted-scroll-wheel-indicator-radius",
+  "--slotted-scroll-wheel-item-size",
+  "--slotted-scroll-wheel-option-color",
+  "--slotted-scroll-wheel-rows",
   "--slotted-section-border",
   "--slotted-section-description-gap",
   "--slotted-section-description-measure",
@@ -6794,6 +6925,19 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-select-subtle-border-color",
   "--slotted-select-subtle-hover-background",
   "--slotted-select-surface",
+  "--slotted-sensitive-ink",
+  "--slotted-sensitive-offset",
+  "--slotted-sensitive-radius",
+  "--slotted-sensitive-ring-offset",
+  "--slotted-sensitive-spot",
+  "--slotted-sensitive-spot-hover",
+  "--slotted-session-timeout-danger",
+  "--slotted-session-timeout-dial-size",
+  "--slotted-session-timeout-error-color",
+  "--slotted-session-timeout-loading-opacity",
+  "--slotted-session-timeout-tone",
+  "--slotted-session-timeout-value-size",
+  "--slotted-session-timeout-warning",
   "--slotted-sheet-border-color",
   "--slotted-sheet-exit-duration",
   "--slotted-sheet-exit-easing",
@@ -7149,6 +7293,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-text-field-disabled-background",
   "--slotted-text-field-disabled-border-color",
   "--slotted-text-field-disabled-color",
+  "--slotted-text-field-guide-color",
   "--slotted-text-field-hover-border-color",
   "--slotted-text-field-icon-size-min",
   "--slotted-text-field-invalid-border-color",
@@ -7269,6 +7414,14 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-timeline-time-font-size",
   "--slotted-timeline-title-weight",
   "--slotted-timeline-track-min",
+  "--slotted-timer-color",
+  "--slotted-timer-danger",
+  "--slotted-timer-gap",
+  "--slotted-timer-paused-opacity",
+  "--slotted-timer-paused-period",
+  "--slotted-timer-ring-size",
+  "--slotted-timer-ring-stroke",
+  "--slotted-timer-warning",
   "--slotted-toast-actions-gap",
   "--slotted-toast-backdrop-filter",
   "--slotted-toast-border-color",
@@ -7396,6 +7549,21 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-tour-spotlight-radius",
   "--slotted-tour-surface",
   "--slotted-tour-text",
+  "--slotted-tracker-cell-block-size",
+  "--slotted-tracker-cell-block-size-lg",
+  "--slotted-tracker-cell-block-size-sm",
+  "--slotted-tracker-cell-min",
+  "--slotted-tracker-color",
+  "--slotted-tracker-color-muted",
+  "--slotted-tracker-danger",
+  "--slotted-tracker-dimmed-opacity",
+  "--slotted-tracker-gap",
+  "--slotted-tracker-info",
+  "--slotted-tracker-radius",
+  "--slotted-tracker-region-gap",
+  "--slotted-tracker-success",
+  "--slotted-tracker-unknown",
+  "--slotted-tracker-warning",
   "--slotted-transfer-pane-min-inline-size",
   "--slotted-transfer-rows",
   "--slotted-tree-border-color",

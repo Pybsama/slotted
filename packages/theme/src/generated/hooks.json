@@ -37,6 +37,17 @@
       "root",
       "title"
     ],
+    "amount": [
+      "compact",
+      "currency",
+      "decimal",
+      "fraction",
+      "full",
+      "integer",
+      "pad",
+      "root",
+      "sign"
+    ],
     "app-shell": [
       "actions",
       "aside",
@@ -542,6 +553,7 @@
     "date-picker": [
       "control",
       "root",
+      "tags",
       "trigger"
     ],
     "date-range-picker": [
@@ -839,6 +851,9 @@
     "form": [
       "actions",
       "aside",
+      "leave-change",
+      "leave-changes",
+      "leave-error",
       "root",
       "summary",
       "summary-item",
@@ -921,6 +936,17 @@
     ],
     "inline": [
       "root"
+    ],
+    "inline-edit": [
+      "actions",
+      "cancel",
+      "confirm",
+      "editor",
+      "error",
+      "indicator",
+      "preview",
+      "root",
+      "value"
     ],
     "inline-message": [
       "actions",
@@ -1026,6 +1052,19 @@
       "zoom-in",
       "zoom-level",
       "zoom-out"
+    ],
+    "mentions": [
+      "avatar",
+      "content",
+      "description",
+      "highlight",
+      "item",
+      "label",
+      "mark",
+      "placeholder",
+      "positioner",
+      "root",
+      "status"
     ],
     "menu": [
       "back",
@@ -1245,6 +1284,14 @@
       "status",
       "summary"
     ],
+    "phone-field": [
+      "country",
+      "dial",
+      "flag",
+      "option-dial",
+      "option-name",
+      "root"
+    ],
     "picker-panel": [
       "apply",
       "backdrop",
@@ -1386,6 +1433,10 @@
       "track",
       "value"
     ],
+    "relative-time": [
+      "full",
+      "root"
+    ],
     "result-state": [
       "actions",
       "content",
@@ -1394,6 +1445,14 @@
       "media",
       "root",
       "title"
+    ],
+    "rolling-number": [
+      "digit",
+      "number",
+      "root",
+      "strip",
+      "symbol",
+      "text"
     ],
     "saved-views": [
       "actions",
@@ -1414,6 +1473,13 @@
       "content",
       "root",
       "viewport"
+    ],
+    "scroll-wheel": [
+      "column",
+      "indicator",
+      "option",
+      "root",
+      "separator"
     ],
     "section": [
       "actions",
@@ -1468,6 +1534,17 @@
       "title",
       "trigger",
       "value"
+    ],
+    "sensitive": [
+      "mask",
+      "root",
+      "value"
+    ],
+    "session-timeout": [
+      "caption",
+      "dial",
+      "error",
+      "root"
     ],
     "side-navigation": [
       "actions",
@@ -1673,6 +1750,7 @@
       "clear",
       "copy",
       "end",
+      "guide",
       "input",
       "reveal",
       "root",
@@ -1729,6 +1807,11 @@
       "root",
       "time",
       "title"
+    ],
+    "timer": [
+      "ring",
+      "root",
+      "value"
     ],
     "toast": [
       "actions",
@@ -1812,6 +1895,16 @@
       "spotlight",
       "surface",
       "title"
+    ],
+    "tracker": [
+      "bar",
+      "cell",
+      "header",
+      "label",
+      "legend",
+      "root",
+      "row",
+      "summary"
     ],
     "transfer": [
       "actions",
@@ -1933,6 +2026,7 @@
     "data-action",
     "data-actions",
     "data-actions-placement",
+    "data-activatable",
     "data-active",
     "data-adaptive",
     "data-aggregate",
@@ -1974,6 +2068,7 @@
     "data-calendar",
     "data-canvas",
     "data-cell-align",
+    "data-centered",
     "data-changed",
     "data-channel",
     "data-check",
@@ -2002,6 +2097,7 @@
     "data-controls",
     "data-corner",
     "data-count",
+    "data-country",
     "data-covering",
     "data-create",
     "data-crosses-midnight",
@@ -2013,6 +2109,7 @@
     "data-default",
     "data-depth",
     "data-detached",
+    "data-digit",
     "data-dim",
     "data-direction",
     "data-directional",
@@ -2069,6 +2166,7 @@
     "data-guides",
     "data-gutter",
     "data-half",
+    "data-head",
     "data-heading",
     "data-heading-stated",
     "data-highlighted",
@@ -2086,6 +2184,7 @@
     "data-inset",
     "data-interactive",
     "data-invalid",
+    "data-joined",
     "data-justify",
     "data-key",
     "data-kind",
@@ -2095,6 +2194,9 @@
     "data-labelled",
     "data-language",
     "data-layout",
+    "data-leave-arrow",
+    "data-leave-label",
+    "data-leave-values",
     "data-leaving",
     "data-legend",
     "data-legend-overflow",
@@ -2104,6 +2206,8 @@
     "data-lines",
     "data-live",
     "data-loading",
+    "data-loop",
+    "data-major",
     "data-mark",
     "data-marker",
     "data-marks",
@@ -2119,10 +2223,12 @@
     "data-mode",
     "data-mono",
     "data-months",
+    "data-more",
     "data-motion",
     "data-mount",
     "data-movable",
     "data-moving",
+    "data-multiline",
     "data-multiple",
     "data-muted",
     "data-narrow",
@@ -2138,6 +2244,7 @@
     "data-numbered",
     "data-numeric",
     "data-offset-change",
+    "data-on",
     "data-open",
     "data-operand",
     "data-operands",
@@ -2162,6 +2269,9 @@
     "data-paused",
     "data-peek",
     "data-pending",
+    "data-period-detail",
+    "data-period-name",
+    "data-perspective",
     "data-pin-edge",
     "data-pinned",
     "data-placeholder",
@@ -2198,6 +2308,7 @@
     "data-resizing",
     "data-resolved",
     "data-retry",
+    "data-reveal",
     "data-revealed",
     "data-rolls-day",
     "data-rotation",
@@ -2285,12 +2396,15 @@
     "data-transition",
     "data-tree",
     "data-trend",
+    "data-trigger",
     "data-truncate",
     "data-type",
+    "data-typed",
     "data-ui",
     "data-unavailable",
     "data-underline",
     "data-undimmed",
+    "data-unit",
     "data-unmatched",
     "data-unresolved",
     "data-value",
