@@ -39,6 +39,8 @@ import { provideBadgeDefaults } from './badge-defaults';
       <span slBadge id="nudged-badge" [count]="4"></span>
     </span>
 
+    <span slBadge id="glyph" [count]="4"><span slBadgeStart></span></span>
+
     <span slBadge inline id="inline">New</span>
     <a slBadge id="linked" href="#releases">v4.2.0</a>
   `,
@@ -163,6 +165,24 @@ describe('SlBadge', () => {
       const { byId } = mount();
 
       expect(byId('counted').textContent?.replace(/\s+/g, ' ').trim()).toBe('8unread messages');
+    });
+
+    it('marks a count of one figure, which a pill draws as a circle', () => {
+      const { byId, fixture, host } = mount();
+      const marked = () => byId('counted').hasAttribute('data-one-figure');
+
+      expect(marked()).toBe(true);
+      expect(byId('glyph').hasAttribute('data-one-figure')).toBe(false);
+      expect(byId('inline').hasAttribute('data-one-figure')).toBe(false);
+
+      host.count.set(12);
+      fixture.detectChanges();
+      expect(marked()).toBe(false);
+
+      host.max.set(9);
+      fixture.detectChanges();
+      expect(byId('counted').textContent).toContain('9+');
+      expect(marked()).toBe(false);
     });
 
     it('draws no value in a dot, and keeps the words beside it', () => {

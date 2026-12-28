@@ -64,3 +64,11 @@ export function formatCount({ count, max = 99, showZero = false, locale }: Count
   }
   return format(count, locale);
 }
+
+/**
+ * Whether a formatted count is a single figure, which a pill draws as a circle:
+ * a ceiling's `9+` and a negative `-3` are two characters and are not.
+ */
+export function isOneFigure(text: string | undefined): boolean {
+  return text !== undefined && [...text].length === 1;
+}

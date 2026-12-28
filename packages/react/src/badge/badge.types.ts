@@ -56,6 +56,8 @@ export interface BadgeDefaultsProviderProps extends Partial<BadgeDefaults> {
 export interface BadgeRootProps extends HTMLAttributes<HTMLElement> {
   children?: ReactNode | undefined;
   'data-inline'?: '' | undefined;
+  /** The count is one figure with no glyph beside it, which a pill draws as a circle. */
+  'data-one-figure'?: '' | undefined;
   'data-part': string;
   'data-shape': BadgeShape;
   'data-size': BadgeSize;

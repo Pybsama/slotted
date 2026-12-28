@@ -1,10 +1,12 @@
 import { render } from '@testing-library/react';
+import type { CSSProperties, ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 
 import { Avatar } from '../avatar';
 import { IconButton } from '../button';
 import { contrast, pixel } from '../test/contrast';
 import { DEFAULT_THEME_TONES } from '../test/default-theme-tones';
+import { VisuallyHidden } from '../visually-hidden';
 import { Badge, BadgeAnchor } from './index';
 
 const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
@@ -82,6 +84,68 @@ describe('a badge on the corner of a round host', () => {
       anchor.top + anchor.height * (atTop ? inset : 1 - inset),
       0,
     );
+  });
+});
+
+/** The padding was wider than the minimum inline size left room for, so one figure drew an oval. */
+describe('the shape of a count', () => {
+  const DENSITIES = {
+    comfortable: { lg: '15px', md: '14px', sm: '12px' },
+    compact: { lg: '14px', md: '13px', sm: '12px' },
+    dense: { lg: '13px', md: '11px', sm: '10px' },
+  } as const;
+  const CELLS = (['comfortable', 'compact', 'dense'] as const).flatMap((density) =>
+    (['sm', 'md', 'lg'] as const).map((size) => ({ density, size })),
+  );
+
+  const scaled = (density: keyof typeof DENSITIES, badges: ReactNode) =>
+    render(
+      <div
+        style={
+          {
+            '--slotted-control-font-size-lg': DENSITIES[density].lg,
+            '--slotted-control-font-size-md': DENSITIES[density].md,
+            '--slotted-control-font-size-sm': DENSITIES[density].sm,
+          } as CSSProperties
+        }
+      >
+        {badges}
+      </div>,
+    ).container.querySelectorAll('[data-ui="badge"]');
+
+  it.each(CELLS)('is a circle at one figure, $size in $density', ({ density, size }) => {
+    const badges = scaled(
+      density,
+      <>
+        <Badge count={1} size={size} />
+        <Badge count={8} size={size} />
+        <Badge count={4} size={size}>
+          <VisuallyHidden>unread messages</VisuallyHidden>
+        </Badge>
+        <Badge count={7} locale="ar-EG" size={size} />
+      </>,
+    );
+
+    for (const badge of badges) {
+      const { height, width } = badge.getBoundingClientRect();
+      expect(Math.abs(width - height)).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it.each(CELLS)('keeps its padding past one figure, $size in $density', ({ density, size }) => {
+    const padding = { lg: '12px', md: '8px', sm: '6px' }[size];
+    const badges = scaled(
+      density,
+      <>
+        <Badge count={12} size={size} />
+        <Badge count={120} max={99} size={size} />
+        <Badge size={size}>New</Badge>
+        <Badge size={size}>8</Badge>
+        <Badge count={8} size={size} start={<svg />} />
+      </>,
+    );
+
+    for (const badge of badges) expect(getComputedStyle(badge).paddingInlineStart).toBe(padding);
   });
 });
 

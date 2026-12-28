@@ -124,6 +124,24 @@ describe('Badge', () => {
     });
 
     /** A dot draws no value at any size; its children are the only content. */
+    it.each([
+      ['one figure', { count: 8 }, true],
+      [
+        'one figure and hidden words',
+        { children: <VisuallyHidden>unread</VisuallyHidden>, count: 8 },
+        true,
+      ],
+      ['two figures', { count: 12 }, false],
+      ['a ceiling of one figure', { count: 12, max: 9 }, false],
+      ['a glyph beside the figure', { count: 8, start: <svg /> }, false],
+      ['a dot', { count: 8, shape: 'dot' }, false],
+      ['a word of one letter', { children: 'A' }, false],
+    ] as const)('marks a count of one figure only: %s', (_, props, marked) => {
+      render(<Badge data-testid="badge" {...props} />);
+
+      expect(screen.getByTestId('badge').hasAttribute('data-one-figure')).toBe(marked);
+    });
+
     it('draws no value in a dot, and keeps the words beside it', () => {
       render(
         <Badge data-testid="badge" shape="dot" count={4}>

@@ -3,14 +3,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  contentChild,
   HostAttributeToken,
   inject,
   input,
   ViewEncapsulation,
 } from '@angular/core';
 
-import { formatCount } from '@slotted/core/count';
+import { formatCount, isOneFigure } from '@slotted/core/count';
 
+import { SlBadgeEnd, SlBadgeStart } from './badge-content';
 import { injectBadgeDefaults } from './badge-defaults';
 import type { BadgeLive, BadgeShape, BadgeSize, BadgeTone, BadgeVariant } from './badge-defaults';
 
@@ -68,6 +70,7 @@ const ROLE: Record<BadgeLive, string | null> = { off: null, polite: 'status', as
     '[attr.data-size]': 'resolvedSize()',
     '[attr.data-shape]': 'resolvedShape()',
     '[attr.data-inline]': "inline() ? '' : null",
+    '[attr.data-one-figure]': "oneFigure() ? '' : null",
     '[attr.role]': 'role()',
     /**
      * React returns nothing for a count that has fallen to nought. This
@@ -112,6 +115,9 @@ export class SlBadge {
   /** BCP 47, for the digits of `count`. Defaults to the provider, then to the runtime. */
   readonly locale = input<string | undefined>(undefined);
 
+  private readonly startGlyph = contentChild(SlBadgeStart);
+  private readonly endGlyph = contentChild(SlBadgeEnd);
+
   private readonly defaults = injectBadgeDefaults();
   /** An explicit role the consumer wrote is never replaced by an inferred one. */
   private readonly writtenRole = inject(new HostAttributeToken('role'), { optional: true });
@@ -141,6 +147,15 @@ export class SlBadge {
    */
   protected readonly empty = computed(
     () => this.count() !== undefined && this.counted() === undefined,
+  );
+
+  /** The count is one figure with no glyph beside it, which a pill draws as a circle. */
+  protected readonly oneFigure = computed(
+    () =>
+      isOneFigure(this.counted()) &&
+      this.resolvedShape() !== 'dot' &&
+      this.startGlyph() === undefined &&
+      this.endGlyph() === undefined,
   );
 
   /** A dot draws no value at any size. */

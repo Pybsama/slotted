@@ -1,7 +1,7 @@
 import { keyedProps } from '@slotted/core/selector-key';
 import '@slotted/styles/badge/badge.css';
 
-import { formatCount } from '@slotted/core/count';
+import { formatCount, isOneFigure } from '@slotted/core/count';
 
 import { useBadgeDefaults } from './badge-defaults';
 import type { BadgeProps, BadgeRootProps } from './badge.types';
@@ -90,10 +90,14 @@ export function Badge({
     </>
   );
 
+  const oneFigure =
+    isOneFigure(counted) && resolvedShape !== 'dot' && start === undefined && end === undefined;
+
   const rootProps: BadgeRootProps = keyedProps({
     ...nativeProps,
     children: content,
     ...(inline ? { 'data-inline': '' as const } : {}),
+    ...(oneFigure ? { 'data-one-figure': '' as const } : {}),
     'data-part': 'root',
     'data-shape': resolvedShape,
     'data-size': size ?? defaults.size,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { formatCount } from './index';
+import { formatCount, isOneFigure } from './index';
 
 describe('formatCount', () => {
   it('writes a count that fits under the ceiling in full', () => {
@@ -51,5 +51,19 @@ describe('formatCount', () => {
   it('renders nothing for a value that is not a number', () => {
     expect(formatCount({ count: Number.NaN })).toBeUndefined();
     expect(formatCount({ count: Number.POSITIVE_INFINITY })).toBeUndefined();
+  });
+});
+
+describe('isOneFigure', () => {
+  it.each([
+    ['8', true],
+    ['٨', true],
+    ['12', false],
+    ['9+', false],
+    ['-3', false],
+    ['', false],
+    [undefined, false],
+  ])('reads %s as %s', (text, expected) => {
+    expect(isOneFigure(text)).toBe(expected);
   });
 });

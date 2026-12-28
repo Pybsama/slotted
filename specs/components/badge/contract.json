@@ -15,6 +15,9 @@
     "placement": ["top-end", "top-start", "bottom-end", "bottom-start"],
     "overlap": ["rectangle", "circle"]
   },
+  "dataAttributes": {
+    "data-one-figure": "the count is one figure with no glyph beside it, drawn as a circle"
+  },
   "members": {
     "badge": {
       "nativeElement": "span",
