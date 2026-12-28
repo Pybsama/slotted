@@ -218,6 +218,8 @@ export function attachContentSheet(
   });
 }
 
+type BlockMargin = 'margin-top' | 'margin-bottom';
+
 /** What `measure` reads, and nothing written. */
 interface Measured {
   /** The height of the header that sticks to the top of the screen over the content, or 0. */
@@ -563,10 +565,10 @@ class SheetController implements Sheet {
 
     /**
      * Heights and not positions: a sticky part is drawn away from where it
-     * stands. In a grid or a flex panel a negative margin takes from the
-     * panel's height: a header that takes the grip's row into its own box
-     * stands that much higher. A positive margin is not read: an `auto` one
-     * reads as the free space it fills.
+     * stands. In a grid or a flex panel margins do not collapse, and add to
+     * the panel's height or take from it: a separator's stand it apart, and a
+     * header that takes the grip's row into its own box stands that much
+     * higher.
      */
     const style = this.view?.getComputedStyle(this.panel);
     const laid = /grid|flex/.test(style?.display ?? '');
@@ -599,15 +601,18 @@ class SheetController implements Sheet {
     }
   }
 
-  /** The negative block margins of a part of the panel. */
+  /** The block margins of a part of the panel; an `auto` one is free space, and counts as none. */
   private margins(part: HTMLElement): number {
     const style = this.view?.getComputedStyle(part);
     if (style === undefined) return 0;
 
-    const start = Number.parseFloat(style.marginTop) || 0;
-    const end = Number.parseFloat(style.marginBottom) || 0;
+    const margin = (side: BlockMargin) => {
+      const drawn = Number.parseFloat(style.getPropertyValue(side)) || 0;
 
-    return Math.min(0, start) + Math.min(0, end);
+      return drawn > 0 && isAutoMargin(part, side) ? 0 : drawn;
+    };
+
+    return margin('margin-top') + margin('margin-bottom');
   }
 
   /** Everything the stops need, read and nothing written. */
@@ -1472,6 +1477,27 @@ function followViewportTop(layer: HTMLElement, view: (Window & typeof globalThis
     viewport.removeEventListener('scroll', write);
     layer.style.removeProperty('--slotted-sheet-viewport-top');
   };
+}
+
+/**
+ * Whether a margin is `auto`, which `getComputedStyle` reads as the pixels it
+ * fills. Firefox before 161 has no `computedStyleMap`. There a child with no
+ * box is asked, whose style reads the value it inherits as it was computed: it
+ * lays nothing out, and is gone before anything is drawn.
+ */
+function isAutoMargin(part: HTMLElement, side: BlockMargin): boolean {
+  if (typeof part.computedStyleMap === 'function') {
+    return part.computedStyleMap().get(side)?.toString() === 'auto';
+  }
+
+  const document = part.ownerDocument;
+  const probe = document.createElement('span');
+  probe.style.cssText = `display:none!important;${side}:inherit!important`;
+  part.append(probe);
+  const inherited = document.defaultView?.getComputedStyle(probe).getPropertyValue(side);
+  probe.remove();
+
+  return inherited === 'auto';
 }
 
 /** `scrollTo` where the element has it; a document with no layout engine only has `scrollTop`. */
