@@ -1,6 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { Avatar } from '../avatar';
+import { IconButton } from '../button';
 import { contrast, pixel } from '../test/contrast';
 import { DEFAULT_THEME_TONES } from '../test/default-theme-tones';
 import { Badge, BadgeAnchor } from './index';
@@ -27,6 +29,59 @@ describe('an anchored badge in a layout that stretches its items', () => {
 
     expect(badge.left + badge.width / 2).toBeCloseTo(host.right, 0);
     expect(badge.top + badge.height / 2).toBeCloseTo(host.bottom, 0);
+  });
+});
+
+/**
+ * The rules that place the badge matched its host too, since a Slotted host carries `data-part-root`:
+ * under `overlap="circle"` an avatar stood 14% of its width off the frame.
+ */
+describe('a badge on the corner of a round host', () => {
+  const HOSTS = {
+    avatar: <Avatar name="Ana Lima" />,
+    button: (
+      <IconButton aria-label="Notifications">
+        <svg />
+      </IconButton>
+    ),
+  } as const;
+
+  it.each(
+    (['avatar', 'button'] as const).flatMap((host) =>
+      (['top-end', 'top-start', 'bottom-end', 'bottom-start'] as const).flatMap((placement) =>
+        (['ltr', 'rtl'] as const).map((dir) => ({ dir, host, placement })),
+      ),
+    ),
+  )('leaves the $host in place at $placement in $dir', ({ dir, host, placement }) => {
+    render(
+      <div dir={dir}>
+        <BadgeAnchor overlap="circle" placement={placement}>
+          {HOSTS[host]}
+          <Badge count={3} />
+        </BadgeAnchor>
+      </div>,
+    );
+
+    const frame = document.querySelector('[data-ui="badge"][data-part="anchor"]')!;
+    const anchor = frame.getBoundingClientRect();
+    const held = frame.firstElementChild!.getBoundingClientRect();
+    const badge = frame.lastElementChild!.getBoundingClientRect();
+    const atRight = placement.endsWith('end') === (dir === 'ltr');
+    const atTop = placement.startsWith('top');
+    const inset = 0.14;
+
+    for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+      expect(Math.abs(held[side] - anchor[side])).toBeLessThanOrEqual(0.5);
+    }
+
+    expect(badge.left + badge.width / 2).toBeCloseTo(
+      anchor.left + anchor.width * (atRight ? 1 - inset : inset),
+      0,
+    );
+    expect(badge.top + badge.height / 2).toBeCloseTo(
+      anchor.top + anchor.height * (atTop ? inset : 1 - inset),
+      0,
+    );
   });
 });
 
