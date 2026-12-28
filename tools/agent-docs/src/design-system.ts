@@ -115,7 +115,8 @@ export async function buildDesignSystem({
     if (html !== undefined) write(`components/${name}/preview.html`, previewHtml(html, docs.group));
   }
   const css = [
-    readFileSync(join(root, 'packages/themes/dist/default.css'), 'utf8'),
+    /* The theme ships indented, and the type caps the sheet at 2 MiB. */
+    readFileSync(join(root, 'packages/themes/dist/default.css'), 'utf8').replace(/\n\s+/g, '\n'),
     readFileSync(join(root, 'packages/react/dist/styles.css'), 'utf8'),
   ].join('\n');
   if (/<\/style/i.test(css)) throw new Error('components/bundle.css holds "</style"');
