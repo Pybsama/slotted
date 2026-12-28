@@ -61,4 +61,53 @@ describe('revealWithin', () => {
     revealWithin(option, surface);
     expect(surface.scrollTop).toBe(50);
   });
+
+  describe('in a bottom sheet, whose layer scrolls', () => {
+    it.each([
+      ['a row below the screen, by the distance that shows it', -100, 860, 90],
+      ['a row above it', -100, -40, -40],
+      ['a row a step below a sheet at rest, to the top of the screen', 60, 780, 60],
+      ['no row in view', -100, 300, 0],
+    ])('reveals %s', (_, panelTop, rowTop, scrolled) => {
+      const { layer, option, surface } = sheet(panelTop);
+      layer.scrollTop = 500;
+      option.getBoundingClientRect = () => box(rowTop, 30);
+
+      revealWithin(option, surface);
+
+      expect(layer.scrollTop - 500).toBe(scrolled);
+      expect(surface.scrollTop).toBe(0);
+    });
+
+    it('leaves a sheet on its way, or out of sight, alone', () => {
+      const moving = sheet(0);
+      moving.layer.setAttribute('data-sheet-moving', '');
+      moving.option.getBoundingClientRect = () => box(860, 30);
+      const hidden = sheet(800);
+      hidden.option.getBoundingClientRect = () => box(1660, 30);
+
+      revealWithin(moving.option, moving.surface);
+      revealWithin(hidden.option, hidden.surface);
+
+      expect(moving.layer.scrollTop).toBe(0);
+      expect(hidden.layer.scrollTop).toBe(0);
+    });
+  });
 });
+
+/** A sheet on a screen of 800 pixels, its panel's top at `top`. */
+function sheet(top: number) {
+  const layer = document.createElement('div');
+  layer.setAttribute('data-sheet', 'panel');
+  const surface = document.createElement('div');
+  surface.setAttribute('data-sheet-panel', '');
+  const option = document.createElement('div');
+  surface.append(option);
+  layer.append(surface);
+  document.body.append(layer);
+  Object.defineProperty(layer, 'clientHeight', { value: 800 });
+  layer.getBoundingClientRect = () => box(0, 800);
+  surface.getBoundingClientRect = () => box(top, 1400);
+
+  return { layer, option, surface };
+}

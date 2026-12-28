@@ -110,6 +110,21 @@ describe('attachSheet', () => {
     expect(head).toBe(98);
   });
 
+  it('writes the height of the footer over its content, rounded up, and none beside a body that scrolls', () => {
+    const footer = document.createElement('div');
+    footer.setAttribute('data-part', 'footer');
+    panel.append(footer);
+    vi.spyOn(footer, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 390, 62.2));
+
+    attach().scroll.layout(0.5);
+
+    expect(panel.style.getPropertyValue('--slotted-sheet-foot')).toBe('63px');
+
+    attach({ body: () => footer }).scroll.layout(0.5);
+
+    expect(panel.style.getPropertyValue('--slotted-sheet-foot')).toBe('0px');
+  });
+
   it('takes the floor away for a close the family asks for, so the sheet can leave', () => {
     const { scroll } = attach({ dismissible: () => false });
     scroll.layout(0.5);

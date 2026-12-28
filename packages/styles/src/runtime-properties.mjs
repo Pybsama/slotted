@@ -362,17 +362,20 @@ export const RUNTIME_PROPERTY_PREFIXES = [
   '--slotted-collapse-floor',
   /**
    * `sheet` — what `attachSheet` in `@slotted/core/extent` lays out and moves:
-   * the floor of a sheet the reader cannot dismiss, the height of the header that sticks over its content, the panel's highest stop, the lowest stop the scrim is whole from, the
-   * scrim's dim along a travel, the length of a close travel that holds the
-   * sticky footer, how far the sheet is into the last reach below the top of
-   * the layer, and the top of the visual viewport. The family owns theme tokens under the same prefix, so each
-   * is named one by one.
+   * the floor of a sheet the reader cannot dismiss, the heights of the header
+   * and the footer that stick over its content, the panel's highest stop, the
+   * lowest stop the scrim is whole from, the scrim's dim along a travel, the
+   * length of a close travel that holds the sticky footer, how far the sheet is
+   * into the last reach below the top of the layer, and the top of the visual
+   * viewport. The family owns theme tokens under the same prefix, so each is
+   * named one by one.
    */
   '--slotted-sheet-base',
   '--slotted-sheet-dim',
   '--slotted-sheet-dim-end',
   '--slotted-sheet-dim-start',
   '--slotted-sheet-floor',
+  '--slotted-sheet-foot',
   '--slotted-sheet-head',
   '--slotted-sheet-height',
   '--slotted-sheet-square',

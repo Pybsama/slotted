@@ -432,11 +432,37 @@
     scroll-snap-align: start;
   }
 
-  /* A field brought into view on focus stops clear of the header and the footer that stick over the content. */
+  /**
+   * What takes the focus, and the row of a list its keys reach, is brought into
+   * view clear of the header and the footer that stick over the content, by the
+   * heights the sheet measured, and of a group's label stuck under the header.
+   * `sheetDistance` in `@slotted/core` reads the same margins. The controls of those two parts
+   * are always in view: with a margin, focusing one scrolled the content.
+   */
   [data-ui][data-presentation='sheet'][data-sheet]
     > [data-sheet-panel]
-    :is(input, textarea, select, [contenteditable]) {
-    scroll-margin-block: calc(var(--slotted-space-12, 4rem) + var(--slotted-space-4, 1rem));
+    :is(
+      a[href],
+      button,
+      input,
+      textarea,
+      select,
+      summary,
+      [contenteditable],
+      [tabindex],
+      [role='option'],
+      [role='treeitem']
+    ):not(
+      [data-sheet-panel] > :is([data-part-header], [data-part-footer]) *,
+      [data-sheet-panel] > form > :is([data-part-header], [data-part-footer]) *
+    ) {
+    scroll-margin-block: calc(
+        var(--slotted-sheet-head, var(--slotted-space-12, 4rem)) + var(--_group-label-height, 0px) +
+          var(--slotted-space-4, 0.5rem)
+      )
+      calc(
+        var(--slotted-sheet-foot, var(--slotted-space-12, 4rem)) + var(--slotted-space-4, 0.5rem)
+      );
   }
 
   [data-ui][data-presentation='sheet'][data-sheet='panel'][data-sheet-content] {

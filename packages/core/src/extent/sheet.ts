@@ -48,6 +48,7 @@
  * opens a layer costs hundreds of milliseconds on a throttled phone.
  */
 
+import { sheetDistance } from '../collection/reveal';
 import { afterLayout } from '../measure';
 import {
   addExtentSample,
@@ -228,6 +229,8 @@ type BlockMargin = 'margin-top' | 'margin-bottom';
 
 /** What `measure` reads, and nothing written. */
 interface Measured {
+  /** The height of the footer that sticks to the foot of the screen over the content, or 0. */
+  readonly foot: number;
   /** The height of the header that sticks to the top of the screen over the content, or 0. */
   readonly head: number;
   readonly height: number;
@@ -325,6 +328,8 @@ class SheetController implements Sheet {
   private moving = false;
   /** The opening in flight, and how to call it off. */
   private pending: (() => void) | null = null;
+  /** The look at what took the focus, on the next frame (`focused`); cancels it. */
+  private looking: (() => void) | null = null;
   /** The unfolding a fling holds back (`fitAgain`), and how to call it off. */
   private unfolding: (() => void) | null = null;
   /** The relayout a resize asked for, on the next frame; cancels it. */
@@ -499,6 +504,7 @@ class SheetController implements Sheet {
   destroy() {
     this.pending?.();
     this.resizing?.();
+    this.looking?.();
     this.cancelUnfolding();
     this.travel?.cancel();
     this.arrived();
@@ -511,6 +517,7 @@ class SheetController implements Sheet {
     this.markers.remove();
     this.panel.style.removeProperty('--slotted-sheet-height');
     this.panel.style.removeProperty('--slotted-sheet-head');
+    this.panel.style.removeProperty('--slotted-sheet-foot');
     this.layer.style.removeProperty('--slotted-sheet-floor');
     this.layer.style.removeProperty('--slotted-sheet-dim-start');
     this.layer.style.removeProperty('--slotted-sheet-dim-end');
@@ -534,6 +541,7 @@ class SheetController implements Sheet {
     this.layer.addEventListener('scroll', this.scrolled, { passive: true });
     this.layer.addEventListener('wheel', this.steered, { passive: true });
     this.layer.addEventListener('keydown', this.steered);
+    this.layer.addEventListener('focusin', this.focused);
     if (this.native) this.layer.addEventListener('scrollend', this.settle);
     this.view?.addEventListener('resize', this.followViewport);
   }
@@ -542,6 +550,7 @@ class SheetController implements Sheet {
     this.layer.removeEventListener('scroll', this.scrolled);
     this.layer.removeEventListener('wheel', this.steered);
     this.layer.removeEventListener('keydown', this.steered);
+    this.layer.removeEventListener('focusin', this.focused);
     this.layer.removeEventListener('touchstart', this.touched);
     this.layer.removeEventListener('touchend', this.touched);
     this.layer.removeEventListener('touchcancel', this.touched);
@@ -644,7 +653,17 @@ class SheetController implements Sheet {
     const laid = [...new Set(candidates)].filter((stop) => stop > 0).sort((a, b) => a - b);
     if (scrolls && (this.options.expand?.() ?? true) && (laid.at(-1) ?? 0) < 1) laid.push(1);
 
-    return { head: this.head(), height, rest, scrolls, stops: laid };
+    /* A body that scrolls between the header and the footer has nothing stuck over it. */
+    const between = (this.options.body?.() ?? null) !== null;
+
+    return {
+      foot: between ? 0 : this.foot(),
+      head: between ? 0 : this.head(),
+      height,
+      rest,
+      scrolls,
+      stops: laid,
+    };
   }
 
   /**
@@ -659,6 +678,15 @@ class SheetController implements Sheet {
     );
 
     return header === null ? 0 : Math.floor(header.getBoundingClientRect().height);
+  }
+
+  /** The footer a family sticks to the foot of the panel's scroll, as tall as it is drawn, rounded up. */
+  private foot(): number {
+    const footer = this.panel.querySelector<HTMLElement>(
+      ':scope > [data-part="footer"], :scope > form > [data-part="footer"]',
+    );
+
+    return footer === null ? 0 : Math.ceil(footer.getBoundingClientRect().height);
   }
 
   /** What the virtual keyboard covers, as the family writes it on the layer (`--slotted-keyboard-inset`). */
@@ -681,7 +709,7 @@ class SheetController implements Sheet {
     const positions = this.closeAndStops().map((stop) => Math.round(stop * this.span));
     const top = Math.round((this.laidStops.at(-1) ?? 1) * this.span);
     const floor = Math.round((this.laidStops[0] ?? 1) * this.span);
-    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${String(measured.head)} ${positions.join(',')} ${this.dimRange().join(',')}`;
+    const signature = `${String(measured.scrolls)} ${String(top)} ${String(floor)} ${String(measured.head)} ${String(measured.foot)} ${positions.join(',')} ${this.dimRange().join(',')}`;
     if (signature === this.written) return;
 
     this.written = signature;
@@ -689,6 +717,8 @@ class SheetController implements Sheet {
     this.panel.style.setProperty('--slotted-sheet-height', `${String(top)}px`);
     /* What sticks inside the content — a group's label, a band of chips — sticks under it. */
     this.panel.style.setProperty('--slotted-sheet-head', `${String(measured.head)}px`);
+    /* What takes the focus is scrolled clear of both. */
+    this.panel.style.setProperty('--slotted-sheet-foot', `${String(measured.foot)}px`);
     this.layer.style.setProperty('--slotted-sheet-floor', `${String(floor)}px`);
     const [dimStart, dimEnd] = this.dimRange();
     this.layer.style.setProperty('--slotted-sheet-dim-start', `${String(dimStart)}px`);
@@ -1137,6 +1167,30 @@ class SheetController implements Sheet {
     if (event.type === 'keydown' && target?.closest?.(CONTROLS) != null) return;
 
     this.asked = true;
+  };
+
+  /**
+   * The browser scrolls what takes the focus into view, and the snap takes the
+   * sheet back when that place is between two stops: the control ended behind
+   * the footer. The sheet then goes to the first stop that shows it, or on
+   * into the content past the top.
+   */
+  private readonly focused = (event: FocusEvent) => {
+    const target = event.target as HTMLElement | null;
+    this.looking?.();
+    this.looking = this.nextFrame(() => {
+      this.looking = null;
+      const busy = this.busy() || this.dragging || this.fingers > 0 || this.travel !== null;
+      if (busy || target === null || !target.matches(':focus-visible')) return;
+
+      const distance = sheetDistance(target, this.layer);
+      if (distance <= 0) return;
+
+      const wanted = this.position() + distance;
+      const stop = this.laidStops.find((value) => value * this.span >= wanted - SAME_PX);
+      this.layer.scrollTop =
+        (stop === undefined ? Math.max(wanted, this.span) : stop * this.span) - this.shift;
+    });
   };
 
   /**
