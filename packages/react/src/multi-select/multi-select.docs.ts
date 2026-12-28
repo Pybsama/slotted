@@ -821,7 +821,13 @@ const api: ApiRow[] = apiRows([
     'MultiSelect',
     'The distance in pixels between the control and the list.',
   ],
-  ['alignOffset', 'number', '0', 'MultiSelect', 'The shift in pixels along the aligned edge.'],
+  [
+    'alignOffset',
+    'number',
+    '0',
+    'MultiSelect',
+    'Distance in pixels inward from the edge the list is aligned to, on whichever edge it lands. A centered list moves toward the end edge.',
+  ],
   [
     'collisionPadding',
     'number',

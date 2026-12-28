@@ -474,7 +474,13 @@ export const REACT_TOUR_DOCS = {
       ],
       ['align', "'start' | 'center' | 'end'", 'center', 'Tour, TourStep', 'Along that side'],
       ['sideOffset', 'number', '0', 'Tour', 'Extra distance from the spotlight’s edge'],
-      ['alignOffset', 'number', '0', 'Tour', 'Extra distance along the side'],
+      [
+        'alignOffset',
+        'number',
+        '0',
+        'Tour',
+        'Distance in pixels inward from the edge the card is aligned to, on whichever edge it lands. A centered card moves toward the end edge.',
+      ],
       [
         'collisionPadding',
         'number',

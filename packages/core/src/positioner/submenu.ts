@@ -16,7 +16,11 @@
 export interface SubmenuOffsets {
   /** Added to the side offset: the parent surface's inset around its items. */
   sideOffset: number;
-  /** Added to the align offset: the submenu surface's inset above its first item, negated. */
+  /**
+   * Added to the align offset: the submenu surface's inset above its first
+   * item, negated. A submenu that opens upward takes the same distance off
+   * under its last item.
+   */
   alignOffset: number;
 }
 

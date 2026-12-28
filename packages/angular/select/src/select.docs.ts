@@ -734,7 +734,13 @@ const api = apiRows([
     'sl-select',
     'The gap between the control and the list, in pixels.',
   ],
-  ['alignOffset', 'number', '0', 'sl-select', 'How far the list shifts along its edge, in pixels.'],
+  [
+    'alignOffset',
+    'number',
+    '0',
+    'sl-select',
+    'Distance in pixels inward from the edge the list is aligned to, on whichever edge it lands. A centered list moves toward the end edge.',
+  ],
   [
     'collisionPadding',
     'number',

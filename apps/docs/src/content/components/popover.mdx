@@ -25,7 +25,7 @@ A popover opens on a press and holds content the reader can act on: controls, li
 
 ## Arrow and offset
 
-The arrow points at the middle of the trigger, and stays clear of the panel's rounded corners. `arrow={false}` in React and `[arrow]="false"` in Angular draw the panel without it. The panel always keeps a standard gap from the trigger; `sideOffset` adds pixels beyond that gap, and `alignOffset` moves the panel along the alignment axis.
+The arrow points at the middle of the trigger, and stays clear of the panel's rounded corners. `arrow={false}` in React and `[arrow]="false"` in Angular draw the panel without it. The panel always keeps a standard gap from the trigger; `sideOffset` adds pixels beyond that gap, and `alignOffset` moves the panel inward from the edge it is aligned to. A panel that turns to the trigger's other edge for want of room keeps both distances.
 
 <Example name="arrow-and-offset" wide />
 

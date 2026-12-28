@@ -672,7 +672,13 @@ const api = apiRows([
     'Menu',
     "Extra distance from the trigger, in pixels, beyond the layer's own gap.",
   ],
-  ['alignOffset', 'number', '0', 'Menu', 'Distance along the alignment edge, in pixels.'],
+  [
+    'alignOffset',
+    'number',
+    '0',
+    'Menu',
+    'Distance in pixels inward from the edge the menu is aligned to, on whichever edge it lands. A centered menu moves toward the end edge.',
+  ],
   [
     'collisionPadding',
     'number',

@@ -60,7 +60,11 @@ export interface PositionerOptions {
   align?: PositionAlign;
   /** Distance from the anchor, along the side. */
   sideOffset?: number;
-  /** Distance along the alignment axis. */
+  /**
+   * Distance inward from the anchor's edge the layer is aligned to, toward the
+   * opposite edge: a layer that turns to the other edge keeps it. A centered
+   * layer moves toward the end edge.
+   */
   alignOffset?: number;
   /** Move to the opposite side when this one collides. Default `true`. */
   flip?: boolean;
@@ -210,6 +214,7 @@ export function createPositioner(
     /* Only along the anchor's width: a layer beside its anchor still slides. */
     const matched = settings.matchWidth === true && (side === 'top' || side === 'bottom');
     const placementAlign = matched ? 'center' : align;
+    const alignOffset = settings.alignOffset ?? 0;
     const strategy = settings.strategy ?? 'absolute';
     const padding = settings.boundaryPadding ?? 0;
     const element = anchorElement(current);
@@ -239,7 +244,9 @@ export function createPositioner(
       ...(target === current && wraps(current) ? [inlineMiddleware()] : []),
       offsetMiddleware({
         mainAxis: settings.sideOffset ?? 0,
-        crossAxis: settings.alignOffset ?? 0,
+        /* A matched layer is placed centered, and `end` still names its edge. */
+        crossAxis: matched && align === 'end' ? -alignOffset : alignOffset,
+        alignmentAxis: alignOffset,
       }),
       ...(settings.flip === false || settings.minRoom === undefined
         ? []

@@ -811,7 +811,13 @@ const api = apiRows([
     'Shows the spinner, three placeholder rows and the loading message, and sets aria-busy on the listbox.',
   ],
   ['sideOffset', 'number', '4', 'Select', 'The gap between the control and the list, in pixels.'],
-  ['alignOffset', 'number', '0', 'Select', 'How far the list shifts along its edge, in pixels.'],
+  [
+    'alignOffset',
+    'number',
+    '0',
+    'Select',
+    'Distance in pixels inward from the edge the list is aligned to, on whichever edge it lands. A centered list moves toward the end edge.',
+  ],
   [
     'collisionPadding',
     'number',

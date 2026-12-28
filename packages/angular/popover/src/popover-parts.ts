@@ -54,8 +54,8 @@ function resolveFocus(
 /**
  * How far the layer moves along its alignment axis so the panel's edge, not
  * the layer's, meets the anchor's. The layer's padding is the gap around the
- * panel, the same on every side, so a layer aligned to the anchor's start edge
- * leaves the panel one gap inside it. A centerd layer needs nothing, and
+ * panel, the same on every side, so a layer aligned to an edge of the anchor
+ * leaves the panel one gap inside it. A centered layer needs nothing, and
  * neither does one as wide as its anchor, which the positioner centers.
  */
 function alignInset(
@@ -68,7 +68,8 @@ function alignInset(
   if (width === 'anchor' && (side === 'top' || side === 'bottom')) return 0;
   const style = layer.ownerDocument.defaultView?.getComputedStyle(layer);
   const gap = Number.parseFloat(style?.paddingTop ?? '') || 0;
-  return align === 'start' ? -gap : gap;
+
+  return -gap;
 }
 
 /**

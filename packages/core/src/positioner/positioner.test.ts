@@ -274,6 +274,45 @@ describe('createPositioner', () => {
     positioner.destroy();
   });
 
+  it.each([
+    ['start', 'ltr', 104],
+    ['end', 'ltr', -54],
+    ['start', 'rtl', -54],
+    ['end', 'rtl', 104],
+  ] as const)('offsets %s inward from its edge in %s', async (align, dir, left) => {
+    const { anchor, floating } = scene(ANCHOR);
+    floating.dir = dir;
+    const positioner = createPositioner(anchor, floating, {
+      align,
+      alignOffset: 4,
+      flip: false,
+      shift: false,
+    });
+
+    await positioner.update();
+
+    expect(floating.style.left).toBe(`${left}px`);
+    positioner.destroy();
+  });
+
+  it.each([
+    ['start', 4],
+    ['center', 4],
+    ['end', -4],
+  ] as const)('offsets a layer as wide as its anchor inward from %s', async (align, moved) => {
+    const { anchor, floating } = scene(ANCHOR, { width: ANCHOR.width, height: 80 });
+    const positioner = createPositioner(anchor, floating, {
+      align,
+      alignOffset: 4,
+      matchWidth: true,
+    });
+
+    await positioner.update();
+
+    expect(floating.style.left).toBe(`${ANCHOR.x + moved}px`);
+    positioner.destroy();
+  });
+
   it('flips to the opposite side when this one has no room', async () => {
     const { anchor, floating } = scene({ ...ANCHOR, y: 700 });
     const positioner = createPositioner(anchor, floating);

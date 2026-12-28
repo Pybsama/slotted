@@ -452,7 +452,13 @@ export const ANGULAR_TOUR_DOCS = {
       ],
       ['align', "'start' | 'center' | 'end'", 'center', 'sl-tour, TourStep', 'Along that side'],
       ['sideOffset', 'number', '0', 'sl-tour', 'Extra distance from the spotlight’s edge'],
-      ['alignOffset', 'number', '0', 'sl-tour', 'Extra distance along the side'],
+      [
+        'alignOffset',
+        'number',
+        '0',
+        'sl-tour',
+        'Distance in pixels inward from the edge the card is aligned to, on whichever edge it lands. A centered card moves toward the end edge.',
+      ],
       [
         'collisionPadding',
         'number',

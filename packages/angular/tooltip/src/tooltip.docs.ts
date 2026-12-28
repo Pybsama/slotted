@@ -235,7 +235,7 @@ const api = apiRows([
     'number',
     '0',
     'slTooltip',
-    'Distance in pixels the tooltip moves along its edge from the aligned position.',
+    'Distance in pixels inward from the edge the tooltip is aligned to, on whichever edge it lands. A centered tooltip moves toward the end edge.',
   ],
   [
     'collisionPadding',

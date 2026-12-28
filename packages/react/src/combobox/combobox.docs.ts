@@ -682,7 +682,13 @@ const api = apiRows([
     'Combobox',
     'The gap between the control and the popup, in pixels.',
   ],
-  ['alignOffset', 'number', '0', 'Combobox', 'How far the popup shifts along its side, in pixels.'],
+  [
+    'alignOffset',
+    'number',
+    '0',
+    'Combobox',
+    'Distance in pixels inward from the edge the popup is aligned to, on whichever edge it lands. A centered popup moves toward the end edge.',
+  ],
   [
     'collisionPadding',
     'number',

@@ -662,7 +662,7 @@ const api = apiRows([
     'number',
     '0',
     'sl-combobox',
-    'How far the popup shifts along its side, in pixels.',
+    'Distance in pixels inward from the edge the popup is aligned to, on whichever edge it lands. A centered popup moves toward the end edge.',
   ],
   [
     'collisionPadding',

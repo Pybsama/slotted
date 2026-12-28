@@ -270,7 +270,13 @@ const api = apiRows([
     'Popover',
     'Extra distance from the anchor in pixels, added to the standard gap.',
   ],
-  ['alignOffset', 'number', '0', 'Popover', 'Distance in pixels along the alignment axis.'],
+  [
+    'alignOffset',
+    'number',
+    '0',
+    'Popover',
+    'Distance in pixels inward from the edge the panel is aligned to, on whichever edge it lands. A centered panel moves toward the end edge.',
+  ],
   [
     'collisionPadding',
     'number',
