@@ -1,7 +1,7 @@
 import { createRoller } from '@slotted/core/rolling-number';
 import type { Roller, RollingTrend } from '@slotted/core/rolling-number';
 import { useCallback, useLayoutEffect, useRef } from 'react';
-import type { Ref } from 'react';
+import type { Ref, RefCallback } from 'react';
 
 /**
  * The ref of the root, and the roll of its digits after every commit that
@@ -13,7 +13,7 @@ export function useRoller(
   trend: RollingTrend,
   animated: boolean,
   ref: Ref<HTMLDataElement> | undefined,
-) {
+): RefCallback<HTMLDataElement> {
   const roller = useRef<Roller | null>(null);
 
   const attach = useCallback(
