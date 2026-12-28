@@ -213,8 +213,9 @@ export default extendTheme(
 ```
 
 A theme rule lives in `slotted.theme-rules` and may select only `data-ui`,
-`data-part` and the public attributes, reading only tokens. An application
-rule stays outside `slotted`, in its own layer or unlayered.
+`data-part`, the public attributes and `[hidden]` on a part, reading only
+tokens. An application rule stays outside `slotted`, in its own layer or
+unlayered.
 
 ### Restyling a control
 
@@ -287,6 +288,11 @@ A theme rule selects by these hooks:
 - a `data-*` attribute a family writes to the DOM, spelled as it is written
   there (`data-toggle-placement`), from the hook index
   `packages/theme/src/generated/hooks.json`;
+- `[hidden]`, the state of a part its family takes away without removing it,
+  as a bare attribute on a compound that names the part:
+  `[data-ui='text-field'] > [data-part='clear'][hidden]`. It is where a theme
+  states how a part leaves. The rule cannot set `display` or `all`, which would
+  draw a part that is gone;
 - the theme axes: `data-slotted-theme`, `data-slotted-scheme`,
   `data-slotted-density`, `data-slotted-corners` and `data-slotted-seeds`;
 - `&`, inside a style rule;
@@ -310,8 +316,8 @@ selected, so they need no hook, and follow every other rule here.
 
 Refused: a class, an id, an element type (`input`, `html`, `body`), `*`,
 `:root`, `:scope`, `:host`, `:host-context()`, any other `&` outside a style
-rule (there it is the theme's root, as `:scope` is), an attribute outside `data-*`
-(`aria-*`, `role`), and `^=`, `$=`, `*=`, `~=` or `|=` on `data-ui` or
+rule (there it is the theme's root, as `:scope` is), any other attribute
+outside `data-*` (`aria-*`, `role`; an open part states `data-open`), and `^=`, `$=`, `*=`, `~=` or `|=` on `data-ui` or
 `data-part`, which match more than one family or part. `@scope`, `@import`
 and `@layer` are refused at any depth, because the compiler writes them
 around the rules. A prelude that starts with `--` is a custom property only

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { ruleErrors } from './rule-policy';
 import { processRules, splitTopLevel } from './rules';
 
 describe('splitTopLevel', () => {
@@ -64,5 +65,66 @@ describe('processRules', () => {
     expect(body).toBe(
       "[data-ui='badge'] { animation: slotted-aura-pulse 1s infinite; animation-name: slotted-aura-pulse; }",
     );
+  });
+});
+
+describe('the [hidden] state of a part', () => {
+  it.each([
+    `[data-ui="text-field"] > [data-part="clear"][hidden] { transition: none; }`,
+    `[data-ui="text-field"] > [HIDDEN][data-part="clear"] { opacity: 0; }`,
+    `[data-ui="text-field"] > :is([data-part="clear"], [data-part="copy"])[hidden] { scale: 1; }`,
+    `[data-ui="text-field"] > [data-part="clear"]:is([hidden]) { scale: 1; }`,
+    `[data-ui="text-field"] > [data-part="clear"]:not([hidden]) { display: grid; }`,
+    `[data-ui="text-field"]:has(> [data-part="clear"][hidden]) { display: grid; }`,
+    `[data-part="clear"] { &[hidden] { scale: 1; } }`,
+    `[data-part="clear"] { @media (width > 1px) { &[hidden] { scale: 1; } } }`,
+  ])('is selected on a compound that names the part: %s', (rule) => {
+    expect(ruleErrors(rule)).toEqual([]);
+  });
+
+  it.each([
+    `[hidden] { opacity: 0; }`,
+    `[data-ui="text-field"][hidden] { opacity: 0; }`,
+    `[data-ui="text-field"] [data-part][hidden] { opacity: 0; }`,
+    `[data-ui="text-field"] > :is([data-part="clear"], [data-ui="icon"])[hidden] { opacity: 0; }`,
+    `[data-ui="text-field"]:not([hidden]) { opacity: 0; }`,
+    `[data-ui="text-field"] { &[hidden] { opacity: 0; } }`,
+    `[data-ui="text-field"]:has([hidden]) { opacity: 0; }`,
+  ])('is refused without the part’s name: %s', (rule) => {
+    expect(ruleErrors(rule).map((error) => error.message)).toEqual([
+      '[hidden]: the state of a part, selected only on a compound that names one with data-part',
+    ]);
+  });
+
+  it.each(['[hidden="until-found"]', '[hidden=""]', '[hidden^="u"]'])(
+    'is refused with a value: %s',
+    (state) => {
+      const errors = ruleErrors(`[data-part="clear"]${state} { opacity: 0; }`);
+
+      expect(errors.map((error) => error.message)).toEqual([
+        `${state}: [hidden] is a public state only as a bare attribute`,
+      ]);
+    },
+  );
+
+  it('opens no other attribute outside data-*', () => {
+    const [error, ...rest] = ruleErrors(`[data-part="clear"][aria-expanded="true"] { gap: 0; }`);
+
+    expect(error!.message).toMatch(/an attribute outside data-\* is not a public selector/);
+    expect(rest).toEqual([]);
+  });
+
+  it.each([
+    ['display', `[data-part="clear"][hidden] { display: flex; }`],
+    ['DISPLAY', `[data-part="clear"][hidden] { DISPLAY: flex; }`],
+    ['all', `[data-part="clear"][hidden] { all: unset; }`],
+    ['display', `[data-part="copy"], [data-part="clear"]:is([hidden]) { display: flex; }`],
+    ['display', `[data-part="clear"][hidden] { @media (width > 1px) { display: flex; } }`],
+    ['display', `[data-part="clear"][hidden] { &:hover { display: flex; } }`],
+    ['display', `[data-part="clear"] { &[hidden] { display: flex; } }`],
+  ])('never draws the part it selects: %s in %s', (property, rule) => {
+    expect(ruleErrors(rule).map((error) => error.message)).toEqual([
+      `${property}: a rule that selects [hidden] cannot draw the part that left`,
+    ]);
   });
 });

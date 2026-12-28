@@ -101,8 +101,8 @@ has.
 2. Else a token of the family, in `components`; it falls back to the control
    token.
 3. Else a theme rule. It lives in `slotted.theme-rules`, selects only
-   `data-ui`, `data-part`, the attributes a family writes and the theme's
-   attributes, and reads and writes only tokens, or a property with a prefix
+   `data-ui`, `data-part`, `[hidden]` on a part that leaves, the attributes a
+   family writes and the theme's attributes, and reads and writes only tokens, or a property with a prefix
    of the application's; the compiler names the file, the line and the
    selector of a rule it refuses. A rule for one scheme begins with
    the nesting selector, which names the theme root that carries the scheme.

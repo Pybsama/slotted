@@ -6,10 +6,10 @@ import { SEED_NAMES } from './seeds';
 /**
  * What a theme rule may select, read and write (design §10.2, ADR 0004). A rule
  * selects only what a binding renders on purpose — a family by `data-ui`, its
- * parts by `data-part`, and the `data-*` attributes a family or the theme
- * axes set — and reads and writes only tokens, or properties of its own.
- * Everything else is an implementation detail of a family stylesheet, which
- * changes without notice.
+ * parts by `data-part`, the `data-*` attributes a family or the theme axes
+ * set, and `[hidden]` on a part that leaves through it — and reads and writes
+ * only tokens, or properties of its own. Everything else is an implementation
+ * detail of a family stylesheet, which changes without notice.
  *
  * `defineTheme` (every rule given as text) and `slotted-build-theme` (every
  * rule, after lightningcss has parsed it) both call `ruleErrors`, so the two
@@ -322,6 +322,67 @@ function parseSelectorList(text: string): Component[][] {
   return list;
 }
 
+/** What a selector says of the element it selects, which `&` names inside its rule. */
+interface Subject {
+  /** The element is a part the selector names with `data-part`. */
+  readonly part: boolean;
+  /** The element is in the `[hidden]` state. */
+  readonly hidden: boolean;
+}
+
+/** Where a selector is read. */
+interface Scope {
+  /** The rule sits inside a style rule, whose element `&` is; `undefined` outside one. */
+  readonly parent: Subject | undefined;
+  /** The selector is the argument of a pseudo-class on an element already named as a part. */
+  readonly part: boolean;
+}
+
+const NO_SUBJECT: Subject = { part: false, hidden: false };
+
+/** What a compound says of its element, an `:is()` or a `:where()` on it included. */
+function compoundSubject(compound: readonly Component[], parent: Subject): Subject {
+  let part = false;
+  let hidden = false;
+  for (const component of compound) {
+    if (component.type === 'nesting') {
+      part ||= parent.part;
+      hidden ||= parent.hidden;
+    } else if (component.type === 'attribute') {
+      part ||= component.name === 'data-part' && component.operator === '=';
+      hidden ||= component.name === 'hidden';
+    } else if (component.type === 'pseudo-class' && SAME_ELEMENT.has(component.name)) {
+      const inner = selectorSubject(component.argument ?? '', parent);
+      part ||= inner.part;
+      hidden ||= inner.hidden;
+    }
+  }
+
+  return { part, hidden };
+}
+
+/** A list names a part when each of its selectors does, and selects the state when one does. */
+function selectorSubject(selector: string, parent: Subject = NO_SUBJECT): Subject {
+  let list: Component[][];
+  try {
+    list = parseSelectorList(selector);
+  } catch {
+    // Reported by `listErrors`.
+    return NO_SUBJECT;
+  }
+
+  const subjects = list.map((components) => {
+    const last = components.map((component) => component.type).lastIndexOf('combinator');
+
+    return compoundSubject(components.slice(last + 1), parent);
+  });
+
+  return {
+    part: subjects.every((subject) => subject.part),
+    hidden: subjects.some((subject) => subject.hidden),
+  };
+}
+
 /** The selector list after `of` in an `:nth-child()` argument, or `undefined`. */
 const ofSelector = (argument: string) => /\bof\s+([\s\S]+)$/i.exec(argument)?.[1];
 
@@ -335,7 +396,7 @@ const ofSelector = (argument: string) => /\bof\s+([\s\S]+)$/i.exec(argument)?.[1
 function complexErrors(
   components: readonly Component[],
   requireHooks: boolean,
-  nested: boolean,
+  scope: Scope,
   report: (message: string) => void,
   top = false,
 ) {
@@ -343,7 +404,9 @@ function complexErrors(
   let first = true;
   const close = (subject: boolean) => {
     if (compound.length === 0) return;
-    compoundErrors(compound, requireHooks, nested, report, { top, first, subject });
+    /* Only the argument's own subject is the element the pseudo-class sits on. */
+    const part = scope.part && subject;
+    compoundErrors(compound, requireHooks, { ...scope, part }, report, { top, first, subject });
     compound = [];
     first = false;
   };
@@ -357,7 +420,7 @@ function complexErrors(
 function listErrors(
   text: string,
   requireHooks: boolean,
-  nested: boolean,
+  scope: Scope,
   report: (message: string) => void,
   top = false,
 ) {
@@ -368,7 +431,7 @@ function listErrors(
     report((error as Error).message);
     return;
   }
-  for (const selector of list) complexErrors(selector, requireHooks, nested, report, top);
+  for (const selector of list) complexErrors(selector, requireHooks, scope, report, top);
 }
 
 /**
@@ -384,10 +447,15 @@ interface Place {
 function compoundErrors(
   compound: readonly Component[],
   requireHooks: boolean,
-  nested: boolean,
+  scope: Scope,
   report: (message: string) => void,
   place: Place = { top: false, first: false, subject: false },
 ) {
+  const nested = scope.parent !== undefined;
+  const named = scope.part || compoundSubject(compound, scope.parent ?? NO_SUBJECT).part;
+  /** An argument that filters this element, and one that looks at others from it. */
+  const same: Scope = { ...scope, part: named };
+  const other: Scope = { ...scope, part: false };
   let hooked = false;
   /** `&` outside a style rule: the theme's root, judged once the whole compound is read. */
   let root = false;
@@ -422,7 +490,14 @@ function compoundErrors(
       case 'attribute': {
         const { name, operator, value, raw } = component;
         hooked = true;
-        if (!name.startsWith('data-'))
+        if (name === 'hidden') {
+          if (operator !== undefined)
+            report(`${raw}: [hidden] is a public state only as a bare attribute`);
+          else if (!named)
+            report(
+              `[hidden]: the state of a part, selected only on a compound that names one with data-part`,
+            );
+        } else if (!name.startsWith('data-'))
           report(`${raw}: an attribute outside data-* is not a public selector`);
         else if ((name === 'data-ui' || name === 'data-part') && operator && operator !== '=') {
           report(
@@ -444,10 +519,11 @@ function compoundErrors(
           refused = true;
         } else if (argument === undefined) break;
         else if (SAME_ELEMENT.has(name)) sameElement.push(argument);
-        else if (name === 'not' || name === 'has') listErrors(argument, false, nested, report);
+        else if (name === 'not') listErrors(argument, false, same, report);
+        else if (name === 'has') listErrors(argument, false, other, report);
         else if (/^nth-(last-)?child$/.test(name)) {
           const of = ofSelector(argument);
-          if (of !== undefined) listErrors(of, false, nested, report);
+          if (of !== undefined) listErrors(of, false, same, report);
         }
         break;
       }
@@ -503,7 +579,7 @@ function compoundErrors(
     report(`[data-part='${part}'] is not a part of ${ui}`);
   // `:is()` and `:where()` match the element itself: a compound with no hook of its own is
   // hooked when every selector in them is.
-  for (const argument of sameElement) listErrors(argument, requireHooks && !hooked, nested, report);
+  for (const argument of sameElement) listErrors(argument, requireHooks && !hooked, same, report);
   if (requireHooks && !hooked && !refused && sameElement.length === 0) {
     report(
       `${compound.map((component) => component.raw).join('')}: a compound selector without data-ui, data-part or a public attribute matches elements no family owns`,
@@ -513,12 +589,12 @@ function compoundErrors(
 
 /**
  * The reasons a selector list breaks the policy, each naming the part of the
- * selector at fault. `nested` is true for a rule inside a style rule, where
+ * selector at fault. `parent` is given for a rule inside a style rule, where
  * `&` is that rule's element.
  */
-export function selectorErrors(selector: string, nested = false): string[] {
+function selectorErrors(selector: string, parent: Subject | undefined): string[] {
   const errors: string[] = [];
-  listErrors(selector, true, nested, (message) => errors.push(message), true);
+  listErrors(selector, true, { parent, part: false }, (message) => errors.push(message), true);
   return errors;
 }
 
@@ -528,6 +604,16 @@ export function propertyWriteError(name: string): string | undefined {
     return `${name}: a theme rule cannot write a private property of a family`;
   if (isUnknownToken(name)) return `${name} is not a token; the nearest is ${nearestToken(name)}`;
   return undefined;
+}
+
+/** The properties that give a part in the `[hidden]` state its box back. */
+const DRAWS = /^(display|all)$/i;
+
+/** The reason a declaration draws a part its family has taken away, or `undefined`. */
+function drawError(name: string, subject: Subject | undefined): string | undefined {
+  if (!subject?.hidden || !DRAWS.test(name)) return undefined;
+
+  return `${name}: a rule that selects [hidden] cannot draw the part that left`;
 }
 
 /** At-rules the compiler writes around a theme's rules, which a rule cannot carry at any depth. */
@@ -604,8 +690,8 @@ interface Block {
   readonly styles: boolean;
   /** The block holds declarations: a style rule, a group inside one, a keyframe, a font face. */
   readonly declarations: boolean;
-  /** A style rule is this block or encloses it, so `&` names that rule's element. */
-  readonly inStyleRule: boolean;
+  /** The element of the style rule this block is or sits in, which `&` names; `undefined` outside one. */
+  readonly subject: Subject | undefined;
   /** Not read: a custom property's `{}` value, or the body of an at-rule already refused. */
   readonly opaque: boolean;
 }
@@ -636,10 +722,11 @@ function declaredProperty(text: string): string | undefined {
  * nested rules and rules in conditional groups included; every `@scope`,
  * `@import` and `@layer`, at any depth; every `@property` naming a private
  * property or a token; every declaration that writes a private property or an
- * unknown token, or stands outside a style rule; and every `var()` and `style()` query the text
- * reads, outside strings and comments, with escapes in the function and
- * property names decoded. The
- * text is taken to be balanced; `splitTopLevel` refuses one that is not.
+ * unknown token, draws a part in the `[hidden]` state, or stands outside a
+ * style rule; and every `var()` and `style()` query the text reads, outside
+ * strings and comments, with escapes in the function and property names
+ * decoded. The text is taken to be balanced; `splitTopLevel` refuses one that
+ * is not.
  */
 export function ruleErrors(css: string): RuleError[] {
   const errors: RuleError[] = [];
@@ -695,7 +782,7 @@ export function ruleErrors(css: string): RuleError[] {
     const name = text.startsWith('@') ? undefined : declaredProperty(text);
     if (name === undefined) return;
     const message = block?.declarations
-      ? propertyWriteError(name)
+      ? (propertyWriteError(name) ?? drawError(name, block.subject))
       : `${name}: a declaration outside a style rule applies to the theme root`;
     if (message !== undefined) errors.push({ line, selector: block?.selector ?? '', message });
   };
@@ -725,7 +812,7 @@ export function ruleErrors(css: string): RuleError[] {
             selector: parent?.selector ?? text,
             styles,
             declarations: styles ? (parent?.declarations ?? false) : true,
-            inStyleRule: parent?.inStyleRule ?? false,
+            subject: parent?.subject,
             opaque: refused,
           });
         } else if (property !== undefined) {
@@ -734,13 +821,13 @@ export function ruleErrors(css: string): RuleError[] {
           if (message !== undefined) errors.push({ line, selector: parent!.selector, message });
           stack.push({ ...parent!, styles: false, declarations: false, opaque: true });
         } else {
-          for (const message of selectorErrors(text, parent?.inStyleRule ?? false))
+          for (const message of selectorErrors(text, parent?.subject))
             errors.push({ line, selector: text, message });
           stack.push({
             selector: text,
             styles: true,
             declarations: true,
-            inStyleRule: true,
+            subject: selectorSubject(text, parent?.subject),
             opaque: false,
           });
         }
