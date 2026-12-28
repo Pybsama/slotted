@@ -58,7 +58,7 @@ export const REACT_TYPOGRAPHY_DOCS = {
         "'none' | 'start' | 'end' | 'both' | { trim, edge? }",
         'none',
         'Text',
-        'Takes the half-leading off the start, the end or both edges, so the text shares a top edge, a bottom edge and an optical center with what stands beside it. edge is an over edge (text, cap, ex, ideographic, ideographic-ink) or an { over, under } pair, and defaults to --slotted-text-box-edge (cap alphabetic), which the families that trim their own labels read too. A trimmed box clips descenders under overflow hidden or a line clamp, a focus ring or a ground hugs the cap height, and only the first and last line of a wrapped text are trimmed',
+        'Takes the half-leading off the start, the end or both edges, so the text shares a top edge, a bottom edge and an optical center with what stands beside it. edge is an over edge (text, cap, ex, ideographic, ideographic-ink) or an { over, under } pair, and defaults to --slotted-text-box-edge (cap alphabetic), which the families that trim their own labels read too. It holds with truncate on one line; a truncate of two lines or more keeps the whole line box. A trimmed box clips descenders under overflow hidden, a focus ring or a ground hugs the cap height, and only the first and last line of a wrapped text are trimmed',
       ],
       ['render', '(props) => ReactNode', '—', 'Text', 'Renders a different root element'],
     ]),
@@ -131,7 +131,7 @@ export const REACT_TYPOGRAPHY_DOCS = {
         "'none' | 'start' | 'end' | 'both' | { trim, edge? }",
         'none',
         'Heading',
-        'Takes the half-leading off the start, the end or both edges, so the text shares a top edge, a bottom edge and an optical center with what stands beside it. edge is an over edge (text, cap, ex, ideographic, ideographic-ink) or an { over, under } pair, and defaults to --slotted-text-box-edge (cap alphabetic), which the families that trim their own labels read too. A trimmed box clips descenders under overflow hidden or a line clamp, a focus ring or a ground hugs the cap height, and only the first and last line of a wrapped text are trimmed',
+        'Takes the half-leading off the start, the end or both edges, so the text shares a top edge, a bottom edge and an optical center with what stands beside it. edge is an over edge (text, cap, ex, ideographic, ideographic-ink) or an { over, under } pair, and defaults to --slotted-text-box-edge (cap alphabetic), which the families that trim their own labels read too. It holds with truncate on one line; a truncate of two lines or more keeps the whole line box. A trimmed box clips descenders under overflow hidden, a focus ring or a ground hugs the cap height, and only the first and last line of a wrapped text are trimmed',
       ],
     ]),
     accessibility: [

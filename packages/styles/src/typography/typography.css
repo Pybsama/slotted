@@ -204,12 +204,26 @@
    * be read from an attribute.
    */
   [data-ui-typography][data-truncate] {
+    /* A flex or grid item refuses to shrink below its content without this. */
+    min-inline-size: 0;
+  }
+
+  /* One line is not a clamp: the trim of `textBox` does not hold on the box a
+     clamp makes. Clipped on the inline axis alone, the line keeps the tails
+     and the accents that stand past its trimmed edges. */
+  [data-ui-typography][data-truncate='1'] {
+    display: block;
+    overflow-x: clip;
+    overflow-y: visible;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  [data-ui-typography][data-truncate]:not([data-truncate='1']) {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--slotted-typography-lines, 1);
     line-clamp: var(--slotted-typography-lines, 1);
-    /* A flex or grid item refuses to shrink below its content without this. */
-    min-inline-size: 0;
     overflow: hidden;
   }
 
@@ -218,7 +232,9 @@
    * the box. `text-box-trim` does not inherit, so it is set on the root, and
    * the edge is the instance's or the theme's (`--slotted-text-box-edge`), the
    * one every family that trims its own labels reads. A browser without the
-   * property draws the normal box.
+   * property draws the normal box. So does a clamp of two lines or more: on
+   * that box each engine trims in different cases, and the same list drew rows
+   * of two heights.
    */
   @supports (text-box: trim-both cap alphabetic) {
     [data-ui-typography][data-text-box] {
@@ -235,6 +251,10 @@
 
     [data-ui-typography][data-text-box='trim-both'] {
       text-box-trim: trim-both;
+    }
+
+    [data-ui-typography][data-text-box][data-truncate]:not([data-truncate='1']) {
+      text-box-trim: none;
     }
   }
 }

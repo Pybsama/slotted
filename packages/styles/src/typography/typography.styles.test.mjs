@@ -100,10 +100,14 @@ test('shrinks its own minimum so a long token cannot widen the layout', () => {
 });
 
 test('clips the picture and keeps the string', () => {
-  const rule = normalized.split(`${ui}[data-truncate]{`)[1]?.split('}')[0] ?? '';
-  assert.ok(rule.includes('overflow:hidden'), 'nothing is clipped');
-  assert.ok(rule.includes('line-clamp:var(--slotted-typography-lines'), 'no line count is read');
-  assert.ok(!/display:none|visibility:hidden/.test(rule), 'the content left the document');
+  const body = (selector) => normalized.split(`${ui}${selector}{`)[1]?.split('}')[0] ?? '';
+  const line = body("[data-truncate='1']");
+  const clamp = body("[data-truncate]:not([data-truncate='1'])");
+  assert.ok(line.includes('text-overflow:ellipsis'), 'one line ends with no sign of the cut');
+  assert.ok(line.includes('overflow-x:clip'), 'one line is not clipped');
+  assert.ok(clamp.includes('overflow:hidden'), 'nothing is clipped');
+  assert.ok(clamp.includes('line-clamp:var(--slotted-typography-lines'), 'no line count is read');
+  assert.ok(!/display:none|visibility:hidden/.test(line + clamp), 'the content left the document');
 });
 
 test('undoes the tracking correction for the scripts whose letters join', () => {

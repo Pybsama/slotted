@@ -44,9 +44,10 @@ export interface TypographyAxes {
    * the text shares a top edge, a bottom edge and an optical center with an
    * icon, a control or a text of another size beside it. The edge defaults to
    * the theme's `--slotted-text-box-edge` (`cap alphabetic`). Defaults to
-   * `none`. A trimmed box clips descenders under `overflow: hidden` or a line
-   * clamp, a focus ring or a ground hugs the cap height, and only the first and
-   * the last line of a text that wraps are trimmed.
+   * `none`. It holds with `truncate` on one line; a `truncate` of two lines or
+   * more keeps the whole line box. A trimmed box clips descenders under
+   * `overflow: hidden`, a focus ring or a ground hugs the cap height, and only
+   * the first and the last line of a text that wraps are trimmed.
    */
   textBox?: TextBox | undefined;
 }
