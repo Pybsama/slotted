@@ -6,6 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Drawer, DrawerBody, DrawerPanel } from '.';
 
 const START = '/start';
+/** Longer than a traversal takes to land on a busy machine: a push before that is undone. */
+const LOADER = 200;
 
 /**
  * Without a close watcher an open drawer holds an entry of the session history,
@@ -34,10 +36,10 @@ describe('a drawer over a router, where there is no close watcher', () => {
   });
 
   it.each([
-    ['closes, then navigates to a route that loads', '/slow', 60, 'close first'],
-    ['closes, then navigates to that route with a query', '/slow?q=1', 60, 'close first'],
+    ['closes, then navigates to a route that loads', '/slow', LOADER, 'close first'],
+    ['closes, then navigates to that route with a query', '/slow?q=1', LOADER, 'close first'],
     ['closes, then navigates at once', '/fast', 0, 'close first'],
-    ['navigates, then closes', '/slow', 60, 'navigate first'],
+    ['navigates, then closes', '/slow', LOADER, 'navigate first'],
   ])('%s: the navigation ends at %s', async (_, to, delay, order) => {
     const router = createRouter(delay);
     render(
@@ -51,7 +53,7 @@ describe('a drawer over a router, where there is no close watcher', () => {
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Go' }));
-    await wait(250);
+    await wait(LOADER + 200);
 
     expect(location.pathname + location.search).toBe(to);
     expect(router.location).toBe(to);
