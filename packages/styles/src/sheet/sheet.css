@@ -23,9 +23,9 @@
    * is in sight: a spacer the height of the layer comes before the panel, and
    * the stops are snap points the controller lays out. The finger, the fling and
    * the landing on a stop are the compositor's; every other travel is a Web
-   * Animations `transform` on the panel in the slide tokens below. The layer
-   * takes no press of its own: the scrim and the panel do, and a touch on the
-   * panel scrolls the layer.
+   * Animations `transform` on the panel in the slide tokens below. A press
+   * lands on the scrim or on the panel, and a touch on the panel scrolls the
+   * layer.
    *
    * Every rule selects the layer by three attributes its family writes, so it
    * is more specific than the family's own rules for its other presentation
@@ -119,6 +119,8 @@
     content: '';
     display: block;
     block-size: calc(100% - var(--slotted-sheet-base, 0px));
+    /* The scrim lies under it and takes the press. */
+    pointer-events: none;
   }
 
   /**
@@ -164,6 +166,16 @@
 
   [data-ui][data-presentation='sheet'][data-sheet][data-open]:not([data-undimmed])
     > [data-part-backdrop] {
+    pointer-events: auto;
+  }
+
+  /**
+   * On iOS a finger scrolls no ancestor drawn with `pointer-events: none`
+   * (WebKit bug 183870), and the scroll of the layer is what moves the sheet.
+   * The scrim over the layer takes every press outside the panel, so the page
+   * loses none. A layer that leaves the page in use cannot take them.
+   */
+  [data-ui][data-presentation='sheet'][data-sheet][data-open]:not([data-undimmed]) {
     pointer-events: auto;
   }
 

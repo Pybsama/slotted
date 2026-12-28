@@ -353,3 +353,58 @@ describe('the dim of a sheet with scrimFrom', () => {
     expect(dim()).toBeCloseTo(1, 1);
   });
 });
+
+/**
+ * On iOS a finger scrolls no ancestor that is drawn with `pointer-events: none`
+ * (WebKit bug 183870), and the scroll of the layer is what moves a sheet. The
+ * layer takes the presses while its scrim does, and leaves them to the page
+ * while the page is in use.
+ */
+describe('the presses on the layer of a bottom sheet', () => {
+  const layer = () => document.querySelector<HTMLElement>('[data-ui="drawer"][data-sheet]')!;
+  const above = () => layer().querySelector('[data-part="panel"]')!.getBoundingClientRect().top / 2;
+
+  it('are the layer’s while it dims the page, and one above the panel closes it once', async () => {
+    const onOpenChange = vi.fn();
+    sheet({ onOpenChange });
+    await frames(45);
+
+    expect(getComputedStyle(layer()).pointerEvents).toBe('auto');
+    expect(document.elementFromPoint(100, above())).toBe(
+      layer().querySelector('[data-part="backdrop"]'),
+    );
+
+    await touch('touchStart', 100, above());
+    await touch('touchEnd', 100, above());
+    await frames(4);
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(
+      false,
+      expect.objectContaining({ reason: 'outsidePress' }),
+    );
+  });
+
+  it('are the page’s while it leaves the page in use', async () => {
+    const onPress = vi.fn();
+    render(
+      <button onClick={onPress} style={{ position: 'fixed', inset: '40px auto auto 40px' }}>
+        Map
+      </button>,
+    );
+    sheet({
+      defaultExtent: 0.25,
+      modal: false,
+      scrimFrom: 0.6,
+      size: undefined,
+      snapPoints: [0.25, 0.6],
+    });
+    await frames(45);
+
+    expect(getComputedStyle(layer()).pointerEvents).toBe('none');
+
+    await page.getByRole('button', { name: 'Map' }).click();
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
