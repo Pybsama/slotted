@@ -58,7 +58,8 @@ one framework only is an unfinished page.
    - composes exactly the same UI in both frameworks (`pnpm test:parity` compares the
      DOM): the same parts, props as inputs, content and order;
    - React: one default-exported function component; Angular: one standalone component,
-     `selector: 'app-<family>-<name>'`, inline template, signals for state;
+     `selector: 'app-<family>-<name>'`, inline template, signals for state. An example that
+     draws a component of its own exports it, and is itself the default export;
    - a stateful example works when used (type, select, open, close) — the preview is
      live, not a picture.
 4. **Text.** Each section: a heading naming the capability, one paragraph saying when to

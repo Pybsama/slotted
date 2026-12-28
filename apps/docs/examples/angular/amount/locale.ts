@@ -26,7 +26,7 @@ const STOREFRONTS = [
   ],
   template: `<data slAmount [value]="-1234.5" [currency]="currency()"></data>`,
 })
-class AmountStorefront {
+export class AmountStorefront {
   readonly locale = input.required<string>();
   readonly currency = input.required<string>();
 }
@@ -49,6 +49,6 @@ class AmountStorefront {
     </div>
   `,
 })
-export class AmountLocale {
+export default class AmountLocale {
   protected readonly storefronts = STOREFRONTS;
 }

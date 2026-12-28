@@ -26,7 +26,7 @@ const HOUR = 3_600_000;
     </div>
   `,
 })
-class RelativeTimeInLocale {
+export class RelativeTimeInLocale {
   readonly locale = input.required<string>();
   readonly instants = input.required<readonly number[]>();
 }
@@ -46,7 +46,7 @@ class RelativeTimeInLocale {
     </div>
   `,
 })
-export class RelativeTimeLocale {
+export default class RelativeTimeLocale {
   protected readonly locales = ['en-US', 'pt-BR', 'de-DE', 'ar-EG'];
   protected readonly instants = [
     Date.now() - 3 * HOUR,

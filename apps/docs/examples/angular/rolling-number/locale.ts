@@ -19,7 +19,7 @@ import { SlText } from '@slotted/angular/typography';
   ],
   template: `<data slRollingNumber [attr.lang]="locale()" [value]="value()" [format]="eur"></data>`,
 })
-class RollingNumberInLocale {
+export class RollingNumberInLocale {
   readonly locale = input.required<string>();
   readonly value = input.required<number>();
   protected readonly eur = { style: 'currency', currency: 'EUR' } as const;
@@ -46,7 +46,7 @@ class RollingNumberInLocale {
     </div>
   `,
 })
-export class RollingNumberLocale {
+export default class RollingNumberLocale {
   protected readonly locales = ['en-US', 'pt-BR', 'de-DE', 'ar-EG'];
   protected readonly total = signal(1_480.5);
 
