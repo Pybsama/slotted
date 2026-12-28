@@ -4650,6 +4650,7 @@ export type ComponentToken =
   | '--slotted-splitter-line-active-color'
   | '--slotted-splitter-line-color'
   | '--slotted-stat-card-attention-border-color'
+  | '--slotted-stat-card-attention-comparison-color'
   | '--slotted-stat-card-attention-ink'
   | '--slotted-stat-card-background'
   | '--slotted-stat-card-background-subtle'
@@ -4660,6 +4661,7 @@ export type ComponentToken =
   | '--slotted-stat-card-delta-font-size'
   | '--slotted-stat-card-delta-font-size-lg'
   | '--slotted-stat-card-delta-font-size-sm'
+  | '--slotted-stat-card-group-attention-surface'
   | '--slotted-stat-card-group-row-unit-color'
   | '--slotted-stat-card-group-row-unit-font-size'
   | '--slotted-stat-card-group-row-unit-font-weight'
@@ -7038,6 +7040,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-splitter-line-active-color",
   "--slotted-splitter-line-color",
   "--slotted-stat-card-attention-border-color",
+  "--slotted-stat-card-attention-comparison-color",
   "--slotted-stat-card-attention-ink",
   "--slotted-stat-card-background",
   "--slotted-stat-card-background-subtle",
@@ -7048,6 +7051,7 @@ export const COMPONENT_TOKENS: readonly ComponentToken[] = [
   "--slotted-stat-card-delta-font-size",
   "--slotted-stat-card-delta-font-size-lg",
   "--slotted-stat-card-delta-font-size-sm",
+  "--slotted-stat-card-group-attention-surface",
   "--slotted-stat-card-group-row-unit-color",
   "--slotted-stat-card-group-row-unit-font-size",
   "--slotted-stat-card-group-row-unit-font-weight",

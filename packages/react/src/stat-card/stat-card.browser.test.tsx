@@ -521,6 +521,78 @@ describe('a group of figures in the compact size class', () => {
     }
   });
 
+  /* The lead in attention stands on the tone's surface with a muted comparison. A product that
+     states attention in ink alone turns the surface off and gives the comparison the tone. */
+  describe('in attention', () => {
+    const draw = async (tokens: Record<string, string>, attention: 'danger' | 'warning') => {
+      await page.viewport(390, 844);
+      render(
+        <div
+          style={
+            {
+              ...TONES,
+              '--slotted-text-muted': 'rgb(90, 90, 90)',
+              '--slotted-tone-danger-surface': 'rgb(255, 230, 230)',
+              '--slotted-tone-warning-surface': 'rgb(255, 250, 220)',
+              '--slotted-tone-warning-text': 'rgb(150, 90, 0)',
+              ...tokens,
+            } as CSSProperties
+          }
+        >
+          <StatCardGroup form="panel">
+            <Figure label="Open" note="Of a total line" value={38000} />
+            <Figure attention={attention} label="Overdue" note="3 open" value={4120} />
+            <Figure attention={attention} label="Disputed" note="1 open" value={900} />
+          </StatCardGroup>
+        </div>,
+      );
+
+      return [
+        ...document.querySelectorAll<HTMLElement>('[data-variant="group"] > [data-ui="stat-card"]'),
+      ].map((card) => {
+        const ink = (part: string) =>
+          getComputedStyle(card.querySelector(`[data-part="${part}"]`)!).color;
+
+        return {
+          comparison: ink('comparison'),
+          ground: getComputedStyle(card).backgroundColor,
+          value: ink('value'),
+        };
+      });
+    };
+    const MUTED = 'rgb(90, 90, 90)';
+    const CLEAR = 'rgba(0, 0, 0, 0)';
+
+    it('stands on the tone’s surface, its comparison muted, by default', async () => {
+      const [plain, lead, row] = await draw({}, 'danger');
+
+      expect(plain).toMatchObject({ comparison: MUTED, ground: CLEAR });
+      expect(lead).toEqual({
+        comparison: MUTED,
+        ground: 'rgb(255, 230, 230)',
+        value: 'rgb(200, 0, 0)',
+      });
+      expect(row).toEqual({ comparison: MUTED, ground: CLEAR, value: 'rgb(200, 0, 0)' });
+    });
+
+    it.each([
+      ['danger', 'rgb(200, 0, 0)'],
+      ['warning', 'rgb(150, 90, 0)'],
+    ] as const)('is stated in ink alone when the tokens say so, %s', async (attention, tone) => {
+      const [plain, lead, row] = await draw(
+        {
+          '--slotted-stat-card-attention-comparison-color': 'currentColor',
+          '--slotted-stat-card-group-attention-surface': 'transparent',
+        },
+        attention,
+      );
+
+      expect(plain).toMatchObject({ comparison: MUTED, ground: CLEAR });
+      expect(lead).toEqual({ comparison: tone, ground: CLEAR, value: tone });
+      expect(row).toEqual({ comparison: tone, ground: CLEAR, value: tone });
+    });
+  });
+
   /* A 38-character note takes the row's width; beside a delta the row leaves it 29. */
   it('fits labels, values and notes of the longest stated length at 320 pixels', async () => {
     await page.viewport(320, 700);

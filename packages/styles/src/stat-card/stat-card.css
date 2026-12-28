@@ -207,7 +207,8 @@
 
   /**
    * The value and the edge take the tone; the delta keeps the tone of its
-   * change, and the trend the root's `tone`. The binding writes the
+   * change, and the trend the root's `tone`. The comparison is muted, and a
+   * theme gives it the tone with `currentColor`. The binding writes the
    * attribute on a ready value only. A `plain` card has no edge to paint.
    */
   [data-ui-stat-card][data-attention='warning'] {
@@ -753,6 +754,18 @@
     }
   }
 
+  /* The figure takes the attention ink so that `currentColor` in the token is that ink; every
+     part inside it states a color of its own. */
+  @scope ([data-ui-stat-card]) to (:scope [data-ui] > *) {
+    :scope[data-attention] [data-part-figure] {
+      color: var(--_attention-ink);
+    }
+
+    :scope[data-attention] :is([data-part-comparison], [data-part-period]) {
+      color: var(--slotted-stat-card-attention-comparison-color, var(--_ink-muted));
+    }
+  }
+
   /* ── Trend: where a sparkline goes ────────────────────────────────────── */
 
   /**
@@ -892,7 +905,8 @@
    * label and value on one line, its comparison and delta under them, a
    * hairline between rows, every row one height. The first figure in danger,
    * else in warning, else the first figure, leads at the figure's size with
-   * its trend, on the tone's surface when it asks for attention. A row reads
+   * its trend, on the tone's surface when it asks for attention, or on the
+   * ground a theme names for it. A row reads
    * its geometry from custom properties its root sets, so the lead restates
    * the properties and not the rules.
    */
@@ -984,12 +998,18 @@
 
   [data-ui-stat-card][data-variant='group'][data-form='panel']
     > [data-ui-stat-card][data-attention='warning'] {
-    --_lead-ground: var(--slotted-tone-warning-surface);
+    --_lead-ground: var(
+      --slotted-stat-card-group-attention-surface,
+      var(--slotted-tone-warning-surface)
+    );
   }
 
   [data-ui-stat-card][data-variant='group'][data-form='panel']
     > [data-ui-stat-card][data-attention='danger'] {
-    --_lead-ground: var(--slotted-tone-danger-surface);
+    --_lead-ground: var(
+      --slotted-stat-card-group-attention-surface,
+      var(--slotted-tone-danger-surface)
+    );
   }
 
   /* The lead: the first figure in danger, else in warning, else the first figure. */
