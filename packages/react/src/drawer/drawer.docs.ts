@@ -292,7 +292,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'scrimFrom',
     title: 'A sheet over a page that stays in use',
-    note: 'Below scrimFrom the scrim is not painted and a press reaches the page — the sheet over a map. It is written beside modal={false} and outsidePress="none", because an undimmed page that stayed inert would promise something it does not do. Drag the sheet past sixty per cent and the scrim fades in.',
+    note: 'Below scrimFrom the scrim is not painted and a press reaches the page — the sheet over a map. It is written beside modal={false} and outsidePress="none", because an undimmed page that stayed inert would promise something it does not do. Drag the sheet past sixty per cent and the scrim fades in. WebKit bug 183870 reports that on iOS a finger does not scroll a layer that leaves its presses to the page, so below scrimFrom the sheet may not follow the finger there: give the reader a control that sets extent as well.',
     snippet: defineSnippet({
       id: 'drawer-react-scrim-from',
       language: 'tsx',

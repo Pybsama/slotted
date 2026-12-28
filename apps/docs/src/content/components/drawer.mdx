@@ -39,7 +39,7 @@ On `top` and `bottom` the drawer is as tall as its content, up to 4rem short of 
 
 ## Non-modal
 
-`modal={false}` leaves the page behind interactive: nothing is made inert, the page scroll is not locked, and focus can leave the panel. The scrim still covers the page and still takes a pointer press, so add `scrimFrom={1}` to remove it and `outsidePress="none"` so working on the page does not close the drawer. Here the reader types a rate from the drawer into the field behind it.
+`modal={false}` leaves the page behind interactive: nothing is made inert, the page scroll is not locked, and focus can leave the panel. The scrim still covers the page and still takes a pointer press, so add `scrimFrom={1}` to remove it and `outsidePress="none"` so working on the page does not close the drawer. On iOS a finger may not move a bottom sheet while `scrimFrom` keeps its scrim away ([WebKit bug 183870](https://bugs.webkit.org/show_bug.cgi?id=183870)), so give the reader a control that sets `extent` as well. Here the reader types a rate from the drawer into the field behind it.
 
 <Example name="non-modal" />
 
