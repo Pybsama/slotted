@@ -435,9 +435,12 @@
     margin-inline-start: auto;
   }
 
+  /* The name takes its own width, so the mark of a sorted column stands beside
+     it and not at the far edge. */
   [data-ui-data-grid]
     [data-part-column-header]:is([data-align='end'], [data-numeric]:not([data-align]))
     > span:first-child {
+    flex: 0 1 auto;
     text-align: end;
   }
 
@@ -475,7 +478,8 @@
    * sortable header cost a 132-pixel column half its name, and a mark that
    * appears under the pointer moves the name it stands beside. What says a
    * header can be sorted is the hand, the darker band and the menu it
-   * reveals — the answer AG Grid gives.
+   * reveals — the answer AG Grid gives. A column aligned to the end draws it
+   * before the name, which ends where its values end, sorted or not.
    */
   [data-ui-data-grid] [data-part-column-header] > [data-part-sort] {
     --slotted-icon-size: var(--_icon-size);
@@ -495,6 +499,12 @@
 
   [data-ui-data-grid] [data-part-column-header][data-sorted] > [data-part-sort] {
     display: inline-flex;
+  }
+
+  [data-ui-data-grid]
+    [data-part-column-header]:is([data-align='end'], [data-numeric]:not([data-align]))
+    > [data-part-sort] {
+    order: -1;
   }
 
   [data-ui-data-grid]

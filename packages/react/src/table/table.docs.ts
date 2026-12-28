@@ -115,14 +115,14 @@ const anatomy: AnatomyRow[] = [
     element: 'button',
     required: false,
     purpose:
-      'The column name wrapped in a button, which is what the APG sortable example does. The whole header is the target.',
+      'The column name wrapped in a button, which is what the APG sortable example does. The whole header is the target. The direction mark follows the name, or stands before it in a column aligned to the end, where the name ends on the edge of the values.',
   },
   {
     part: 'column-actions',
     element: 'span',
     required: false,
     purpose:
-      'The slot beside a column name for the controls it carries: a filter trigger, a column menu, a help hint. The family holds the place; the query is yours.',
+      'The slot beside a column name for the controls it carries: a filter trigger, a column menu, a help hint. It stands at the end of the header, or at its start in a column aligned to the end. The family holds the place; the query is yours.',
   },
   {
     part: 'filter',

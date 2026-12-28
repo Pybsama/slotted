@@ -366,40 +366,52 @@ describe('DataGrid alignment rules', () => {
  * edge while the column actions are hidden.
  */
 describe('DataGrid numeric column header', () => {
-  it('ends its label where the numbers end', async () => {
-    const { container } = render(
-      <DataGrid<Entry>
-        aria-label="Entries"
-        columns={[
-          {
-            id: 'amount',
-            label: 'Amount',
-            accessor: 'amount',
-            kind: 'number',
-            numeric: true,
-            width: 220,
-          },
-        ]}
-        rowKey="id"
-        rows={ROWS.slice(0, 3)}
-        virtualize={false}
-      />,
-    );
-    await frame();
-    await frame();
-    const textEnd = (selector: string) => {
-      const cell = container.querySelector<HTMLElement>(selector)!;
-      const range = document.createRange();
-      range.selectNodeContents(cell.querySelector('span') ?? cell);
-      const rects = [...range.getClientRects()];
-      return Math.max(...rects.map((rect) => rect.right));
-    };
+  /* The mark is drawn only on a sorted column. After the name it moved the name off that edge. */
+  it.each(['unsorted', 'ascending', 'descending'] as const)(
+    'ends its label where the numbers end, %s',
+    async (state) => {
+      const sort = state === 'unsorted' ? [] : [{ column: 'amount', direction: state }];
+      const { container } = render(
+        <DataGrid<Entry>
+          aria-label="Entries"
+          columns={[
+            {
+              id: 'amount',
+              label: 'Amount',
+              accessor: 'amount',
+              kind: 'number',
+              numeric: true,
+              width: 220,
+            },
+          ]}
+          query={{ ...emptyQuery(), sort }}
+          rowKey="id"
+          rows={ROWS.slice(0, 3)}
+          virtualize={false}
+        />,
+      );
+      await frame();
+      await frame();
+      const textBox = (selector: string) => {
+        const cell = container.querySelector<HTMLElement>(selector)!;
+        const range = document.createRange();
+        range.selectNodeContents(cell.querySelector('span') ?? cell);
 
-    const header = textEnd('[role="columnheader"]');
-    const cell = textEnd('[role="gridcell"]');
+        return range.getBoundingClientRect();
+      };
 
-    expect(Math.abs(header - cell)).toBeLessThanOrEqual(1);
-  });
+      const header = textBox('[role="columnheader"]');
+      const cell = textBox('[role="gridcell"]');
+      const mark = container.querySelector('[data-part="sort"]')?.getBoundingClientRect();
+
+      expect(Math.abs(header.right - cell.right)).toBeLessThanOrEqual(1);
+      expect(mark === undefined).toBe(state === 'unsorted');
+      if (mark) {
+        expect(mark.right).toBeLessThanOrEqual(header.left);
+        expect(header.left - mark.right).toBeLessThanOrEqual(8);
+      }
+    },
+  );
 
   /**
    * The column menu of an end-aligned header stands over the label's start.

@@ -73,7 +73,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The direction mark on a sorted column, with data-index when the order holds more than one key.',
+      'The direction mark on a sorted column, with data-index when the order holds more than one key. It follows the name, or stands before it in a column aligned to the end.',
   },
   {
     part: 'column-description',
@@ -87,7 +87,7 @@ const anatomy: AnatomyRow[] = [
     element: 'span',
     required: false,
     purpose:
-      'The slot at the trailing edge holding the column help, the filter trigger and the column menu. F2 on the header enters it, Tab cycles it, Escape leaves it.',
+      'The slot at the trailing edge, or at the leading one in a column aligned to the end, holding the column help, the filter trigger and the column menu. F2 on the header enters it, Tab cycles it, Escape leaves it.',
   },
   {
     part: 'column-help',

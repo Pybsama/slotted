@@ -960,7 +960,8 @@
    * control has to sit inside a cell this family lays out. With the sort
    * control filling the header there was nowhere for a second target to go, so
    * the header becomes a row: the sort control takes the space that is left and
-   * the slot holds its controls against the trailing edge. Two targets, never
+   * the slot holds its controls against the trailing edge, or against the leading
+   * one where the column is aligned to the end. Two targets, never
    * overlapping, and neither of them steals the other's press.
    *
    * The slot holds the control and none of its state. What a filter means and
@@ -996,8 +997,20 @@
       --slotted-table-column-actions-size,
       calc(var(--_pad-inline) + var(--slotted-target-min, 24px) + var(--_gap))
     );
+  }
 
+  [data-ui-table]
+    [data-part-column-header]:not([data-align='end'], [data-numeric]:not([data-align])):has(
+      > [data-part-column-actions]
+    ) {
     padding-inline-end: var(--_actions-room);
+  }
+
+  [data-ui-table]
+    [data-part-column-header]:is([data-align='end'], [data-numeric]:not([data-align])):has(
+      > [data-part-column-actions]
+    ) {
+    padding-inline-start: var(--_actions-room);
   }
 
   [data-ui-table] [data-part-column-actions] {
@@ -1007,6 +1020,14 @@
     inset-block: 0;
     inset-inline-end: var(--_pad-inline);
     position: absolute;
+  }
+
+  /* A column aligned to the end ends its name where its values end, so the slot
+     stands at the start of the header and takes its room there. */
+  [data-ui-table]
+    [data-part-column-header]:is([data-align='end'], [data-numeric]:not([data-align]))
+    > [data-part-column-actions] {
+    inset-inline: var(--_pad-inline) auto;
   }
 
   [data-ui-table] [data-part-sort] {
@@ -1044,12 +1065,15 @@
 
   /* An aligned column keeps its name over its values, and the mark follows the
      name rather than the cell: a centerd column reads as a centerd pair, and a
-     numeric column's name and mark both stand at the edge its digits end on. */
+     numeric column's name ends where its digits end, with the mark before it.
+     The mark keeps its room while it is not drawn, so after the name it held
+     the name short of the digits. */
   [data-ui-table] [data-align='center'] > [data-part-sort] {
     justify-content: center;
   }
 
   [data-ui-table] :is([data-align='end'], [data-numeric]:not([data-align])) > [data-part-sort] {
+    flex-direction: row-reverse;
     justify-content: end;
   }
 

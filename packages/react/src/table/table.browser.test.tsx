@@ -1,5 +1,5 @@
-import { render } from '@testing-library/react';
-import type { CSSProperties } from 'react';
+import { cleanup, render } from '@testing-library/react';
+import type { CSSProperties, ReactNode } from 'react';
 import { describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
@@ -16,7 +16,9 @@ import {
   TableRow,
   TableColumnActions,
   TableSetFilter,
+  TableSort,
 } from './index';
+import type { TableColumnHeaderProps, TableSortDescriptor } from './index';
 
 const COLUMNS = ['Date', 'Payee', 'Category', 'Account', 'Status', 'Notes', 'Amount'];
 
@@ -514,3 +516,129 @@ describe('the values of a set filter', () => {
     expect(getComputedStyle(options[0]!).borderBlockEndWidth).toBe('0px');
   });
 });
+
+/**
+ * The sort mark stood after the name and kept its room at opacity 0, so in a column aligned to the
+ * end the name ended 24 px before the digits under it, sorted or not.
+ */
+describe('the name of a sortable column aligned to the end', () => {
+  const SORTS = {
+    ascending: { column: 'total', direction: 'ascending' },
+    descending: { column: 'total', direction: 'descending' },
+    unsorted: undefined,
+  } satisfies Record<string, TableSortDescriptor | undefined>;
+  const ENDS = [{ numeric: true }, { align: 'end' }] as const;
+
+  type Aligned = Pick<TableColumnHeaderProps, 'align' | 'numeric'>;
+
+  const draw = (aligned: Aligned, dir: 'ltr' | 'rtl', sort?: TableSortDescriptor, extra = {}) => {
+    const {
+      actions = null,
+      name = 'Total',
+      width = 240,
+    } = extra as {
+      actions?: ReactNode;
+      name?: string;
+      width?: number;
+    };
+    const { container } = render(
+      <div dir={dir} style={{ inlineSize: width * 2 }}>
+        <Table defaultSort={sort} layout="fixed">
+          <TableContent>
+            <TableHead>
+              <TableRow>
+                <TableColumnHeader>Client</TableColumnHeader>
+                <TableColumnHeader column="total" style={{ whiteSpace: 'normal' }} {...aligned}>
+                  <TableSort>{name}</TableSort>
+                  {actions}
+                </TableColumnHeader>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow>
+                <TableCell>Acme</TableCell>
+                <TableCell {...aligned}>1,204</TableCell>
+              </TableRow>
+            </TableBody>
+          </TableContent>
+        </Table>
+      </div>,
+    );
+    const button = container.querySelector('[data-part="sort"]')!;
+    const cells = container.querySelectorAll('tbody [data-part="cell"]');
+
+    return {
+      digits: textBox(cells[cells.length - 1]!),
+      header: button.closest('th')!.getBoundingClientRect(),
+      mark: button.querySelector('[data-ui="icon"]')!.getBoundingClientRect(),
+      name: textBox(button),
+    };
+  };
+
+  it.each(
+    ENDS.flatMap((aligned) =>
+      (['ltr', 'rtl'] as const).flatMap((dir) =>
+        (['ascending', 'descending', 'unsorted'] as const).map((state) => ({
+          aligned,
+          dir,
+          state,
+        })),
+      ),
+    ),
+  )('ends where the digits end, $aligned $dir $state', ({ aligned, dir, state }) => {
+    const { digits, mark, name } = draw(aligned, dir, SORTS[state]);
+    const end = dir === 'ltr' ? 'right' : 'left';
+
+    expect(Math.abs(name[end] - digits[end])).toBeLessThanOrEqual(0.5);
+
+    if (dir === 'ltr') expect(mark.right).toBeLessThanOrEqual(name.left);
+    else expect(mark.left).toBeGreaterThanOrEqual(name.right);
+  });
+
+  it.each(ENDS)('keeps that edge beside a control of the column, %o', (aligned) => {
+    const actions = (
+      <TableColumnActions>
+        <button data-filter="" style={{ blockSize: 24, inlineSize: 24 }} type="button" />
+      </TableColumnActions>
+    );
+    const { digits, header, mark, name } = draw(aligned, 'ltr', SORTS.ascending, { actions });
+    const filter = document.querySelector('[data-filter]')!.getBoundingClientRect();
+
+    expect(Math.abs(name.right - digits.right)).toBeLessThanOrEqual(0.5);
+    expect(filter.left).toBeGreaterThanOrEqual(header.left);
+    expect(filter.right).toBeLessThanOrEqual(mark.left);
+  });
+
+  it('keeps that edge on every line of a name that wraps', () => {
+    const { digits, header, mark, name } = draw({ numeric: true }, 'ltr', SORTS.ascending, {
+      name: 'Total of the open orders',
+      width: 110,
+    });
+
+    expect(name.height).toBeGreaterThan(30);
+    expect(Math.abs(name.right - digits.right)).toBeLessThanOrEqual(0.5);
+    expect(mark.left).toBeGreaterThanOrEqual(header.left);
+    expect(mark.right).toBeLessThanOrEqual(name.left);
+  });
+
+  it('leaves a start column with the mark at its far edge, and a centered pair centered', () => {
+    const start = draw({}, 'ltr', SORTS.ascending);
+    expect(Math.abs(start.name.left - start.digits.left)).toBeLessThanOrEqual(0.5);
+    expect(start.header.right - start.mark.right).toBeLessThan(20);
+    cleanup();
+
+    const center = draw({ align: 'center' }, 'ltr', SORTS.ascending);
+    const pair = (center.name.left + center.mark.right) / 2;
+    expect(center.mark.left).toBeGreaterThanOrEqual(center.name.right);
+    expect(Math.abs(pair - (center.header.left + center.header.right) / 2)).toBeLessThanOrEqual(1);
+  });
+});
+
+/** The box of the text in `node`, without the glyphs beside it. */
+function textBox(node: Element) {
+  const text = document.createTreeWalker(node, NodeFilter.SHOW_TEXT).nextNode()!;
+  const range = document.createRange();
+  range.selectNodeContents(text);
+
+  return range.getBoundingClientRect();
+}

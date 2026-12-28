@@ -377,7 +377,7 @@ export class SlTableCell {}
   standalone: true,
   exportAs: 'slTableSort',
   imports: [SlGlyph, SlIcon],
-  /* The direction mark follows the name: one chevron the stylesheet turns over
+  /* The direction mark is written after the name: one chevron the stylesheet turns over
      for ascending and shows, muted, under the pointer on an unsorted column. */
   template: `<ng-content /><span slIcon><svg slGlyph name="chevron-down"></svg></span>`,
   changeDetection: ChangeDetectionStrategy.OnPush,
