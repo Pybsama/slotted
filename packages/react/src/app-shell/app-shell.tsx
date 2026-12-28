@@ -511,7 +511,6 @@ export function AppShell({
     (
       panel: HTMLElement,
       trigger: HTMLElement | null,
-      siblings: (HTMLElement | null)[],
       close: (reason: AppShellAsideOpenReason, source: unknown) => void,
     ) => {
       const dismissable = createDismissableLayer(panel, {
@@ -539,19 +538,7 @@ export function AppShell({
       });
       scope.enter();
 
-      const inerted = resolvedModal
-        ? siblings.filter((node): node is HTMLElement => node !== null)
-        : [];
-      /* `inert` on the banner as well: the toggle inside it is the one control
-         that must stay pressable, so it is excluded by the layer rather than by
-         leaving the whole region reachable. */
-      for (const node of inerted) {
-        if (trigger !== null && node.contains(trigger)) continue;
-        node.setAttribute('inert', '');
-      }
-
       return () => {
-        for (const node of inerted) node.removeAttribute('inert');
         scope.destroy();
         dismissable.destroy();
       };
@@ -562,17 +549,13 @@ export function AppShell({
   useEffect(() => {
     const panel = nodes.current.nav;
     if (!overlay || panel === null) return undefined;
-    const { aside, banner, footer, main, toggle } = nodes.current;
-    return raise(panel, toggle, [banner, main, aside, footer], (reason, source) =>
-      setOpen(false, reason, source),
-    );
+    return raise(panel, nodes.current.toggle, (reason, source) => setOpen(false, reason, source));
   }, [overlay, raise, setOpen]);
 
   useEffect(() => {
     const panel = nodes.current.aside;
     if (!asideOverlay || panel === null) return undefined;
-    const { asideToggle, banner, footer, main, nav } = nodes.current;
-    return raise(panel, asideToggle, [banner, main, nav, footer], (reason, source) =>
+    return raise(panel, nodes.current.asideToggle, (reason, source) =>
       setAsideOpen(false, reason, source),
     );
   }, [asideOverlay, raise, setAsideOpen]);

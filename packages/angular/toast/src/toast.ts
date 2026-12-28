@@ -24,6 +24,7 @@ import { injectMessages } from '@slotted/angular/i18n';
 import { SlGlyph, SlIcon } from '@slotted/angular/icon';
 import { SlLoader } from '@slotted/angular/progress-indicator';
 import type { GlyphName } from '@slotted/angular/icon';
+import { standOverLayers } from '@slotted/core/dismissable-layer';
 import { SHEET_QUERY, watchMedia } from '@slotted/core/extent';
 import { createRemovalFocus } from '@slotted/core/focus';
 import { type PartialMessages, toastMessages, type ToastMessages } from '@slotted/core/i18n';
@@ -33,6 +34,7 @@ import { createPresence } from '@slotted/core/presence';
 import {
   attachToastSwipe,
   createToastStore,
+  focusAfterToasts,
   observeToastPile,
   pileIndices,
 } from '@slotted/core/toast';
@@ -156,7 +158,9 @@ export class SlToastItem {
   protected onKeyDown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.key !== 'Escape') return;
     /* Only the message the keyboard is in: a page whose dialog is open keeps
-       its own Escape. */
+       its own Escape. The default is the platform's close request, which would
+       reach the dialog. */
+    event.preventDefault();
     event.stopPropagation();
     this.region.store.dismiss(this.message().id, 'escape');
   }
@@ -439,16 +443,31 @@ export class SlToastRegion implements OnInit {
     });
 
     /**
+     * A message answers what the reader did inside a dialog, so the region
+     * stands over every modal layer as it is drawn: it is not inert, and a
+     * press in it closes none. A region inside a panel is a part of that panel.
+     * After the effect that moves it, and again when it moves.
+     */
+    effect((onCleanup) => {
+      const section = this.layer().nativeElement;
+      this.container();
+      if (!this.browser || this.resolvedAttach() === 'inline') return;
+
+      onCleanup(standOverLayers(section));
+    });
+
+    /**
      * Where the keyboard goes when the message it was in is taken away — the
-     * next message, then the element focus came from. Only React Aria answers
-     * it at all, and only for its own close button.
+     * next message, then the element focus came from, or the modal layer over
+     * the page. Only React Aria answers it at all, and only for its own close
+     * button.
      */
     effect((onCleanup) => {
       const section = this.layer().nativeElement;
       if (!this.browser) return;
       const handle = createRemovalFocus(section, {
         itemSelector: '[data-part="item"]',
-        fallback: () => this.cameFrom,
+        fallback: () => focusAfterToasts(section, this.cameFrom),
       });
       onCleanup(() => handle.destroy());
     });

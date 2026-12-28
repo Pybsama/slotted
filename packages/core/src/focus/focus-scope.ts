@@ -22,6 +22,7 @@
  * `focusin` listener.
  */
 
+import { standsOverLayers } from '../dismissable-layer/over-layers';
 import { afterLayout } from '../measure/after-layout';
 
 /**
@@ -77,6 +78,28 @@ export interface FocusScopeHandle {
   enter: () => void;
   /** Releases the listeners and returns focus. */
   destroy: () => void;
+}
+
+/**
+ * The scopes that contain the focus, per document, oldest first. Each entry
+ * moves the focus onto its layer and returns it, or `null` when a newer modal
+ * layer covers it.
+ */
+const containing = new WeakMap<Document, Set<() => HTMLElement | null>>();
+
+/**
+ * Moves the focus into the newest layer that contains it, for a node over the
+ * layers that leaves with the focus in it. The focus goes to the layer itself:
+ * its first control would raise a phone's keyboard, or scroll. Returns the
+ * layer, or `null` when none contains the focus.
+ */
+export function focusContainingScope(doc: Document): HTMLElement | null {
+  for (const take of [...(containing.get(doc) ?? [])].reverse()) {
+    const taken = take();
+    if (taken !== null) return taken;
+  }
+
+  return null;
 }
 
 function view(node: Element): Window | null {
@@ -245,7 +268,7 @@ export function createFocusScope(
     if (!node.isConnected) return;
     const target = event.target;
     if (!(target instanceof Node) || node.contains(target)) return;
-    if (openedAbove(target)) return;
+    if (standsOverLayers(target) || openedAbove(target)) return;
 
     recovering = true;
     const items = tabbables(node);
@@ -254,6 +277,18 @@ export function createFocusScope(
     recovering = false;
   }
 
+  function take(): HTMLElement | null {
+    if (!node.isConnected || node.closest('[inert]') !== null) return null;
+    focusContainer();
+
+    return node;
+  }
+
+  if (contain) {
+    const scopes = containing.get(doc) ?? new Set();
+    scopes.add(take);
+    containing.set(doc, scopes);
+  }
   doc.addEventListener('keydown', handleKeyDown, true);
   doc.addEventListener('focusin', handleFocusIn, true);
 
@@ -289,6 +324,7 @@ export function createFocusScope(
       destroyed = true;
       cancelEnter?.();
 
+      containing.get(doc)?.delete(take);
       doc.removeEventListener('keydown', handleKeyDown, true);
       doc.removeEventListener('focusin', handleFocusIn, true);
 

@@ -23,6 +23,8 @@
  * there is no HTML path into the region.
  */
 
+import { standOverLayers } from '../dismissable-layer/over-layers';
+
 export type Politeness = 'polite' | 'assertive';
 
 /** Marks the one container per document that holds both regions. */
@@ -123,6 +125,8 @@ export function createLiveAnnouncer(doc?: Document): LiveAnnouncerHandle {
   };
   container.append(channels.polite.region, channels.assertive.region);
   target.body.append(container);
+  /* A region under `inert` leaves the accessibility tree: a layer would silence every message. */
+  const leaveLayers = standOverLayers(container);
 
   const lastSpokenAt: Record<Politeness, number> = {
     polite: Number.NEGATIVE_INFINITY,
@@ -201,6 +205,7 @@ export function createLiveAnnouncer(doc?: Document): LiveAnnouncerHandle {
         if (channel.flushing !== null) clearTimeout(channel.flushing);
         if (channel.clearing !== null) clearTimeout(channel.clearing);
       }
+      leaveLayers();
       container.remove();
     },
   };

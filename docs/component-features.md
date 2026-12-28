@@ -185,6 +185,7 @@ These capabilities underpin public components and must have their own tests.
 ### Dismissable layer and portal `[Core]`
 
 - Coordinates Escape, outside click/press, scroll lock, inert content, overlay stack and focus restoration.
+- A node registered with `standOverLayers` (a toast region, the live regions) keeps its reach over a modal layer: not inert, and a press, a focus or an Escape in it is not the layer's.
 - Does not close an ancestor layer when interacting with a descendant overlay; z-index follows a single stack.
 
 ### Positioner `[Core]`

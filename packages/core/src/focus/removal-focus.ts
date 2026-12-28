@@ -24,7 +24,8 @@ export interface RemovalFocusOptions {
   /**
    * Where focus goes when the container holds no control at all. Defaults to
    * the container, which must then be able to receive focus — `tabindex="-1"`
-   * is what makes a container that is not a control focusable.
+   * is what makes a container that is not a control focusable. A fallback that
+   * moves the focus itself returns where it went.
    */
   fallback?: () => HTMLElement | null;
   /** Reports where focus was sent. The caller decides what that means. */
@@ -82,7 +83,7 @@ export function createRemovalFocus(
         : (current[Math.min(Math.max(lastIndex, 0), current.length - 1)] ?? container);
 
     if (!target.isConnected) return;
-    target.focus();
+    if (owner?.activeElement !== target) target.focus();
     options.onRestore?.(target);
   }
 

@@ -7,6 +7,7 @@ import {
   createScrollLock,
   pressOrigin,
 } from './dismissable-layer';
+import { standOverLayers } from './over-layers';
 
 function mount(markup: string) {
   document.body.innerHTML = markup;
@@ -827,6 +828,162 @@ describe('createDismissableLayer', () => {
  * press gets `relatedTarget: null` and cannot tell the reader leaving from the
  * reader pressing something of its own (CB11).
  */
+/**
+ * A message that answers what the reader did in a dialog, and the live regions
+ * that read it out, stand over every layer: the page is inert and they are not.
+ */
+describe('standOverLayers', () => {
+  let leave = () => {};
+
+  beforeEach(() => {
+    mount(`
+      <div id="app">
+        <main id="main"><button id="page">page</button></main>
+        <section id="toast"><button id="undo">undo</button></section>
+      </div>
+      <div id="layer"></div>
+      <div id="upper"></div>
+    `);
+
+    return () => leave();
+  });
+
+  it.each([
+    ['before the layer opens', true],
+    ['while the layer is open', false],
+  ])('keeps the node out of inert, joined %s, and covers what is beside it', (_, before) => {
+    if (before) leave = standOverLayers(element('toast'));
+    const handle = createDismissableLayer(element('layer'), { ...recorder(), modal: true });
+    if (!before) leave = standOverLayers(element('toast'));
+
+    expect(element('undo').closest('[inert]')).toBeNull();
+    expect(element('main').hasAttribute('inert')).toBe(true);
+    expect(element('upper').hasAttribute('inert')).toBe(true);
+
+    handle.destroy();
+
+    expect(document.querySelector('[inert]')).toBeNull();
+  });
+
+  it('holds under two modal layers, and gives everything back', () => {
+    const lower = createDismissableLayer(element('layer'), { ...recorder(), modal: true });
+    const upper = createDismissableLayer(element('upper'), { ...recorder(), modal: true });
+    leave = standOverLayers(element('toast'));
+
+    expect(element('undo').closest('[inert]')).toBeNull();
+    expect(element('layer').hasAttribute('inert')).toBe(true);
+    expect(element('main').hasAttribute('inert')).toBe(true);
+
+    upper.destroy();
+    lower.destroy();
+
+    expect(document.querySelector('[inert]')).toBeNull();
+  });
+
+  it('leaves an element the page made inert as it found it', () => {
+    element('app').setAttribute('inert', '');
+    leave = standOverLayers(element('toast'));
+
+    const handle = createDismissableLayer(element('layer'), { ...recorder(), modal: true });
+
+    expect(element('app').hasAttribute('inert')).toBe(true);
+    handle.destroy();
+    expect(element('app').hasAttribute('inert')).toBe(true);
+  });
+
+  it('covers what arrives beside the node, and not a layer that opens there', async () => {
+    leave = standOverLayers(element('toast'));
+    const handle = createDismissableLayer(element('layer'), { ...recorder(), modal: true });
+    const route = document.createElement('main');
+    const popup = document.createElement('div');
+
+    element('app').append(route, popup);
+    const above = createDismissableLayer(popup, recorder());
+    await Promise.resolve();
+
+    expect(route.hasAttribute('inert')).toBe(true);
+    expect(popup.hasAttribute('inert')).toBe(false);
+    above.destroy();
+    handle.destroy();
+    expect(route.hasAttribute('inert')).toBe(false);
+  });
+
+  it('reads a press or a focus in the node as inside every layer', () => {
+    leave = standOverLayers(element('toast'));
+    const lower = recorder();
+    const upper = recorder();
+    const first = createDismissableLayer(element('layer'), { ...lower, focusOutside: true });
+    const second = createDismissableLayer(element('upper'), {
+      ...upper,
+      modal: true,
+      outsidePressEvent: 'click',
+    });
+
+    press(element('undo'));
+    press(element('undo'), 'click');
+    focusTo(element('undo'));
+
+    expect([...lower.reasons, ...upper.reasons]).toEqual([]);
+    press(element('page'), 'click');
+    expect(upper.reasons).toEqual(['outsidePress']);
+    second.destroy();
+    first.destroy();
+  });
+
+  it('leaves Escape in the node to the node, and takes one it does not answer', () => {
+    leave = standOverLayers(element('toast'));
+    const log = recorder();
+    const handle = createDismissableLayer(element('layer'), { ...log, modal: true });
+    const answer = (event: Event) => event.preventDefault();
+    const send = () =>
+      element('undo').dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+      );
+
+    element('toast').addEventListener('keydown', answer);
+    send();
+    expect(log.reasons).toEqual([]);
+
+    element('toast').removeEventListener('keydown', answer);
+    send();
+    expect(log.reasons).toEqual(['escape']);
+    handle.destroy();
+  });
+
+  it('gives Escape to a layer opened from a control of the node before the node', () => {
+    leave = standOverLayers(element('toast'));
+    const log = recorder();
+    const answer = vi.fn();
+    const handle = createDismissableLayer(element('layer'), {
+      ...log,
+      branches: [element('undo')],
+    });
+    element('toast').addEventListener('keydown', (event) => {
+      if (!event.defaultPrevented) answer();
+    });
+
+    element('undo').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+    );
+
+    expect(log.reasons).toEqual(['escape']);
+    expect(answer).not.toHaveBeenCalled();
+    handle.destroy();
+  });
+
+  it('is the page again once it leaves', () => {
+    standOverLayers(element('toast'))();
+    const log = recorder();
+    const handle = createDismissableLayer(element('layer'), { ...log, modal: true });
+
+    press(element('undo'));
+
+    expect(element('app').hasAttribute('inert')).toBe(true);
+    expect(log.reasons).toEqual(['outsidePress']);
+    handle.destroy();
+  });
+});
+
 describe('pressOrigin', () => {
   beforeEach(() => {
     mount('<div id="frame"><button id="inside"></button></div><button id="page"></button>');

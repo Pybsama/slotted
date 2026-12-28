@@ -133,7 +133,9 @@ export function Toast({ children, index = 0, message, ref, ...nativeProps }: Toa
         nativeProps.onKeyDown?.(event);
         if (event.defaultPrevented || event.key !== 'Escape') return;
         /* Only the message the keyboard is in, and only from the message
-           itself: a page whose dialog is open must keep its own Escape. */
+           itself: a page whose dialog is open must keep its own Escape. The
+           default is the platform's close request, which would reach the dialog. */
+        event.preventDefault();
         event.stopPropagation();
         region.store.dismiss(message.id, 'escape');
       }}

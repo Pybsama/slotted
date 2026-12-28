@@ -34,7 +34,8 @@
       "item": "auto",
       "reason": "A region pinned over a page's content must not eat a press meant for the page. No surveyed implementation states it in its contract and every one of them does it, which is how a consumer discovers the rule by finding a dead corner of their own application."
     },
-    "reason": "One layer in the single stack, above every overlay: a message about what just happened has to be readable over the dialog that caused it."
+    "overModalLayers": "a region attached with `portal` or `viewport` keeps its reach while a modal layer is open. It is not inert, the announcer's live regions are not inert, a press or a focus in it is inside every layer, and Escape in a message closes the message alone. The rest of the page stays inert. An `inline` region is a part of the panel it is written in.",
+    "reason": "One layer in the single stack, above every overlay: a message about what just happened has to be readable over the dialog that caused it, and its Undo has to work there."
   },
   "wiring": {
     "aria-label": "the region names itself, from the catalog's `label`, so the hotkey has somewhere to land and a reader can find it in the landmark list",
@@ -78,7 +79,7 @@
     {
       "key": "Escape",
       "effect": "closes the message focus is inside, with the reason `escape`",
-      "focus": "the next message, or the element focus came from when there is none",
+      "focus": "the next message, or the element focus came from when there is none, or the modal layer over the page when that element is behind it",
       "source": "family"
     },
     {
@@ -101,7 +102,7 @@
     "restore": "where focus was before the hotkey moved it",
     "removal": {
       "owner": "packages/core/src/focus/removal-focus",
-      "destination": "the next message, then the element focus came from",
+      "destination": "the next message, then the element focus came from, or the modal layer over the page when that element is behind it",
       "reason": "Only React Aria answers what happens to the keyboard when the message holding it is removed, and only for its own close control. A message never expires while it holds focus, so this arises when the reader's own action removes it."
     },
     "hotkey": {

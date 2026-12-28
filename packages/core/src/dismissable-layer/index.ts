@@ -4,6 +4,7 @@ export {
   createScrollLock,
   pressOrigin,
 } from './dismissable-layer';
+export { standOverLayers } from './over-layers';
 export type {
   DismissReason,
   DismissRequest,

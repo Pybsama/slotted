@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { createFocusScope, tabbables } from './focus-scope';
+import { standOverLayers } from '../dismissable-layer';
+import { createFocusScope, focusContainingScope, tabbables } from './focus-scope';
 
 function mount(page: string, layer: string) {
   document.body.innerHTML = `<div id="page">${page}</div><div id="layer">${layer}</div>`;
@@ -270,6 +271,39 @@ describe('createFocusScope', () => {
     (document.querySelector('#page button') as HTMLElement).focus();
     expect(layer.contains(document.activeElement)).toBe(true);
     scope.destroy();
+  });
+
+  it('lets focus go to a node that stands over every layer, wherever it is', () => {
+    const { layer, page } = mount('<button>undo</button>', three);
+    const leave = standOverLayers(page);
+    const scope = createFocusScope(layer);
+    const undo = page.querySelector('button')!;
+
+    undo.focus();
+    expect(document.activeElement).toBe(undo);
+
+    leave();
+    undo.blur();
+    undo.focus();
+    expect(document.activeElement).toBe(layer.querySelector('button'));
+    scope.destroy();
+  });
+
+  it('takes the focus onto the newest layer that contains it and is not covered', () => {
+    const { layer, page } = mount(three, three);
+    const lower = createFocusScope(page, { restore: false });
+    const upper = createFocusScope(layer, { restore: false });
+    const open = createFocusScope(document.body, { contain: false, restore: false });
+
+    expect(focusContainingScope(document)).toBe(layer);
+    expect(document.activeElement).toBe(layer);
+
+    layer.setAttribute('inert', '');
+    expect(focusContainingScope(document)).toBe(page);
+
+    for (const scope of [open, upper, lower]) scope.destroy();
+    expect(focusContainingScope(document)).toBeNull();
+    expect(page.hasAttribute('tabindex')).toBe(false);
   });
 
   it('lets focus leave when it is not containing', () => {

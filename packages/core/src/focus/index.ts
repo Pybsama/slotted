@@ -7,7 +7,7 @@ export type {
   Direction,
   Orientation,
 } from './arrow-navigation';
-export { createFocusScope, tabbables } from './focus-scope';
+export { createFocusScope, focusContainingScope, tabbables } from './focus-scope';
 export type { FocusScopeHandle, FocusScopeOptions } from './focus-scope';
 export { createRemovalFocus } from './removal-focus';
 export type { RemovalFocusHandle, RemovalFocusOptions } from './removal-focus';

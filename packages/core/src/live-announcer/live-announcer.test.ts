@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { createDismissableLayer } from '../dismissable-layer';
 import {
   ANNOUNCER_ATTRIBUTE,
   ANNOUNCE_GAP,
@@ -30,6 +31,20 @@ describe('createLiveAnnouncer', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  /** A region under `inert` is out of the accessibility tree, and what it says with it. */
+  it('is heard over a modal layer, made before it or while it is open', () => {
+    const first = createLiveAnnouncer();
+    const node = document.body.appendChild(document.createElement('div'));
+    const layer = createDismissableLayer(node, { modal: true, onDismiss: () => {} });
+    const second = createLiveAnnouncer();
+
+    const regions = [...document.querySelectorAll('[aria-live]')];
+
+    expect(regions).toHaveLength(4);
+    expect(regions.every((element) => element.closest('[inert]') === null)).toBe(true);
+    for (const handle of [layer, first, second]) handle.destroy();
   });
 
   /**

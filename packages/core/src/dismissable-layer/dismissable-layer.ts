@@ -15,7 +15,8 @@
  * layer that was topmost when it opened, and a press is inside a layer when it
  * lands on that layer, on a node the layer claims, or anywhere inside a layer
  * descended from it. That is what makes `docs/component-features.md` §3's rule
- * a mechanism instead of an intention.
+ * a mechanism instead of an intention. A node that stands over every layer
+ * (`over-layers`) is inside all of them.
  *
  * The module reports and never closes. The family owns its open state, so a
  * dismissal is a request it may refuse — and a layer that refuses stops the
@@ -27,6 +28,8 @@
  */
 
 import { afterLayout } from '../measure/after-layout';
+import { PORTAL_ROOT_ATTRIBUTE } from '../portal';
+import { holdsNodeOverLayers, onStandOverLayers, standsOverLayers } from './over-layers';
 
 /** The subset of the closed reason vocabulary a layer can be dismissed for. */
 export type DismissReason = 'escape' | 'outsidePress' | 'blur' | 'back' | 'programmatic';
@@ -73,7 +76,10 @@ export interface DismissableLayerOptions {
    * everything else.
    */
   back?: boolean;
-  /** Everything outside the layer becomes `inert`. Default `false`. */
+  /**
+   * Everything outside the layer becomes `inert`, except the nodes given to
+   * `standOverLayers`. Default `false`.
+   */
   modal?: boolean;
   /** Locks the document scroll. Defaults to whatever `modal` is. */
   scrollLock?: boolean;
@@ -126,12 +132,20 @@ interface Layer {
   /** The layer that was topmost when this one opened, or none. */
   parent: Layer | null;
   branches: Set<Element>;
-  releaseInert: (() => void) | null;
+  /** What a modal layer made inert, or none. */
+  cover: Cover | null;
   releaseScroll: (() => void) | null;
   /** The history entry the layer holds, under `back`, or none. */
   entry: HistoryEntry | null;
   /** The close watcher the layer holds, under `back` where the platform has one, or none. */
   watcher: CloseWatcherLike | null;
+}
+
+/** The page a modal layer made inert. */
+interface Cover {
+  /** Gives a node that now stands over every layer its reach back. */
+  exempt: (node: Element) => void;
+  release: () => void;
 }
 
 /** The platform's close watcher (Chromium). TypeScript's DOM library does not declare it yet. */
@@ -256,7 +270,16 @@ function documentStack(doc: Document): DocumentStack {
     detach: () => {},
   };
 
-  const onKeyDown = (event: Event) => handleKeyDown(state, event as KeyboardEvent);
+  const onKeyDown = (event: Event) => {
+    /* A key ends the pointer sequence: a click the keyboard makes began nowhere. */
+    state.pressStart = null;
+    if (!answersFirst(state, event.target)) handleEscape(state, event as KeyboardEvent);
+  };
+  /* The Escape a node over the layers did not answer. */
+  const onKeyLeft = (event: Event) => {
+    if (answersFirst(state, event.target) && !event.defaultPrevented)
+      handleEscape(state, event as KeyboardEvent);
+  };
   const onPress = (event: Event) => handlePress(state, event);
   const onFocusIn = (event: Event) => handleFocusIn(state, event);
   const onPopState = (event: Event) => handlePopState(doc, state, event);
@@ -264,14 +287,21 @@ function documentStack(doc: Document): DocumentStack {
 
   /* Capture, so a layer answers before a consumer's own handler stops the event. */
   doc.addEventListener('keydown', onKeyDown, true);
+  doc.addEventListener('keydown', onKeyLeft);
   doc.addEventListener('pointerdown', onPress, true);
   doc.addEventListener('click', onPress, true);
   doc.addEventListener('focusin', onFocusIn, true);
   /* Capture for the same reason; Chromium calls a window's listeners in the order they were added. */
   view?.addEventListener('popstate', onPopState, true);
 
+  const stopStanding = onStandOverLayers(doc, (node) => {
+    for (const layer of state.layers) layer.cover?.exempt(node);
+  });
+
   state.detach = () => {
+    stopStanding();
     doc.removeEventListener('keydown', onKeyDown, true);
+    doc.removeEventListener('keydown', onKeyLeft);
     doc.removeEventListener('pointerdown', onPress, true);
     doc.removeEventListener('click', onPress, true);
     doc.removeEventListener('focusin', onFocusIn, true);
@@ -298,10 +328,10 @@ function claims(layer: Layer, target: Node): boolean {
   return false;
 }
 
-/** Inside the layer, inside a node it claims, or inside a layer descended from it. */
+/** Inside the layer, a node it claims, a layer descended from it, or a node over every layer. */
 function owns(state: DocumentStack, layer: Layer, target: EventTarget | null): boolean {
   if (!(target instanceof Node)) return false;
-  if (claims(layer, target)) return true;
+  if (claims(layer, target) || standsOverLayers(target)) return true;
   return state.layers.some((other) => isDescendant(other, layer) && claims(other, target));
 }
 
@@ -320,9 +350,18 @@ function request(layer: Layer, reason: DismissReason, source?: Event): boolean {
   return !cancelled;
 }
 
-function handleKeyDown(state: DocumentStack, event: KeyboardEvent) {
-  /* A key ends the pointer sequence: a click the keyboard makes began nowhere. */
-  state.pressStart = null;
+/**
+ * Whether an Escape pressed there belongs to a node over the layers before it
+ * belongs to them. A layer opened from a control of that node is over it.
+ */
+function answersFirst(state: DocumentStack, target: EventTarget | null): boolean {
+  const top = state.layers.at(-1);
+  const opened = top !== undefined && target instanceof Node && claims(top, target);
+
+  return standsOverLayers(target) && !opened;
+}
+
+function handleEscape(state: DocumentStack, event: KeyboardEvent) {
   if (event.key !== 'Escape') return;
   /* Escape cancelling an IME composition closes none. */
   if (event.isComposing) return;
@@ -493,23 +532,56 @@ function reindex(state: DocumentStack) {
  * answers both halves of the question. Radix blocks the pointer and leaves the
  * page behind a modal in the accessibility tree, so a screen reader walks
  * straight through it.
+ *
+ * A node that stands over every layer keeps its reach. The attribute holds for
+ * everything under it, so an element that holds such a node is not made inert:
+ * what is beside the node in it is, and so is what arrives there later. What
+ * arrives in the portal root is a layer or a part of one, and is left alone.
  */
-function applyInert(node: HTMLElement): () => void {
-  const undo: (() => void)[] = [];
+function applyInert(state: DocumentStack, node: HTMLElement): Cover {
   const root = node.ownerDocument.documentElement;
-  let current: Element = node;
+  const written = new Set<Element>();
+  const arrivals = new MutationObserver((records) => {
+    for (const { addedNodes } of records)
+      for (const added of addedNodes)
+        if (added instanceof Element && !state.layers.some((layer) => added.contains(layer.node)))
+          cover(added);
+  });
 
-  while (current !== root && current.parentElement) {
-    for (const sibling of current.parentElement.children) {
-      if (sibling === current || sibling.hasAttribute('inert')) continue;
-      sibling.setAttribute('inert', '');
-      undo.push(() => sibling.removeAttribute('inert'));
+  const cover = (element: Element) => {
+    if (element.hasAttribute('inert') || standsOverLayers(element)) return;
+    if (!holdsNodeOverLayers(element)) {
+      element.setAttribute('inert', '');
+      written.add(element);
+      return;
     }
+
+    if (!element.hasAttribute(PORTAL_ROOT_ATTRIBUTE))
+      arrivals.observe(element, { childList: true });
+    for (const child of element.children) cover(child);
+  };
+
+  let current: Element = node;
+  while (current !== root && current.parentElement) {
+    for (const sibling of current.parentElement.children) if (sibling !== current) cover(sibling);
     current = current.parentElement;
   }
 
-  return () => {
-    for (const step of undo.reverse()) step();
+  return {
+    exempt(standing) {
+      for (const element of [...written]) {
+        /* A layer opened later inside the element has taken the attribute off already. */
+        if (!element.contains(standing) || !element.hasAttribute('inert')) continue;
+
+        written.delete(element);
+        element.removeAttribute('inert');
+        cover(element);
+      }
+    },
+    release() {
+      arrivals.disconnect();
+      for (const element of written) element.removeAttribute('inert');
+    },
   };
 }
 
@@ -620,7 +692,7 @@ export function createDismissableLayer(
     /* The layer that was topmost when this one opened is its ancestor. */
     parent: state.layers.at(-1) ?? null,
     branches: new Set(options.branches ?? []),
-    releaseInert: null,
+    cover: null,
     releaseScroll: null,
     entry: null,
     watcher: null,
@@ -634,7 +706,7 @@ export function createDismissableLayer(
     current.removeAttribute('inert');
   }
 
-  if (options.modal === true) layer.releaseInert = applyInert(node);
+  if (options.modal === true) layer.cover = applyInert(state, node);
   let destroyed = false;
   const Watcher = (globalThis as { CloseWatcher?: CloseWatcherConstructor }).CloseWatcher;
   if (options.back === true && Watcher !== undefined) watchClose(Watcher, layer);
@@ -690,15 +762,15 @@ export function createDismissableLayer(
         current.removeAttribute('inert');
       }
       if (options.modal === true) {
-        layer.releaseInert?.();
-        layer.releaseInert = applyInert(node);
+        layer.cover?.release();
+        layer.cover = applyInert(state, node);
       }
     },
     destroy() {
       if (destroyed) return;
       destroyed = true;
 
-      layer.releaseInert?.();
+      layer.cover?.release();
       layer.releaseScroll?.();
       layer.watcher?.destroy();
       layer.watcher = null;

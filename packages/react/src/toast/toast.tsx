@@ -1,12 +1,18 @@
 import { withSelectorKey } from '@slotted/core/selector-key';
 import '@slotted/styles/toast/toast.css';
 
+import { standOverLayers } from '@slotted/core/dismissable-layer';
 import { SHEET_QUERY } from '@slotted/core/extent';
 import { createRemovalFocus } from '@slotted/core/focus';
 import { type FamilyTranslator, toastMessages, type ToastMessages } from '@slotted/core/i18n';
 import { createPortalRoot } from '@slotted/core/portal';
 import type { ToastMessage } from '@slotted/core/toast';
-import { createToastStore, observeToastPile, pileIndices } from '@slotted/core/toast';
+import {
+  createToastStore,
+  focusAfterToasts,
+  observeToastPile,
+  pileIndices,
+} from '@slotted/core/toast';
 import {
   createContext,
   useContext,
@@ -196,6 +202,17 @@ export function ToastRegion({
     return () => handle.release();
   }, [resolvedAttach, origin, container]);
 
+  /**
+   * A message answers what the reader did inside a dialog, so the region stands
+   * over every modal layer as it is drawn: it is not inert, and a press in it
+   * closes none. A region inside a panel is a part of that panel.
+   */
+  useEffect(() => {
+    if (node === null || resolvedAttach === 'inline') return;
+
+    return standOverLayers(node);
+  }, [node, resolvedAttach]);
+
   /** The one key this family binds, and the only thing that moves focus here. */
   useEffect(() => {
     const doc = node?.ownerDocument ?? origin?.ownerDocument;
@@ -219,13 +236,14 @@ export function ToastRegion({
    * Where the keyboard goes when the message it was in is taken away — by its
    * own control, or by a consumer's state update. Only React Aria answers this
    * at all, and only for its own close button; the third step, when no message
-   * is left, is the one that is missing everywhere.
+   * is left, is the one that is missing everywhere. Under a modal layer that is
+   * the layer, since the page is inert.
    */
   useEffect(() => {
     if (node === null) return;
     const handle = createRemovalFocus(node, {
       itemSelector: '[data-part="item"]',
-      fallback: () => cameFrom.current,
+      fallback: () => focusAfterToasts(node, cameFrom.current),
     });
     return () => handle.destroy();
   }, [node]);
