@@ -15,7 +15,9 @@ const START = '/start';
  *
  * WebKit and Firefox call the listeners of the window in capture first, so the
  * layer takes the event out before the router hears it. Chromium calls them in
- * the order they were added, and has the close watcher since version 126.
+ * the order they were added, so the layer listens from the moment its module
+ * loads: Chrome 125 is supported and has no close watcher. The test runs in
+ * Chromium and in WebKit.
  */
 describe('a drawer over a router, where there is no close watcher', () => {
   let address = '';

@@ -43,13 +43,8 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['src/**/*.browser.test.{ts,tsx}'],
-          /* Frame budgets: `vitest.perf.config.ts`. WebKit: `vitest.webkit.config.ts`.
-             Motion: the project below. */
-          exclude: [
-            'src/**/*.perf.browser.test.{ts,tsx}',
-            'src/**/*.webkit.browser.test.{ts,tsx}',
-            'src/**/*.motion.browser.test.{ts,tsx}',
-          ],
+          /* Frame budgets: `vitest.perf.config.ts`. Motion: the project below. */
+          exclude: ['src/**/*.perf.browser.test.{ts,tsx}', 'src/**/*.motion.browser.test.{ts,tsx}'],
           setupFiles: ['./src/test/setup.browser.ts'],
           browser: browser(),
         },

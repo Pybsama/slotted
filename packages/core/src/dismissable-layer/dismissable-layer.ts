@@ -223,39 +223,8 @@ const stacks = new WeakMap<Document, DocumentStack>();
 const traversals = new WeakMap<Document, Traversal>();
 const TRAVERSAL_WAIT = 500;
 
-/**
- * Starts the wait for a traversal. Its `popstate` is the layer's own and stops
- * here: a router that hears one reads a navigation of the reader's to the
- * current page, and drops the navigation that is still loading. The listener is
- * the wait's and not the stack's, which detaches when its last layer goes.
- *
- * WebKit and Firefox call the capture listeners of a window first. Chromium
- * calls the listeners in the order they were added, so there a router created
- * before the layer still hears the event; it has `CloseWatcher` since version
- * 126, and no layer holds an entry where that exists.
- */
-function awaitTraversal(doc: Document): Traversal {
-  const view = doc.defaultView;
-  const traversal: Traversal = { own: false, landed: Promise.resolve(), end: () => {} };
-  const onPopState = (event: Event) => {
-    if (traversal.own) event.stopImmediatePropagation();
-    traversal.end();
-  };
-
-  traversal.landed = new Promise<void>((resolve) => {
-    const timer = setTimeout(resolve, TRAVERSAL_WAIT);
-    traversal.end = () => {
-      view?.removeEventListener('popstate', onPopState, true);
-      clearTimeout(timer);
-      if (traversals.get(doc) === traversal) traversals.delete(doc);
-      resolve();
-    };
-  });
-  view?.addEventListener('popstate', onPopState, true);
-  traversals.set(doc, traversal);
-
-  return traversal;
-}
+/* As the module loads, before a router: `onTraversal` says why. A server has no window. */
+if (typeof window !== 'undefined') window.addEventListener('popstate', onTraversal, true);
 
 const locks = new WeakMap<Document, DocumentLock>();
 
@@ -519,6 +488,49 @@ function releaseEntry(doc: Document, layer: Layer) {
     traversal.own = true;
     history.back();
   }, 0);
+}
+
+/** Starts the wait for a traversal. */
+function awaitTraversal(doc: Document): Traversal {
+  const traversal: Traversal = { own: false, landed: Promise.resolve(), end: () => {} };
+
+  traversal.landed = new Promise<void>((resolve) => {
+    const timer = setTimeout(resolve, TRAVERSAL_WAIT);
+    traversal.end = () => {
+      clearTimeout(timer);
+      if (traversals.get(doc) === traversal) traversals.delete(doc);
+      resolve();
+    };
+  });
+  /* The page's window listens already, and the same listener added again keeps its place. */
+  doc.defaultView?.addEventListener('popstate', onTraversal, true);
+  traversals.set(doc, traversal);
+
+  return traversal;
+}
+
+/**
+ * The `popstate` of a layer's own traversal stops here: a router that hears one
+ * reads a navigation of the reader's to the current page, and drops the
+ * navigation that is still loading.
+ *
+ * WebKit and Firefox call the capture listeners of a window first. Chromium
+ * calls the listeners in the order they were added, so the page's window has
+ * this one from the moment the module loads: an application creates its router
+ * after its imports. It matters to Chrome 125 alone, which is supported and has
+ * no `CloseWatcher`; no layer holds an entry where that exists.
+ *
+ * shortcut: Chrome 125 lets the event reach a router created before the first
+ * import of a layer, as when a lazy route brings it; import a layer from the
+ * application's entry if one does.
+ */
+function onTraversal(event: Event) {
+  const view = event.currentTarget as Window;
+  const traversal = traversals.get(view.document);
+  if (traversal === undefined) return;
+
+  if (traversal.own) event.stopImmediatePropagation();
+  traversal.end();
 }
 
 function reindex(state: DocumentStack) {

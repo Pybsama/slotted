@@ -65,8 +65,10 @@ of the layer's own. `dismissable-layer` holds one close watcher per layer
 that asks for it where the platform has `CloseWatcher`, and one history entry
 elsewhere, so the gesture reaches the layer and never the page under it. A
 layer that closes another way takes its entry back, and the page does not hear
-that traversal. `dialog`, `drawer` and `app-shell` were the first families to
-ask.
+that traversal. Chrome 125 calls the listeners of a window in the order they
+were added, so there the page hears it when its router was created before the
+first import of a layer, as when a lazy route brings one. `dialog`, `drawer`
+and `app-shell` were the first families to ask.
 
 `dictation` says the reader spoke and the platform's speech recognition wrote
 the words. It is neither `keyboard`, because no key was pressed, nor

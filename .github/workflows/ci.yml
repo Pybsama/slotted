@@ -80,8 +80,8 @@ jobs:
         if: ${{ matrix.chromium }}
         run: pnpm --filter @slotted/react exec playwright install --only-shell chromium
 
-      # What Chromium does not show, `*.webkit.browser.test.tsx`. The runner image
-      # lacks WebKit's system libraries.
+      # The tests `vitest.webkit.config.ts` names, whose answer differs between the
+      # engines. The runner image lacks WebKit's system libraries.
       - name: Install WebKit
         if: ${{ matrix.webkit }}
         run: pnpm --filter @slotted/react exec playwright install --with-deps webkit
