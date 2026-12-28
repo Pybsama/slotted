@@ -53,6 +53,7 @@ const flag = (value: boolean | string | undefined) =>
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  styleUrl: '../../../styles/src/phone-field/phone-field.css',
   imports: [
     NgTemplateOutlet,
     SlPhoneFieldCountry,

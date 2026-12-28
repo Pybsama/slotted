@@ -21,6 +21,7 @@ export type ScrollWheelSize = 'sm' | 'md' | 'lg';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  styleUrl: '../../../styles/src/scroll-wheel/scroll-wheel.css',
   template: `
     <div aria-hidden="true" data-part="indicator" data-part-indicator=""></div>
     <ng-content />

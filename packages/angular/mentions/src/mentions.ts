@@ -72,6 +72,7 @@ const PLACEHOLDERS = [
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   encapsulation: ViewEncapsulation.None,
+  styleUrl: '../../../styles/src/mentions/mentions.css',
   imports: [NgTemplateOutlet, SlAvatar, SlButton, SlHighlight, SlSkeleton],
   providers: [
     { provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => SlMentions), multi: true },
