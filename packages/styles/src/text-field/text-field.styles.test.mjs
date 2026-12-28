@@ -80,10 +80,12 @@ test('insets a button at either end concentrically with the frame', () => {
     /--_action-radius:max\(var\(--slotted-radius-xs,2px\),calc\(var\(--slotted-text-field-radius,var\(--slotted-control-radius,4px\)\) - var\(--_inset\)\)\)/,
   );
   assert.match(
-    rule(
-      `${root}:has(>:is([data-part-clear],[data-part-copy],[data-part-reveal]):not([hidden]):last-child,>[data-part-end]:last-child>[data-part-action]:last-child)`,
-    ),
+    rule(`${root}:has(>[data-part-end]:last-child>[data-part-action]:last-child)`),
     /padding-inline-end:var\(--_inset\)/,
+  );
+  assert.match(
+    rule(`${ui}>:is([data-part-clear],[data-part-copy],[data-part-reveal]):last-child`),
+    /margin-inline-end:calc\(var\(--_inset\) - var\(--_padding-inline\)\)/,
   );
   assert.match(
     rule(`${root}:has(>[data-part-start]:first-child>[data-part-action]:first-child)`),

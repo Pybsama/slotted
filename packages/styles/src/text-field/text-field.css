@@ -133,10 +133,16 @@
    * the border than the text begins from it.
    */
   [data-ui-text-field][data-part-root]:has(
-      > :is([data-part-clear], [data-part-copy], [data-part-reveal]):not([hidden]):last-child,
       > [data-part-end]:last-child > [data-part-action]:last-child
     ) {
     padding-inline-end: var(--_inset);
+  }
+
+  /* A built-in button takes the difference as its own margin. It stays drawn
+     while it fades out, after `hidden` is written: as the frame's padding, the
+     inset ended with the attribute and the button slid toward the text. */
+  [data-ui-text-field] > :is([data-part-clear], [data-part-copy], [data-part-reveal]):last-child {
+    margin-inline-end: calc(var(--_inset) - var(--_padding-inline));
   }
 
   [data-ui-text-field][data-part-root]:has(
