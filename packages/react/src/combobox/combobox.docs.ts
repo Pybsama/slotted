@@ -125,6 +125,13 @@ const anatomy: AnatomyRow[] = [
       'The option text. It wraps to two lines and then truncates, with the whole text still in the DOM.',
   },
   {
+    part: 'text',
+    element: 'span',
+    required: true,
+    purpose:
+      'The words inside the label of an option. The clamp to two lines is on this part; the label around it puts the first line’s capitals on the middle of the icon and the check mark.',
+  },
+  {
     part: 'match',
     element: 'mark',
     required: false,
@@ -866,7 +873,9 @@ const code = defineSnippet({
   <div data-part="content" role="listbox" id="listbox-id">
     <div data-part="item" role="option" id="option-blueberry" data-value="blueberry" data-current>
       <span data-part="label">
-        Blue<mark data-part="match">berr</mark>y
+        <span data-part="text">
+          Blue<mark data-part="match">berr</mark>y
+        </span>
       </span>
       <span data-part="indicator"></span>
     </div>

@@ -51,6 +51,13 @@ const anatomy: AnatomyRow[] = [
       'On the header, the heading messages.title names the region and the feed by. On an item, the words that name it — a link when href, text otherwise — clamped at two lines with the whole text kept.',
   },
   {
+    part: 'text',
+    element: 'span',
+    required: true,
+    purpose:
+      'The words inside the title of an item. The clamp to two lines is on this part; the title around it puts the first line’s capitals on the middle of the visual and the controls.',
+  },
+  {
     part: 'count',
     element: 'span',
     required: false,
@@ -725,7 +732,7 @@ export const REACT_NOTIFICATION_CENTER_DOCS = {
         <span data-part="visual">…</span>
         <div data-part="content">
           <a data-part="title" id=":r1:-so-01842-partial-t" href="/orders/SO-2026-01842">
-            …
+            <span data-part="text">…</span>
           </a>
           <p data-part="description" id=":r1:-so-01842-partial-d">
             …

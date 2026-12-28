@@ -1008,7 +1008,9 @@ export function MultiSelectContent({
         >
           <span data-part="icon" data-part-icon="" />
           <span data-part="label" data-part-label="">
-            {multiSelect.t('create', { query: multiSelect.query })}
+            <span data-part="text" data-part-text="">
+              {multiSelect.t('create', { query: multiSelect.query })}
+            </span>
           </span>
           <span data-part="indicator" data-part-indicator="">
             <Icon>

@@ -476,6 +476,7 @@
         "indicator",
         "icon",
         "label",
+        "text",
         "match",
         "description",
         "meta",

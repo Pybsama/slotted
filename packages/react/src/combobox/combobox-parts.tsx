@@ -785,7 +785,9 @@ export function ComboboxContent({
             {...(combobox.highlighted === combobox.query ? { 'data-current': '' } : {})}
           >
             <span data-part="label" data-part-label="">
-              {combobox.t('create', { query: combobox.query })}
+              <span data-part="text" data-part-text="">
+                {combobox.t('create', { query: combobox.query })}
+              </span>
             </span>
           </div>
         ) : null}

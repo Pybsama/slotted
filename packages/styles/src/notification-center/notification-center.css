@@ -599,35 +599,70 @@
     [data-part-item]
     > [data-part-content]
     > [data-part-title] {
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: var(--slotted-notification-center-title-clamp, 2);
     color: var(--_text);
-    display: -webkit-box;
     font-size: var(--_item-title-size);
     font-weight: var(--slotted-font-weight-medium, 500);
     line-height: var(--_item-title-line-height);
     margin: 0;
+    text-decoration: none;
+  }
+
+  [data-ui-notification-center]
+    > [data-part-feed]
+    [data-part-item]
+    > [data-part-content]
+    > [data-part-title]
+    > [data-part-text] {
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--slotted-notification-center-title-clamp, 2);
+    display: -webkit-box;
     overflow: hidden;
     overflow-wrap: anywhere;
-    text-decoration: none;
   }
 
   /**
    * The title stands on its capitals. The visual and the controls are centered
    * on the title's first line box, and each face puts its capitals elsewhere
    * in it: they sat 3.75 px off the capitals in a face with a deep descent and
-   * 3.25 the other way in one with a tall ascent. Trimmed to the cap and the
-   * baseline, with the line given back as padding, the first line's capitals
-   * are its middle and every face lands within half a pixel.
+   * 3.25 the other way in one with a tall ascent. Two lines that draw nothing
+   * lie around the clamped text, because no engine trims the box a clamp makes
+   * in every case: the first, trimmed to its cap, moves the first line's
+   * capitals to its middle, and the second, trimmed to its baseline, takes the
+   * same length back. Every face lands within half a pixel.
    */
   @supports (text-box: trim-both cap alphabetic) {
     [data-ui-notification-center]
       > [data-part-feed]
       [data-part-item]
       > [data-part-content]
-      > [data-part-title]:not(:has(> *)) {
-      padding-block: calc((1lh - 1cap) / 2);
-      text-box: trim-both cap alphabetic;
+      > [data-part-title]::before,
+    [data-ui-notification-center]
+      > [data-part-feed]
+      [data-part-item]
+      > [data-part-content]
+      > [data-part-title]::after {
+      /* A counter: a tool that computes the name reads a string as words. */
+      content: counter(slotted-line);
+      display: block;
+      visibility: hidden;
+    }
+
+    [data-ui-notification-center]
+      > [data-part-feed]
+      [data-part-item]
+      > [data-part-content]
+      > [data-part-title]::before {
+      margin-block-end: calc((1lh + 1cap) / -2);
+      text-box: trim-start cap alphabetic;
+    }
+
+    [data-ui-notification-center]
+      > [data-part-feed]
+      [data-part-item]
+      > [data-part-content]
+      > [data-part-title]::after {
+      margin-block-start: calc((1lh + 1cap) / -2);
+      text-box: trim-end cap alphabetic;
     }
   }
 
@@ -649,7 +684,8 @@
     > [data-part-feed]
     [data-part-item]
     > [data-part-content]
-    > a[data-part-title]::after {
+    > a[data-part-title]
+    > [data-part-text]::after {
     content: '';
     inset: 0;
     position: absolute;

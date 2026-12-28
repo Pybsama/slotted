@@ -217,7 +217,7 @@ test('draws its two controls as Glyph elements on the inner-control scale', () =
 /** A title that is a link covers the row; the controls stand above it. */
 test('lets a linked title take the whole row and keeps the controls above it', () => {
   assert.match(
-    rule(`${item}>[data-part-content]>a[data-part-title]::after`),
+    rule(`${item}>[data-part-content]>a[data-part-title]>[data-part-text]::after`),
     /inset:0;position:absolute/,
   );
   assert.match(rule(`${item}>[data-part-controls]`), /z-index:1/);
@@ -227,7 +227,7 @@ test('lets a linked title take the whole row and keeps the controls above it', (
 
 test('clamps the title at two lines and the description at three, keeping the text', () => {
   assert.match(
-    rule(`${item}>[data-part-content]>[data-part-title]`),
+    rule(`${item}>[data-part-content]>[data-part-title]>[data-part-text]`),
     /-webkit-line-clamp:var\(--slotted-notification-center-title-clamp,2\)/,
   );
   assert.match(

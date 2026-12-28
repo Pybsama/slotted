@@ -1080,10 +1080,13 @@
 
   /* Track three, the only one that gives way: two lines, then an ellipsis. */
   [data-ui-cascader] [data-part-node] > [data-part-label] {
-    display: -webkit-box;
     grid-column: 3;
     grid-row: 1;
     min-inline-size: 0;
+  }
+
+  [data-ui-cascader] [data-part-node] > [data-part-label] > [data-part-text] {
+    display: -webkit-box;
     overflow: hidden;
     overflow-wrap: anywhere;
     -webkit-box-orient: vertical;
@@ -1093,18 +1096,27 @@
   /**
    * The node's capitals stand on the middle of its first line, where the
    * icon, the tick and the expander are centered: each is a box one line
-   * tall. A face puts its capitals at its own height in the line box, so the
-   * label is trimmed to them and the padding gives the line its height back,
-   * as `combobox` does for its options.
+   * tall. A face puts its capitals at its own height in the line box, so two
+   * lines that draw nothing, around the clamped text, move it to the middle
+   * and take the length back, as `combobox` does for its options.
    */
   @supports (text-box: trim-both cap alphabetic) {
-    [data-ui-cascader]
-      [data-part-node]
-      > [data-part-label]:not(
-        :has(> :is(div, p, ul, ol, dl, table, [data-ui-inline], [data-ui-stack], [data-ui-grid]))
-      ) {
-      padding-block: calc((1lh - 1cap) / 2);
-      text-box: trim-both cap alphabetic;
+    [data-ui-cascader] [data-part-node] > [data-part-label]::before,
+    [data-ui-cascader] [data-part-node] > [data-part-label]::after {
+      /* A counter: a tool that computes the name reads a string as words. */
+      content: counter(slotted-line);
+      display: block;
+      visibility: hidden;
+    }
+
+    [data-ui-cascader] [data-part-node] > [data-part-label]::before {
+      margin-block-end: calc((1lh + 1cap) / -2);
+      text-box: trim-start cap alphabetic;
+    }
+
+    [data-ui-cascader] [data-part-node] > [data-part-label]::after {
+      margin-block-start: calc((1lh + 1cap) / -2);
+      text-box: trim-end cap alphabetic;
     }
   }
 

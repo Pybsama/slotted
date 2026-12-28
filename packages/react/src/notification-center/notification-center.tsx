@@ -198,7 +198,9 @@ function Item({
       <>
         {item.href === undefined ? (
           <span data-part="title" data-part-title="" id={ids.title}>
-            {item.title}
+            <span data-part="text" data-part-text="">
+              {item.title}
+            </span>
           </span>
         ) : (
           <a
@@ -208,7 +210,9 @@ function Item({
             id={ids.title}
             onClick={onTitleClick}
           >
-            {item.title}
+            <span data-part="text" data-part-text="">
+              {item.title}
+            </span>
           </a>
         )}
         {described ? (

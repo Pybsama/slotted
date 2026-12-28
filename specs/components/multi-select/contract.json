@@ -756,6 +756,7 @@
         "indicator",
         "icon",
         "label",
+        "text",
         "match",
         "description",
         "separator",

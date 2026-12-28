@@ -133,7 +133,7 @@ describe('Combobox', () => {
     type('berr');
     await screen.findByRole('listbox');
     const root = optionNamed('Blueberry').querySelector(
-      "[data-part='label'] > [data-ui='highlight']",
+      "[data-part='label'] > [data-part='text'] > [data-ui='highlight']",
     );
     expect(root).toHaveAttribute('data-part', 'root');
     const mark = root?.querySelector("[data-part='match']");

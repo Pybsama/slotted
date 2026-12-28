@@ -70,13 +70,15 @@ import type { MultiSelectOptionValue } from './multi-select-defaults';
         ><span slIcon><svg slGlyph [name]="glyph"></svg></span
       ></span>
     }
-    <span data-part="label" data-part-label="">
-      @if (ranges().length > 0) {
-        <span slHighlight [text]="label()" [ranges]="ranges()"></span>
-      } @else {
-        {{ label() }}
-      }
-    </span>
+    <span data-part="label" data-part-label=""
+      ><span data-part="text" data-part-text="">
+        @if (ranges().length > 0) {
+          <span slHighlight [text]="label()" [ranges]="ranges()"></span>
+        } @else {
+          {{ label() }}
+        }
+      </span></span
+    >
     @if (description()) {
       <span data-part="description" data-part-description="">{{ description() }}</span>
     }

@@ -551,10 +551,11 @@
      * held beyond the capitals, so the bubble keeps its height and the space
      * over the first capitals is the space under the last baseline, on one
      * line or on ten. Words that hold a block (a quote, a list, markdown) keep
-     * the line box, whose first line the trim would not reach.
+     * the line box, whose first line the trim would not reach. So do words
+     * behind a line clamp: no engine trims the box a clamp makes in every case.
      */
     @supports (text-box: trim-both cap alphabetic) {
-      :scope[data-part-bubble]:not([data-variant='plain'])
+      :scope[data-part-bubble]:not([data-variant='plain']):not([data-clamped]:not([data-revealed]))
         > [data-part-content]:not(
           :has(
             > :is(div, p, ul, ol, dl, table, pre, blockquote, [data-part-quote], [data-ui-inline])
@@ -814,15 +815,6 @@
        */
       overflow: clip;
       overflow-clip-margin: content-box;
-    }
-
-    /* Trimmed, the content edge is the last kept line's baseline, and the
-       clip took its descenders. Half of what a line holds beyond its capitals
-       is past them and short of the next line's capitals. */
-    @supports (text-box: trim-both cap alphabetic) {
-      :scope[data-part-bubble][data-clamped]:not([data-revealed]) > [data-part-content] {
-        overflow-clip-margin: content-box calc((1lh - 1cap) / 2);
-      }
     }
 
     :scope[data-part-bubble] > [data-part-more] {

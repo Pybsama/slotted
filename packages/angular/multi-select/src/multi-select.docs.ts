@@ -224,6 +224,13 @@ const anatomy: AnatomyRow[] = [
       'The text the reader chooses by, clamped to two lines. Its rules apply inside the option only, so the label of a tag keeps its own.',
   },
   {
+    part: 'text',
+    element: 'span',
+    required: true,
+    purpose:
+      'The words inside the label of an option. The clamp to two lines is on this part; the label around it puts the first line’s capitals on the middle of the icon and the check mark.',
+  },
+  {
     part: 'match',
     element: 'mark, the match part of the highlight component, inside label',
     required: false,

@@ -37,17 +37,16 @@ const rules = families.flatMap((family) => {
 /**
  * The families measured in `packages/react/src/test/font-alignment.browser.test.tsx`,
  * and the segmented fields measured in `packages/react/src/test/centered-text.browser.test.tsx`.
+ * A family that trims only a clamped text is in the test after this one.
  */
 const TRIMMED = [
   'action-bar',
   'action-sheet',
   'breadcrumb',
   'calendar',
-  'cascader',
   'checkbox',
   'clock',
   'collapsible',
-  'combobox',
   'data-grid',
   'date-field',
   'datetime-field',
@@ -66,7 +65,6 @@ const TRIMMED = [
   'media-viewer',
   'menu',
   'message',
-  'multi-select',
   'navigation-menu',
   'page-header',
   'pagination',
@@ -93,6 +91,38 @@ const TRIMMED = [
 test('finds a trimmed label in every family that sets text beside a mark', () => {
   const found = new Set(rules.map(({ family }) => family));
   for (const family of TRIMMED) assert.ok(found.has(family), `${family} trims no label`);
+});
+
+/**
+ * No engine trims the box of a line clamp in every case, so a clamped text that
+ * stands beside a mark lies between two blank lines of the element around it:
+ * the first moves it to its capitals and the second takes the length back.
+ * Measured in `packages/react/src/test/clamped-text.browser.test.tsx`.
+ */
+test('puts a clamped text beside a mark between two blank lines', () => {
+  for (const [family, clamped] of [
+    ['cascader', '[data-part-node] > [data-part-label]'],
+    ['combobox', '[data-part-item] > [data-part-label]'],
+    ['multi-select', '[data-part-item] > [data-part-label]'],
+    ['notification-center', '[data-part-content] > [data-part-title]'],
+    ['select', '[data-part-item] > [data-part-label]'],
+  ]) {
+    const sheet = readFileSync(new URL(`./${family}/${family}.css`, import.meta.url), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' ');
+    const back = 'calc((1lh + 1cap) / -2)';
+
+    for (const rule of [
+      `${clamped}::before { margin-block-end: ${back}; text-box: trim-start cap alphabetic; }`,
+      `${clamped}::after { margin-block-start: ${back}; text-box: trim-end cap alphabetic; }`,
+    ])
+      assert.ok(sheet.includes(rule), `${family}: ${rule}`);
+    assert.match(
+      sheet,
+      new RegExp(`${RegExp.escape(clamped)} > \\[data-part-text\\] \\{[^}]*-webkit-line-clamp`),
+      family,
+    );
+  }
 });
 
 test('gives back the half-leading of every line it trims', () => {

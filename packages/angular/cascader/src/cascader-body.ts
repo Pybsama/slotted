@@ -208,20 +208,22 @@ export class SlCascaderNode<T = unknown> {
             ><span slIcon><svg slGlyph [name]="node.indeterminate ? 'minus' : 'check'"></svg></span
           ></span>
         }
-        <span data-part="label" data-part-label="">
-          @if (nodeTemplate(); as template) {
-            <ng-container
-              *ngTemplateOutlet="
-                template;
-                context: { $implicit: engine().itemFor(node.key), view: node }
-              "
-            />
-          } @else if (view.searching && engine().query !== '') {
-            <span slHighlight [text]="node.label" [ranges]="ranges(node.label)"></span>
-          } @else {
-            {{ node.label }}
-          }
-        </span>
+        <span data-part="label" data-part-label=""
+          ><span data-part="text" data-part-text="">
+            @if (nodeTemplate(); as template) {
+              <ng-container
+                *ngTemplateOutlet="
+                  template;
+                  context: { $implicit: engine().itemFor(node.key), view: node }
+                "
+              />
+            } @else if (view.searching && engine().query !== '') {
+              <span slHighlight [text]="node.label" [ranges]="ranges(node.label)"></span>
+            } @else {
+              {{ node.label }}
+            }
+          </span></span
+        >
         @if (descriptionOf(node, view.searching); as description) {
           <span data-part="description" data-part-description="">{{ description }}</span>
         }

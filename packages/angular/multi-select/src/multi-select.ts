@@ -409,7 +409,11 @@ const same = (a: readonly string[], b: readonly string[]) =>
           (pointerenter)="setHighlighted(query, 'pointer', $event)"
         >
           <span data-part="icon" data-part-icon=""></span>
-          <span data-part="label" data-part-label="">{{ t('create', { query: query }) }}</span>
+          <span data-part="label" data-part-label=""
+            ><span data-part="text" data-part-text="">{{
+              t('create', { query: query })
+            }}</span></span
+          >
           <span data-part="indicator" data-part-indicator=""
             ><span slIcon><svg slGlyph name="plus"></svg></span
           ></span>

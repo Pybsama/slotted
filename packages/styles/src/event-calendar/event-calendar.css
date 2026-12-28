@@ -1497,6 +1497,18 @@
     white-space: normal;
   }
 
+  /* No engine trims the box a clamp makes in every case, and nothing stands
+     beside the title of a block: it keeps its line boxes. */
+  @supports (text-box: trim-both cap alphabetic) {
+    [data-ui-event-calendar]
+      [data-part-column]
+      > [data-part-event]:not([data-short])
+      > [data-part-event-title] {
+      padding-block: 0;
+      text-box: normal;
+    }
+  }
+
   [data-ui-event-calendar] [data-part-column] > [data-part-event] > [data-part-event-location],
   [data-ui-event-calendar] [data-part-column] > [data-part-event] > [data-part-event-time] {
     max-inline-size: 100%;

@@ -175,6 +175,12 @@ const anatomy: AnatomyRow[] = [
     true,
     'The node’s name, from renderNode or the label. It clamps at two lines.',
   ),
+  row(
+    'text',
+    'span',
+    true,
+    'The words inside the label of a node. The clamp to two lines is on this part; the label around it puts the first line’s capitals on the middle of the icon, the check mark and the arrow.',
+  ),
   row('match', 'mark', false, 'The span of a label a query matched.'),
   row(
     'description',

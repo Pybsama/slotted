@@ -24,7 +24,8 @@
   "anatomy": {
     "root": "a section: the region, the container query and the element a ref returns",
     "header": "the row above the views: title, mark-all, the consumer's actions",
-    "title": "on the header, the heading at level with the unread count as a badge after the words; on an item, the words that name it — a link when href, text otherwise, clamped at two lines",
+    "title": "on the header, the heading at level with the unread count as a badge after the words; on an item, the words that name it — a link when href, text otherwise",
+    "text": "span; the words of an item's title, clamped at two lines inside the title that stands them on their capitals",
     "mark-all": "a button that asks to mark every unread item read; disabled while nothing is unread",
     "actions": "on the header, the consumer's own controls — a preferences link, a menu; on an item, the consumer's controls for that item under its body",
     "views": "the tabs family's list over views; absent when views holds one entry",
@@ -272,6 +273,7 @@
         "root",
         "header",
         "title",
+        "text",
         "count",
         "mark-all",
         "actions",

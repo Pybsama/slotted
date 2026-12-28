@@ -128,7 +128,9 @@ export function MultiSelectItem({
         </span>
       )}
       <span data-part="label" data-part-label="">
-        {marked}
+        <span data-part="text" data-part-text="">
+          {marked}
+        </span>
       </span>
       {description === undefined ? null : (
         <span data-part="description" data-part-description="">

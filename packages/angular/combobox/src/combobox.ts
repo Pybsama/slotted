@@ -258,7 +258,11 @@ const flatten = (items: ComboboxItems | undefined): readonly ComboboxOption[] =>
               (pointerdown)="onOptionPointerDown($event)"
               (pointerenter)="setHighlighted(query, 'pointer', $event)"
             >
-              <span data-part="label" data-part-label="">{{ t('create', { query: query }) }}</span>
+              <span data-part="label" data-part-label=""
+                ><span data-part="text" data-part-text="">{{
+                  t('create', { query: query })
+                }}</span></span
+              >
             </div>
           } @else if (!loading() && optionCount() === 0) {
             <div data-part="empty" data-part-empty="">{{ t('empty') }}</div>

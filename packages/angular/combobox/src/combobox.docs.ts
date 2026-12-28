@@ -129,6 +129,13 @@ const anatomy: AnatomyRow[] = [
       'The option text. It wraps to two lines and then truncates, with the whole text still in the DOM.',
   },
   {
+    part: 'text',
+    element: 'span',
+    required: true,
+    purpose:
+      'The words inside the label of an option. The clamp to two lines is on this part; the label around it puts the first line’s capitals on the middle of the icon and the check mark.',
+  },
+  {
     part: 'match',
     element: 'mark',
     required: false,

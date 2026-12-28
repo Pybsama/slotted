@@ -209,6 +209,7 @@ test('names every part, and no part it does not own', () => {
     'indicator',
     'icon',
     'label',
+    'text',
     'match',
     'description',
     'separator',

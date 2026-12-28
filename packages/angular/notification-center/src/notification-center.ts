@@ -386,9 +386,9 @@ export class SlNotificationActions {
             <ng-container [ngTemplateOutlet]="own.template" [ngTemplateOutletContext]="context" />
           } @else {
             @if (item.href === undefined) {
-              <span data-part="title" data-part-title="" [id]="context.ids.title">{{
-                item.title
-              }}</span>
+              <span data-part="title" data-part-title="" [id]="context.ids.title"
+                ><span data-part="text" data-part-text="">{{ item.title }}</span></span
+              >
             } @else {
               <a
                 data-part="title"
@@ -396,7 +396,7 @@ export class SlNotificationActions {
                 [id]="context.ids.title"
                 [attr.href]="item.href"
                 (click)="open(item.key, $event)"
-                >{{ item.title }}</a
+                ><span data-part="text" data-part-text="">{{ item.title }}</span></a
               >
             }
             @if (item.description) {

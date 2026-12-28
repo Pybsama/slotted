@@ -66,17 +66,18 @@ import type { SelectOptionValue } from './select-defaults';
         ><span slIcon><svg slGlyph [name]="glyph"></svg></span
       ></span>
     }
-    <span data-part="label" data-part-label="">
-      @if (label(); as text) {
-        @if (ranges(text).length > 0) {
-          <span slHighlight [text]="text" [ranges]="ranges(text)"></span>
+    <span data-part="label" data-part-label=""
+      ><span data-part="text" data-part-text="">
+        @if (label(); as text) {
+          @if (ranges(text).length > 0) {
+            <span slHighlight [text]="text" [ranges]="ranges(text)"></span>
+          } @else {
+            {{ text }}
+          }
         } @else {
-          {{ text }}
-        }
-      } @else {
-        <ng-content />
-      }
-    </span>
+          <ng-content />
+        }</span
+    ></span>
     @if (description()) {
       <span data-part="description" data-part-description="">{{ description() }}</span>
     }

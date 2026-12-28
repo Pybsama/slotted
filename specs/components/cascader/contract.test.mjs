@@ -80,6 +80,7 @@ test('declares every part of the anatomy', () => {
     'indicator',
     'icon',
     'label',
+    'text',
     'match',
     'description',
     'meta',

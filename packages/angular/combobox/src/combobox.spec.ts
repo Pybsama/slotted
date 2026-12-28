@@ -171,7 +171,7 @@ describe('SlCombobox', () => {
         expect(mark.tagName).toBe('MARK');
         expect(mark.hasAttribute('data-ui')).toBe(false);
         expect(mark.parentElement?.getAttribute('data-ui')).toBe('highlight');
-        expect(mark.parentElement?.parentElement?.getAttribute('data-part')).toBe('label');
+        expect(mark.closest('[data-part="label"] > [data-part="text"]')).not.toBeNull();
       }
     });
   });

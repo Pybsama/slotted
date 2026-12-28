@@ -175,7 +175,9 @@ export function CascaderSurfaceBody<T>({
           </span>
         )}
         <span data-part="label" data-part-label="">
-          {renderLabel(node)}
+          <span data-part="text" data-part-text="">
+            {renderLabel(node)}
+          </span>
         </span>
         {description === undefined || description === '' ? null : (
           <span data-part="description" data-part-description="">

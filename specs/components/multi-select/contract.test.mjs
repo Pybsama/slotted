@@ -213,6 +213,7 @@ test('declares the anatomy the harness and both bindings answer', () => {
     'indicator',
     'icon',
     'label',
+    'text',
     'match',
     'description',
     'separator',
