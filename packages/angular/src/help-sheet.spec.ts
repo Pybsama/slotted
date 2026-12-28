@@ -55,7 +55,7 @@ describe('the help note of a widget, a column and a chart', () => {
     const heading = document.getElementById(dialog.getAttribute('aria-labelledby')!);
 
     expect(layer()!.dataset['presentation']).toBe('sheet');
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
     expect(heading?.textContent).toBe('Savings rate');
     expect(dialog.textContent).toContain('A note.');
   });
@@ -65,7 +65,7 @@ describe('the help note of a widget, a column and a chart', () => {
     const dialog = layer()!.querySelector('[role="dialog"]')!;
 
     expect(layer()!.dataset['presentation']).toBe('popover');
-    expect(dialog.hasAttribute('aria-modal')).toBe(false);
+    expect(document.querySelector('[inert]')).toBeNull();
     expect(dialog.getAttribute('aria-label')).toBe(label);
   });
 });

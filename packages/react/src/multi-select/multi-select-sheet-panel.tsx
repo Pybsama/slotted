@@ -75,7 +75,6 @@ export function MultiSelectSheetPanel({
       {...attributes}
       {...withSelectorKey({}, 'part', 'content')}
       aria-labelledby={`${multiSelect.contentId}-heading`}
-      aria-modal="true"
       data-loading={multiSelect.loading ? '' : undefined}
       data-search=""
       data-sheet-panel=""

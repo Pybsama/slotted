@@ -91,9 +91,8 @@ test('hides the layer only while it is inert, never in the entering frame', () =
  * A non-modal layer leaves the page reachable (contract › `back.modalOnly`,
  * `focus.contain`), and that includes the pointer and the wheel. The layer is
  * fixed over the whole viewport, so a layer that takes the pointer and paints
- * the scrim over a non-modal panel puts the page out of reach while
- * `aria-modal` says it is not: every press lands on the scrim, and a wheel
- * over it scrolls nothing.
+ * the scrim over a non-modal panel puts the page out of reach: every press
+ * lands on the scrim, and a wheel over it scrolls nothing.
  */
 test('leaves the page under a non-modal layer reachable by the pointer', () => {
   const modeless = `${ui}:not([data-modal])`;

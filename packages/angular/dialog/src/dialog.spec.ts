@@ -341,7 +341,6 @@ describe('SlDialog', () => {
 
     const content = panel() as HTMLElement;
     expect(content.getAttribute('role')).toBe('dialog');
-    expect(content.getAttribute('aria-modal')).toBe('true');
     expect(
       document.getElementById(content.getAttribute('aria-labelledby') ?? '')?.textContent,
     ).toContain('Edit project');
@@ -359,16 +358,12 @@ describe('SlDialog', () => {
     expect(panel()?.hasAttribute('aria-describedby')).toBe(false);
   });
 
-  /**
-   * The APG warns that marking a dialog modal without making the background
-   * inert has severe consequences for the readers who rely on the mark.
-   */
-  it('writes no aria-modal on a layer that leaves the background reachable', () => {
+  it('leaves the background reachable when it is not modal', () => {
     fixture.componentInstance.modal.set(false);
     fixture.componentInstance.open.set(true);
     fixture.detectChanges();
 
-    expect(panel()?.hasAttribute('aria-modal')).toBe(false);
+    expect(document.querySelector('[inert]')).toBeNull();
     expect(layer()?.hasAttribute('data-modal')).toBe(false);
   });
 
@@ -616,7 +611,7 @@ describe('SlDialog', () => {
 
     expect(layer()?.getAttribute('data-surface')).toBe('plain');
     expect(document.querySelector('[data-part="backdrop"]')).not.toBeNull();
-    expect(panel()?.getAttribute('aria-modal')).toBe('true');
+    expect(layer()?.hasAttribute('data-modal')).toBe(true);
     expect(panel()?.contains(document.activeElement)).toBe(true);
   });
 
@@ -706,7 +701,7 @@ describe('SlAlertDialog', () => {
   });
 
   it('is modal whatever the consumer asks for', () => {
-    expect(panel()?.getAttribute('aria-modal')).toBe('true');
+    expect(layer()?.hasAttribute('data-modal')).toBe(true);
   });
 
   /** The APG's own advice for a step that is not easily reversible. */

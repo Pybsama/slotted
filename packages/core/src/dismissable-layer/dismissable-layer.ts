@@ -549,6 +549,9 @@ function reindex(state: DocumentStack) {
  * everything under it, so an element that holds such a node is not made inert:
  * what is beside the node in it is, and so is what arrives there later. What
  * arrives in the portal root is a layer or a part of one, and is left alone.
+ *
+ * No family writes `aria-modal` beside it: WebKit takes everything outside such
+ * a node out of the accessibility tree, a node that stands over the layers too.
  */
 function applyInert(state: DocumentStack, node: HTMLElement): Cover {
   const root = node.ownerDocument.documentElement;

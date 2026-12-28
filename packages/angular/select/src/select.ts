@@ -461,7 +461,6 @@ const flatten = (items: SelectItems | undefined): readonly SelectOption[] =>
             data-part="content"
             data-part-content=""
             role="dialog"
-            aria-modal="true"
             data-sheet-panel=""
             [id]="contentId"
             [attr.aria-labelledby]="contentId + '-heading'"

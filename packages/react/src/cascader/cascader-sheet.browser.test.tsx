@@ -30,7 +30,7 @@ describe('the tree of a cascader on a phone', () => {
     expect(layer()!.dataset['presentation']).toBe('sheet');
     expect(layer()!.dataset['layout']).toBe('drill');
     expect(panel.getAttribute('role')).toBe('dialog');
-    expect(panel.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
     expect(heading.textContent).toBe('Region');
     expect(document.activeElement).toBe(panel.querySelector('[role="tree"]'));
     expect(panel.querySelectorAll('[data-part="column"]')).toHaveLength(1);

@@ -31,7 +31,6 @@ describe('the list of an entity picker on a phone', () => {
 
     expect(layer()!.dataset['presentation']).toBe('sheet');
     expect(panel.getAttribute('role')).toBe('dialog');
-    expect(panel.getAttribute('aria-modal')).toBe('true');
     expect(heading.textContent).toBe('Owner');
     expect(field.closest('[data-part="header"]')).not.toBeNull();
     expect(document.activeElement).toBe(panel.querySelector('[role="listbox"]'));

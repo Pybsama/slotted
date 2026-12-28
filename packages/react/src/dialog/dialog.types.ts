@@ -263,8 +263,7 @@ interface DialogOwnProps {
 export interface DialogProps extends DialogOwnProps {
   /**
    * Whether the background is inert, the scroll is locked and focus is
-   * contained. A non-modal layer writes no `aria-modal`, which the APG requires
-   * of anything that does not actually make the background unreachable.
+   * contained.
    */
   modal?: boolean | undefined;
   outsidePress?: DialogDismissPolicy | undefined;

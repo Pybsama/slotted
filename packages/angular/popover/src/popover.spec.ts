@@ -227,7 +227,7 @@ describe('SlPopover', () => {
     expect(panel()?.getAttribute('aria-describedby')).toBe(
       document.querySelector('[data-part="description"]')?.id,
     );
-    expect(panel()?.getAttribute('aria-modal')).toBeNull();
+    expect(document.querySelector('[inert]')).toBeNull();
   });
 
   it('takes the focus on open and gives it back on close', async () => {
@@ -632,7 +632,7 @@ describe('slPopover presented as a sheet', () => {
     const dialog = panel() as HTMLElement;
 
     expect(layer()?.getAttribute('data-presentation')).toBe('sheet');
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
     expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(
       'Savings rate',
     );
@@ -672,7 +672,7 @@ describe('slPopover presented as a sheet', () => {
     await opened(phone, presentation);
 
     expect(layer()?.getAttribute('data-presentation')).toBe('popover');
-    expect(panel()?.hasAttribute('aria-modal')).toBe(false);
+    expect(document.querySelector('[inert]')).toBeNull();
     expect(panel()?.getAttribute('aria-label')).toBe('Savings rate');
     expect(guards()).toHaveLength(2);
   });

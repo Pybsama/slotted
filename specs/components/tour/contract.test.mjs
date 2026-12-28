@@ -26,7 +26,7 @@ test('cites the pattern it answers, and says there is none of its own', () => {
   assert.equal(contract.pattern, 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/');
   assert.match(contract.patternStatus, /no tour pattern/i);
   assert.equal(contract.roles.content, 'dialog');
-  assert.match(contract.wiring['aria-modal'], /inert/);
+  assert.match(contract.wiring['aria-modal'], /^never written/);
 });
 
 test('holds two values a consumer can own, each with a request and its reasons', () => {

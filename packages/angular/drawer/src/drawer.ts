@@ -128,7 +128,6 @@ const REFUSED_CLOSE_MS = 300;
           [attr.data-sheet-panel]="sheet() ? '' : null"
           [id]="panelId"
           [attr.role]="role()"
-          [attr.aria-modal]="resolvedModal() ? 'true' : null"
           [attr.aria-label]="label()"
           [attr.aria-labelledby]="labelledBy()"
           [attr.aria-describedby]="describedBy()"
@@ -191,9 +190,7 @@ export class SlDrawer implements OnInit {
   readonly back = input<DrawerDismissPolicy | undefined>(undefined);
   /**
    * Whether the background is inert, the scroll is locked and focus is
-   * contained. Fixed at `false` under `mode="inline"`: a panel in the flow that
-   * claimed `aria-modal` while the page around it stayed reachable is the
-   * failure the APG calls severe.
+   * contained. Fixed at `false` under `mode="inline"`, a panel in the flow.
    */
   readonly modal = input(true, { transform: booleanAttribute });
   /**

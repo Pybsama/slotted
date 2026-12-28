@@ -679,7 +679,6 @@ const OVERSCAN = 6;
             data-part="content"
             data-part-content=""
             role="dialog"
-            aria-modal="true"
             data-sheet-panel=""
             [attr.aria-labelledby]="contentId + '-heading'"
           >

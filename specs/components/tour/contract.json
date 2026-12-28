@@ -30,7 +30,7 @@
     "reason": "One layer in the single stack, above the page and below a toast. A popover the reader opens from an interactive target opens above the tour, because it joins the stack after it."
   },
   "wiring": {
-    "aria-modal": "true on the content only while the page is inert, which is a modal step; never on an interactive step, where the page stays reachable",
+    "aria-modal": "never written: a modal layer makes the page inert, and WebKit takes everything outside an aria-modal node out of the accessibility tree, the toast region and the live regions with it",
     "aria-labelledby": "the content names the title part; a step with no title gets no aria-labelledby, and the reference page says to write aria-label on the content instead",
     "aria-describedby": "the content names the description part when one is present",
     "aria-hidden": "the backdrop, the spotlight, the arrow and both focus guards",

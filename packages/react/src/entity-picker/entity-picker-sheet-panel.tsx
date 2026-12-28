@@ -28,7 +28,6 @@ export function EntityPickerSheetPanel({ heading, list, panelRef }: EntityPicker
   return (
     <div
       aria-labelledby={headingId}
-      aria-modal="true"
       data-part="content"
       data-part-content=""
       data-sheet-panel=""

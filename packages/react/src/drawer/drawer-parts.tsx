@@ -655,7 +655,6 @@ export function DrawerPanel({
     ...nativeProps,
     ...(drawer.descriptionId === '' ? {} : { 'aria-describedby': drawer.descriptionId }),
     ...(labelled ? { 'aria-labelledby': drawer.titleId } : {}),
-    ...(drawer.modal ? { 'aria-modal': true } : {}),
     children: (
       <PartRegistry.Provider value={register}>
         {sheet && written.resizer === 0 ? <Resizer /> : null}

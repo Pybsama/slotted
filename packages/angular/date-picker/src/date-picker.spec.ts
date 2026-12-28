@@ -760,7 +760,6 @@ describe('as a sheet', () => {
 
     expect(layer.dataset['presentation']).toBe('sheet');
     expect(scrim?.getAttribute('aria-hidden')).toBe('true');
-    expect(panel.getAttribute('aria-modal')).toBe('true');
     expect(page.closest('[inert]')).not.toBeNull();
 
     click(fixture, scrim!);
@@ -783,7 +782,6 @@ describe('as a sheet', () => {
 
     expect(panel.parentElement!.dataset['presentation']).toBe('popover');
     expect(panel.parentElement!.querySelector('[data-part="backdrop"]')).toBeNull();
-    expect(panel.hasAttribute('aria-modal')).toBe(false);
     expect(document.querySelector('[inert]')).toBeNull();
   });
 });

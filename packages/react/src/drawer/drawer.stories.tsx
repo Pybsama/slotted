@@ -667,8 +667,8 @@ export const Modal: Story = {
         </Layer>
       </Scene>
       <Scene
-        label="modal={false} — and no aria-modal"
-        note="Nothing is inert, nothing is locked and focus is not contained, so the panel writes no aria-modal. The scrim stays: it belongs to the layer rather than to the dismissal policy, and it is why every still demonstration on this page can be this one."
+        label="modal={false}"
+        note="Nothing is inert, nothing is locked and focus is not contained. The scrim stays: it belongs to the layer rather than to the dismissal policy, and it is why every still demonstration on this page can be this one."
       >
         <Layer>
           {(container) => <Panel container={container} modal={false} size="sm" title="Detalhes" />}

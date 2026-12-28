@@ -42,8 +42,7 @@ function attach<T>(node: T, ...refs: (Ref<T> | undefined)[]) {
 
 /**
  * The card. `role="dialog"`, named by the title part and described by the
- * description part when each is present. `aria-modal` is written only on a
- * modal step, the only state in which the page behind is actually inert.
+ * description part when each is present.
  *
  * The arrow keys are read here: with focus in the card and outside a text
  * field, `ArrowRight` goes on and `ArrowLeft` goes back, mirrored right to
@@ -65,7 +64,6 @@ export function TourContent({ children, ref, render, ...nativeProps }: TourConte
     children,
     ...(tour.hasTitle ? { 'aria-labelledby': tour.titleId } : {}),
     ...(tour.hasDescription ? { 'aria-describedby': tour.descriptionId } : {}),
-    ...(tour.modal ? { 'aria-modal': true as const } : {}),
     'data-part': 'content',
     onKeyDown: compose(nativeProps.onKeyDown, (event: KeyboardEvent<HTMLElement>) =>
       tour.onKeyDown(event.nativeEvent),

@@ -82,7 +82,7 @@ describe('ActionSheet', () => {
   it('is a modal dialog, named and described, holding a named menu', () => {
     render(<Share defaultOpen />);
     const dialog = screen.getByRole('dialog', { name: 'Share report' });
-    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(document.querySelector('[data-modal]')).not.toBeNull();
     expect(dialog).toHaveAccessibleDescription("Recipients see today's version.");
     const menu = screen.getByRole('menu', { name: 'Share report' });
     expect(screen.getByRole('group', { name: 'Export' })).toBeInTheDocument();
@@ -274,9 +274,7 @@ describe('ActionSheet', () => {
         <Share defaultOpen modal={false} />
       </>,
     );
-    const root = document.querySelector("[data-ui='action-sheet']");
-    expect(root).not.toHaveAttribute('data-modal');
-    expect(screen.getByRole('dialog')).not.toHaveAttribute('aria-modal');
+    expect(document.querySelector('[data-modal]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Outside' }).closest('[inert]')).toBeNull();
   });
 
@@ -293,7 +291,7 @@ describe('ActionSheet', () => {
         </ActionSheet>
       </ActionSheetDefaultsProvider>,
     );
-    expect(screen.getByRole('dialog')).toHaveAttribute('aria-modal', 'true');
+    expect(document.querySelector('[data-modal]')).not.toBeNull();
   });
 
   it('speaks the language in force, and lays its own messages over it', () => {

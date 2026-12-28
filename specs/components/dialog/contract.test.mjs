@@ -207,13 +207,9 @@ test('requires a description of the alert dialog and not of the dialog', () => {
   assert.match(contract.wiring['aria-describedby'], /when a description part is present/);
 });
 
-/**
- * The APG warns that marking a dialog modal when the application does not make
- * the background inert has severe consequences for the readers who rely on it.
- */
-test('writes aria-modal only where the background is actually inert', () => {
-  assert.match(contract.wiring['aria-modal'], /modal/);
-  assert.match(contract.wiring['aria-modal'], /inert/);
+/** WebKit hides what is outside an aria-modal node, a message over the dialog with it (#286). */
+test('leaves the page to inert and never writes aria-modal', () => {
+  assert.match(contract.wiring['aria-modal'], /^never written/);
 });
 
 /** `aria-haspopup` has no `alertdialog` token; `dialog` is correct for both. */

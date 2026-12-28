@@ -74,7 +74,7 @@ const sharedAnatomy: AnatomyRow[] = [
     element: 'div',
     required: true,
     purpose:
-      'The panel. It carries role="dialog" and, while modal, aria-modal="true". It is a grid of three rows, header, body and footer, and only the body row shrinks, so the actions stay on screen when the body is long. It draws no padding: DialogHeader, DialogBody and DialogFooter carry the panel inset. A layout that skips them reads --slotted-dialog-inset-inline and --slotted-dialog-inset-block, which the panel states, and a theme sets the inset with --slotted-dialog-padding-inline and --slotted-dialog-padding-block.',
+      'The panel. It carries role="dialog". It is a grid of three rows, header, body and footer, and only the body row shrinks, so the actions stay on screen when the body is long. It draws no padding: DialogHeader, DialogBody and DialogFooter carry the panel inset. A layout that skips them reads --slotted-dialog-inset-inline and --slotted-dialog-inset-block, which the panel states, and a theme sets the inset with --slotted-dialog-padding-inline and --slotted-dialog-padding-block.',
   },
   {
     part: 'header',
@@ -286,7 +286,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'modal',
     title: 'A layer the page behind can still be used',
-    note: 'modal={false} writes no aria-modal, makes nothing inert, locks no scroll and contains no focus. The APG warns that marking a dialog modal without doing all four has severe consequences for the readers who rely on the mark.',
+    note: 'modal={false} makes nothing inert, locks no scroll and contains no focus.',
     snippet: defineSnippet({
       id: 'dialog-react-modal',
       language: 'tsx',
@@ -696,7 +696,7 @@ const composition = apiRows([
 const accessibility = [
   'Dialog follows the WAI-ARIA dialog (modal) pattern. While a modal dialog is open, Tab and Shift+Tab move through the focusable elements inside it and wrap from the last to the first and back. Escape closes the topmost dialog only; a dialog that refuses the close keeps the Escape from reaching the dialog beneath it.',
   'The panel carries role="dialog", aria-labelledby pointing at the title and aria-describedby pointing at the description, each only while that part is rendered. An aria-label of your own on DialogContent replaces aria-labelledby.',
-  'aria-modal="true" is written only while the dialog is modal. A modal dialog makes everything outside it inert, which removes the page from the accessibility tree and from the pointer, and locks the page scroll. The messages of a toast region are the exception: they stay usable and announced. modal={false} does none of this and writes no aria-modal.',
+  'A modal dialog makes everything outside it inert, which removes the page from the accessibility tree and from the pointer, and locks the page scroll. The messages of a toast region are the exception: they stay usable and announced. For them aria-modal is never written: WebKit hides from a screen reader what is outside an aria-modal panel, them included. modal={false} does none of this.',
   'When the dialog opens, focus moves to its first focusable element, to the element initialFocus names, or to the panel itself with initialFocus="container", for content that is read before it is used. When it closes, focus returns to the element that had it when the dialog opened, or to the element finalFocus names. If that element has left the document, focus goes to its nearest ancestor still in the document.',
   'Containment, inertness and Escape are implemented in JavaScript rather than with the native dialog element, so every overlay of the library shares one stacking order: a select opened inside a dialog paints above it. Without JavaScript, there is no dialog.',
   'The close button’s target is at least 24 by 24 pixels, and its mark is drawn from a glyph, not a character.',
@@ -731,13 +731,7 @@ const snippets = [
 >
   <div data-part="backdrop" />
   <div data-part="viewport">
-    <div
-      data-part="content"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="d-t"
-      aria-describedby="d-d"
-    >
+    <div data-part="content" role="dialog" aria-labelledby="d-t" aria-describedby="d-d">
       <header data-part="header">
         <h2 data-part="title" id="d-t">
           Edit project
@@ -884,7 +878,7 @@ export const REACT_DIALOG_DOCS = {
         'boolean',
         'true',
         'Dialog, DialogDefaultsProvider',
-        'Whether the page behind is inert, its scroll locked and focus kept inside the panel. false does none of this, paints no scrim, lets the pointer reach the page and writes no aria-modal.',
+        'Whether the page behind is inert, its scroll locked and focus kept inside the panel. false does none of this, paints no scrim and lets the pointer reach the page.',
       ],
       [
         'outsidePress',
@@ -1020,13 +1014,7 @@ export const REACT_DIALOG_DOCS = {
 >
   <div data-part="backdrop" />
   <div data-part="viewport">
-    <div
-      data-part="content"
-      role="alertdialog"
-      aria-modal="true"
-      aria-labelledby="a-t"
-      aria-describedby="a-d"
-    >
+    <div data-part="content" role="alertdialog" aria-labelledby="a-t" aria-describedby="a-d">
       <header data-part="header">
         <span data-part="icon" aria-hidden="true" />
         <h2 data-part="title" id="a-t">

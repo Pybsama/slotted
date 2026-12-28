@@ -399,12 +399,12 @@ describe('SlDrawer', () => {
     host.open.set(true);
     fixture.detectChanges();
     expect(panel()?.getAttribute('role')).toBe('dialog');
-    expect(panel()?.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
 
     host.mode.set('inline');
     fixture.detectChanges();
     expect(panel()?.hasAttribute('role')).toBe(false);
-    expect(panel()?.hasAttribute('aria-modal')).toBe(false);
+    expect(document.querySelector('[inert]')).toBeNull();
   });
 
   it('keeps an inline drawer in the document and makes it inert when closed', () => {

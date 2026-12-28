@@ -544,8 +544,8 @@ export const Modal: Story = {
           </sl-drawer>`),
       ) +
         scene(
-          'modal="false" — and no aria-modal',
-          'Nothing is inert, nothing is locked and focus is not contained, so the panel writes no aria-modal. The scrim stays: it belongs to the layer rather than to the dismissal policy, and it is why every still demonstration on this page can be this one.',
+          'modal="false"',
+          'Nothing is inert, nothing is locked and focus is not contained. The scrim stays: it belongs to the layer rather than to the dismissal policy, and it is why every still demonstration on this page can be this one.',
           panel('size="sm"', { title: 'Detalhes' }),
         ),
     ),

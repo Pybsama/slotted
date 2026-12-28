@@ -65,13 +65,15 @@ describe.each<[string, ToastAttach]>([
       expect(document.activeElement).toBe(inside);
     });
 
-    it('is announced: no ancestor of a live region is inert', async () => {
+    it('is announced: no ancestor of a live region is inert, and no panel hides it', async () => {
       await openWithToast({ late });
 
       const regions = [...document.querySelectorAll('[data-slotted-live-announcer] [aria-live]')];
 
       expect(regions).toHaveLength(2);
       expect(regions.map((region) => region.closest('[inert]'))).toEqual([null, null]);
+      /* WebKit takes everything outside such a node out of the accessibility tree. */
+      expect(document.querySelector('[aria-modal="true"]')).toBeNull();
       await vi.waitFor(() =>
         expect(regions.map((region) => region.textContent).join('')).toContain('Archived'),
       );

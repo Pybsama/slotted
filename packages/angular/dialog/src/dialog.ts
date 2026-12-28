@@ -598,7 +598,6 @@ const LAYER_TEMPLATE = `
           data-part="content" data-part-content=""
           [id]="contentId"
           [attr.role]="role()"
-          [attr.aria-modal]="resolvedModal() ? 'true' : null"
           [attr.aria-label]="label()"
           [attr.aria-labelledby]="labelledBy()"
           [attr.aria-describedby]="describedBy()"
@@ -644,8 +643,7 @@ export class SlDialog extends SlDialogBase {
 
   /**
    * Whether the background is inert, the scroll is locked and focus is
-   * contained. A non-modal layer writes no `aria-modal`, which the APG requires
-   * of anything that does not actually make the background unreachable.
+   * contained.
    */
   readonly modal = input(true, { transform: booleanAttribute });
   readonly outsidePress = input<DialogDismissPolicy | undefined>(undefined);

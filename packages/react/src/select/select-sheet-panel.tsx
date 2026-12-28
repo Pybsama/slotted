@@ -38,7 +38,6 @@ export function SelectSheetPanel({
       {...attributes}
       {...withSelectorKey({}, 'part', 'content')}
       aria-labelledby={`${select.contentId}-heading`}
-      aria-modal="true"
       data-loading={select.loading ? '' : undefined}
       data-sheet-panel=""
       {...(search === null ? {} : { 'data-search': '' })}

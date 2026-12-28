@@ -106,7 +106,6 @@ describe('the listbox of a select on a phone', () => {
     const box = dialog.getBoundingClientRect();
 
     expect(layer()!.dataset['presentation']).toBe('sheet');
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(heading.textContent).toBe('Group by');
     expect(choices.map((option) => option.textContent)).toEqual(['Day', 'Week', 'Month']);
     expect(dialog.querySelector('[role="listbox"]')!.contains(document.activeElement)).toBe(true);
@@ -190,7 +189,7 @@ describe('the listbox of a select on a phone', () => {
     await open();
 
     expect(layer()!.dataset['presentation']).toBe('popover');
-    expect(layer()!.querySelector('[data-part="backdrop"], [aria-modal]')).toBeNull();
+    expect(layer()!.querySelector('[data-part="backdrop"]')).toBeNull();
     expect(document.querySelector('[inert]')).toBeNull();
   });
 });

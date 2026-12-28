@@ -58,9 +58,8 @@ const optionalNumber = (value: number | string | undefined) =>
  *
  * It is the APG's non-modal dialog — the pattern the tooltip page names for a
  * surface that holds focusable elements — and it is deliberately **not** modal.
- * Nothing behind it becomes `inert`, the page keeps scrolling, `aria-modal` is
- * never written and focus is not contained. The modal surface is `slDialog`. The
- * one exception is the bottom sheet of `presentation="auto"`, which covers what
+ * Nothing behind it becomes `inert`, the page keeps scrolling and focus is not
+ * contained. The modal surface is `slDialog`. The one exception is the bottom sheet of `presentation="auto"`, which covers what
  * it was opened from on a phone and is modal there.
  *
  * Written on an `ng-container`, because it renders nothing: the trigger stays

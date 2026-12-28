@@ -67,7 +67,7 @@
     "busy": "the spinner family's ring inside trigger while a search or a resolution is travelling",
     "positioner": "the portalled layer, carrying data-ui=entity-picker so the stylesheet reaches it",
     "backdrop": "the scrim over the page while the list is a sheet (presentation=auto on a phone), aria-hidden; a press on it closes the sheet",
-    "content": "the listbox; aria-multiselectable in multiple; aria-busy while loading; the container the row reflows in. In the sheet it is a dialog, aria-modal, named by the title, that holds the grip, the header, the list and the footer",
+    "content": "the listbox; aria-multiselectable in multiple; aria-busy while loading; the container the row reflows in. In the sheet it is a dialog, named by the title, that holds the grip, the header, the list and the footer",
     "grip": "the bar at the top of the sheet, aria-hidden; a mouse pulls the sheet by it, a touch moves the sheet anywhere on it",
     "header": "the row above the list of the sheet, holding the title and the search field; it sticks to the top of the screen over the list",
     "title": "the heading of the sheet: the label of the control, as a reader hears it",

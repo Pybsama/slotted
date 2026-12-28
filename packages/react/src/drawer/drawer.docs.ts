@@ -57,7 +57,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div, or the element render returns',
     required: true,
     purpose:
-      'The surface, aligned to side. Under mode="overlay" it carries role="dialog", and aria-modal="true" while modal; under mode="inline" it has no role, so use render to make it a nav or an aside. Its rows are the header, the body and the footer, and only the body scrolls.',
+      'The surface, aligned to side. Under mode="overlay" it carries role="dialog"; under mode="inline" it has no role, so use render to make it a nav or an aside. Its rows are the header, the body and the footer, and only the body scrolls.',
   },
   {
     part: 'resizer',
@@ -333,7 +333,7 @@ const scenes: ReferenceSceneMeta[] = [
   {
     id: 'modal',
     title: 'A drawer the page behind can still be used',
-    note: 'modal={false} writes no aria-modal, makes nothing inert, locks no scroll and contains no focus. The APG warns that marking a container modal without doing all four is worse for a screen-reader reader than not marking it at all.',
+    note: 'modal={false} makes nothing inert, locks no scroll and contains no focus.',
     snippet: defineSnippet({
       id: 'drawer-react-modal',
       language: 'tsx',
@@ -586,7 +586,7 @@ const composition = apiRows([
 const accessibility = [
   'Under mode="overlay" the drawer follows the WAI-ARIA dialog (modal) pattern. While it is modal, Tab and Shift+Tab move through the panel and wrap at its ends. Escape closes it, and reaches only the topmost layer, so one press never closes two drawers.',
   'Under mode="inline" the panel has no role, because a navigation drawer is a navigation landmark and a filter panel is complementary; give it one with render. The trigger has no aria-haspopup there, because an inline drawer is a disclosure, not a popup.',
-  'aria-modal="true" is written only while the drawer is modal, which is the only state in which the page behind is inert. The messages of a toast region stay usable and announced over it. modal is always false under mode="inline".',
+  'The page behind is inert only while the drawer is modal. The messages of a toast region stay usable and announced over it, and for them aria-modal is never written: WebKit hides from a screen reader what is outside an aria-modal panel, them included. modal is always false under mode="inline".',
   'The separator follows the WAI-ARIA window splitter pattern. The arrow keys move it in the direction they point, Home and End go to the limits, and Enter collapses the panel to its minimum and then restores it. Enter never closes the drawer; Escape does. The values are percentages, and there is no aria-valuetext, so a screen reader announces 40 rather than 40 per cent.',
   'A bottom sheet moves under a touch on its body as well as on its separator, and every stop a finger reaches, the height of the content among them, is also reachable with the arrow keys on the separator. It is moved by the page’s own scroll, so a control whose touch-action takes vertical movement keeps its gesture, and a scrolling region at its edge — a message list at its top — passes the pull on to the sheet, unless it sits inside data-drawer-drag="none".',
   'A closed panel is inert in both modes, so its controls are in neither the tab order nor the accessibility tree.',
@@ -621,7 +621,7 @@ const snippets = [
   data-open
 >
   <div data-part="backdrop" />
-  <div data-part="panel" role="dialog" aria-modal="true" aria-labelledby="d-t">
+  <div data-part="panel" role="dialog" aria-labelledby="d-t">
     <div
       data-part="resizer"
       role="separator"
@@ -746,7 +746,7 @@ const api = apiRows([
     'boolean',
     'true',
     'Drawer, DrawerDefaultsProvider',
-    'Whether the page behind is inert, its scroll is locked and focus is contained in the panel, and whether the panel carries aria-modal. The scrim is painted either way. Always false under mode="inline".',
+    'Whether the page behind is inert, its scroll is locked and focus is contained in the panel. The scrim is painted either way. Always false under mode="inline".',
   ],
   [
     'dismissible',

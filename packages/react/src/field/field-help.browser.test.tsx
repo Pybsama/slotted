@@ -53,7 +53,7 @@ describe('the help of a field on a phone', () => {
     const heading = document.getElementById(dialog.getAttribute('aria-labelledby')!)!;
 
     expect(sheet()!.dataset['presentation']).toBe('sheet');
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
     expect(heading.textContent).toBe('Due day');
     expect(dialog.textContent).toContain(HINT);
     expect(dialog.querySelector('[data-part="close"]')).not.toBeNull();

@@ -54,7 +54,7 @@ describe('the panel of a picker on a phone', () => {
     await draw(`<div ${picker} defaultOpen presentation="popover"></div>`);
 
     expect(layer()?.dataset['presentation']).toBe('popover');
-    expect(document.querySelector('[data-part="content"][aria-modal]')).toBeNull();
+    expect(document.querySelector('[inert]')).toBeNull();
     expect(document.querySelector('[data-part="grip"]')).toBeNull();
   });
 

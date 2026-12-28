@@ -125,7 +125,7 @@ const anatomy: AnatomyRow[] = [
     element: 'div with role="listbox", or role="dialog" in the sheet',
     required: true,
     purpose:
-      'role="listbox"; aria-multiselectable in multiple; aria-busy while a search travels. In the sheet it is a dialog, aria-modal and named by the title, that holds the header, the list and the footer.',
+      'role="listbox"; aria-multiselectable in multiple; aria-busy while a search travels. In the sheet it is a dialog, named by the title, that holds the header, the list and the footer.',
   },
   {
     part: 'grip',

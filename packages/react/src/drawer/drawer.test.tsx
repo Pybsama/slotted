@@ -412,11 +412,11 @@ describe('Drawer', () => {
   it('is a dialog only where the background is out of reach', () => {
     const { rerender } = render(<Basic defaultOpen />);
     expect(panel()?.getAttribute('role')).toBe('dialog');
-    expect(panel()?.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
 
     rerender(<Basic defaultOpen mode="inline" />);
     expect(panel()?.hasAttribute('role')).toBe(false);
-    expect(panel()?.hasAttribute('aria-modal')).toBe(false);
+    expect(document.querySelector('[inert]')).toBeNull();
     expect(layer()?.dataset['mode']).toBe('inline');
   });
 
@@ -534,7 +534,7 @@ describe('Drawer', () => {
 
     rerender(<Basic defaultOpen modal={false} />);
     expect(document.querySelector('[data-part="backdrop"]')).not.toBeNull();
-    expect(document.querySelector('[data-part="panel"]')?.hasAttribute('aria-modal')).toBe(false);
+    expect(document.querySelector('[inert]')).toBeNull();
   });
 
   it('paints no scrim where there is no layer', () => {

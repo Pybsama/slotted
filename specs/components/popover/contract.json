@@ -39,7 +39,7 @@
     "aria-controls": "the trigger names the panel while the panel is in the document; an id the document does not hold references nothing",
     "aria-labelledby": "the panel names its title, when a title part is present",
     "aria-describedby": "the panel names its description, when a description part is present",
-    "aria-modal": "never written on the anchored panel. It is not modal, and writing it would tell a reader the rest of the page is gone while it is still there. The sheet is modal and writes true",
+    "aria-modal": "never written: a modal layer makes the page inert, and WebKit takes everything outside an aria-modal node out of the accessibility tree, the toast region and the live regions with it",
     "aria-hidden": "the arrow, and both focus guards",
     "unnamedPanel": "a popover with no title part gets no aria-labelledby. The family invents no name; the reference page says to write aria-label on the content instead."
   },

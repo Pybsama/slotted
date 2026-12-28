@@ -226,11 +226,9 @@ describe('SlTour', () => {
         { id: 'c', title: 'Exported' },
       ]),
     );
-    expect(card()?.getAttribute('aria-modal')).toBe('true');
     expect(document.getElementById('opener')?.closest('[inert]')).not.toBeNull();
     part('next')?.click();
     await settle(fixture);
-    expect(card()?.hasAttribute('aria-modal')).toBe(false);
     expect(document.getElementById('opener')?.closest('[inert]')).toBeNull();
     expect(part('next')?.hasAttribute('hidden')).toBe(true);
     document

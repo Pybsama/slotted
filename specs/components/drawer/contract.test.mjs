@@ -421,7 +421,7 @@ test('names the side logically', () => {
 test('writes the dialog role only where the drawer is a layer', () => {
   assert.match(contract.wiring.role, /dialog on the panel part under mode=overlay/);
   assert.match(contract.wiring.role, /writes no role/);
-  assert.match(contract.wiring['aria-modal'], /only while modal is true/);
+  assert.match(contract.wiring['aria-modal'], /^never written/);
   assert.equal(drawer.fixed.modalUnderInline, false);
 });
 
@@ -488,7 +488,6 @@ test('declares the states the stylesheet may paint, and no others', () => {
 test('paints the scrim wherever there is a layer, modal or not', () => {
   assert.match(contract.anatomy.backdrop, /whether the layer is modal or not/);
   assert.match(contract.anatomy.backdrop, /never what is painted/);
-  assert.match(contract.wiring['aria-modal'], /only while modal is true/);
 });
 
 test('scrolls the body and ships no axis for it', () => {

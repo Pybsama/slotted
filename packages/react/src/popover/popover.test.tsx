@@ -180,7 +180,7 @@ describe('Popover', () => {
     const description = document.querySelector('[data-part="description"]');
     expect(panel()?.getAttribute('aria-labelledby')).toBe(title?.id);
     expect(panel()?.getAttribute('aria-describedby')).toBe(description?.id);
-    expect(panel()?.getAttribute('aria-modal')).toBeNull();
+    expect(document.querySelector('[inert]')).toBeNull();
   });
 
   it('writes no aria-labelledby when there is no title', async () => {

@@ -10,7 +10,7 @@
   "alertPattern": "https://www.w3.org/WAI/ARIA/apg/patterns/alertdialog/",
   "composes": ["portal", "dismissable-layer", "presence", "focus", "extent"],
   "wiring": {
-    "aria-modal": "true on the content part only while modal is true, because that is the only state in which the family makes the background inert. The APG warns that a dialog marked modal without the background actually being inert has severe consequences for the readers who rely on the mark",
+    "aria-modal": "never written: a modal layer makes the page inert, and WebKit takes everything outside an aria-modal node out of the accessibility tree, the toast region and the live regions with it",
     "aria-labelledby": "the content names its title part; a consumer who writes their own aria-label instead keeps it, and no title part is rendered",
     "aria-describedby": "the content names its description part when a description part is present. The modal dialog pattern makes it optional and advises omitting it for structured content, which is what scroll=viewport holds",
     "alertDescription": "required",

@@ -558,8 +558,7 @@ function usePopoverSheet(layer: HTMLElement | null, presence: RefObject<Presence
 
 /**
  * The panel. `role="dialog"`, named by its title and described by its
- * description when those parts are present, and `aria-modal` is never written —
- * saying it would tell a reader the rest of the page is gone while it is not.
+ * description when those parts are present.
  *
  * A popover with no title gets no `aria-labelledby`. The family invents no
  * name; write `aria-label` here instead. The sheet shows that label as its
@@ -594,7 +593,6 @@ export function PopoverContent({ children, ref, render, ...nativeProps }: Popove
       children
     ),
     ...(popover.hasTitle || headed ? { 'aria-labelledby': popover.titleId } : {}),
-    ...(popover.sheet ? { 'aria-modal': true as const } : {}),
     ...(popover.hasDescription ? { 'aria-describedby': popover.descriptionId } : {}),
     'data-part': 'content',
     ...(popover.sheet ? { 'data-sheet-panel': '' } : {}),

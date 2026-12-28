@@ -473,7 +473,6 @@ const same = (a: readonly string[], b: readonly string[]) =>
             data-part="content"
             data-part-content=""
             role="dialog"
-            aria-modal="true"
             data-search=""
             data-sheet-panel=""
             [attr.aria-labelledby]="contentId + '-heading'"

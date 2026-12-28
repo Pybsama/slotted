@@ -120,7 +120,8 @@ describe('SlActionSheet', () => {
     await openSheet(fixture);
     const panel = q("[data-part='panel']")!;
     expect(panel.getAttribute('role')).toBe('dialog');
-    expect(panel.getAttribute('aria-modal')).toBe('true');
+    expect(q('[data-modal]')).not.toBeNull();
+    expect(trigger().closest('[inert]')).not.toBeNull();
     expect(panel.getAttribute('aria-labelledby')).toBe(q("[data-part='title']")!.id);
     expect(panel.getAttribute('aria-describedby')).toBe(q("[data-part='message']")!.id);
     const list = q("[data-part='list']")!;
@@ -267,8 +268,7 @@ describe('SlActionSheet', () => {
   it('paints no scrim and keeps the page live while not modal', async () => {
     const fixture = await mount((host) => host.modal.set(false));
     await openSheet(fixture);
-    expect(q("[data-ui='action-sheet']")!.hasAttribute('data-modal')).toBe(false);
-    expect(q("[data-part='panel']")!.hasAttribute('aria-modal')).toBe(false);
+    expect(q('[data-modal]')).toBeNull();
     expect(trigger().closest('[inert]')).toBeNull();
   });
 

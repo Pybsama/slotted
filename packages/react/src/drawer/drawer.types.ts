@@ -253,9 +253,7 @@ export interface DrawerProps {
   mount?: DrawerMount | undefined;
   /**
    * Whether the background is inert, the scroll is locked and focus is
-   * contained. Fixed at `false` under `mode="inline"`: a panel in the flow that
-   * claimed `aria-modal` while the page around it stayed reachable is the
-   * failure the APG calls severe.
+   * contained. Fixed at `false` under `mode="inline"`, a panel in the flow.
    */
   modal?: boolean | undefined;
   /**

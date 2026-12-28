@@ -354,8 +354,8 @@ export const Modal: Story = {
         </Layer>
       </Scene>
       <Scene
-        label="modal={false} — and no aria-modal"
-        note="Nothing is inert, nothing is locked and focus is not contained, so the panel writes no aria-modal. The APG warns that marking a dialog modal without all of that is worse for a screen-reader reader than not marking it at all — and it is why every still demonstration on this page is this one."
+        label="modal={false}"
+        note="Nothing is inert, nothing is locked and focus is not contained, which is why every still demonstration on this page is this one."
       >
         <Layer>
           {(container) => (

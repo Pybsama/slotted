@@ -32,7 +32,6 @@ import type { PickerKind, PickerShowing } from './picker-views';
       [attr.data-sheet-panel]="layer().sheet() ? '' : null"
       role="dialog"
       [attr.aria-label]="label()"
-      [attr.aria-modal]="layer().sheet() ? 'true' : null"
       [attr.id]="layer().contentId"
       (keydown)="onKeydown($event)"
     >

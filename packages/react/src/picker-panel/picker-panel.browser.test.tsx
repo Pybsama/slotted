@@ -79,7 +79,7 @@ describe('the panel of a picker', () => {
       );
 
       expect(layer?.dataset['presentation']).toBe('popover');
-      expect(document.querySelector('[data-part="content"][aria-modal]')).toBeNull();
+      expect(document.querySelector('[inert]')).toBeNull();
       expect(document.querySelector('[data-part="grip"]')).toBeNull();
     },
   );
@@ -177,7 +177,6 @@ describe('the sheet of a picker', () => {
     /* The sheet's scrim paints in a layer the scroll dims. */
     expect(getComputedStyle(scrim, '::before').backgroundColor).toBe('rgba(1, 2, 3, 0.5)');
     expect(getComputedStyle(scrim).backdropFilter).toBe('blur(6px)');
-    expect(panel.getAttribute('aria-modal')).toBe('true');
     expect(panel.contains(document.activeElement)).toBe(true);
     expect(document.querySelector('button:not([data-part])')!.closest('[inert]')).not.toBeNull();
 

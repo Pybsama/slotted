@@ -305,7 +305,6 @@ export function DialogContent({
     ...nativeProps,
     ...(described ? { 'aria-describedby': dialog.descriptionId } : {}),
     ...(labelled ? { 'aria-labelledby': dialog.titleId } : {}),
-    ...(dialog.modal ? { 'aria-modal': true } : {}),
     children: (
       <>
         {children}

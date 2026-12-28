@@ -232,9 +232,8 @@ describe('Tour', () => {
     expect(title()).toBe('Name it');
   });
 
-  it('makes the page inert on a modal step, and writes aria-modal only then', async () => {
+  it('makes the page inert on a modal step', async () => {
     await opened();
-    expect(card()).toHaveAttribute('aria-modal', 'true');
     expect(root()).toHaveAttribute('data-modal');
     expect(document.getElementById('share')?.closest('[inert]')).not.toBeNull();
   });
@@ -245,7 +244,6 @@ describe('Tour', () => {
       { id: 'after', title: 'Shared' },
     ];
     await opened({ steps: act1 });
-    expect(card()).not.toHaveAttribute('aria-modal');
     expect(root()).not.toHaveAttribute('data-modal');
     expect(document.getElementById('share')?.closest('[inert]')).toBeNull();
     expect(document.querySelectorAll('[data-part="focus-guard"]')).toHaveLength(2);

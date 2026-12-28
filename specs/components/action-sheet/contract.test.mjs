@@ -51,7 +51,7 @@ test('is a dialog that holds a menu', () => {
   assert.match(contract.wiring.role, /^dialog on the panel/);
   assert.match(contract.wiring.listRole, /^menu on the list/);
   assert.match(contract.wiring.itemRole, /^menuitem/);
-  assert.match(contract.wiring['aria-modal'], /only while modal/);
+  assert.match(contract.wiring['aria-modal'], /^never written/);
   assert.match(contract.wiring['aria-haspopup'], /^dialog/);
 });
 

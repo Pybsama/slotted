@@ -115,7 +115,7 @@ describe('a help note on a phone', () => {
     const box = dialog.getBoundingClientRect();
 
     expect(sheet.dataset['presentation']).toBe('sheet');
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
     expect(heading.textContent).toBe('Savings rate');
     expect(heading.getBoundingClientRect().height).toBeGreaterThan(0);
     expect(dialog.textContent).toContain(NOTE);
@@ -264,7 +264,7 @@ function expectAnchored(label: string) {
 
   expect(layer()!.dataset['presentation']).toBe('popover');
   expect(dialog.getAttribute('aria-label')).toBe(label);
-  expect(dialog.hasAttribute('aria-modal')).toBe(false);
+  expect(document.querySelector('[inert]')).toBeNull();
   expect(layer()!.querySelector('[data-part="backdrop"], [data-part="grip"]')).toBeNull();
 }
 

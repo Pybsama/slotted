@@ -16,7 +16,7 @@
   },
   "wiring": {
     "role": "dialog on the panel, which is drawer's panel rendered by the family; the family's own parts are inside it",
-    "aria-modal": "true on the panel only while modal, which is the only state in which the page is inert and the scrim is painted",
+    "aria-modal": "never written: a modal layer makes the page inert, and WebKit takes everything outside an aria-modal node out of the accessibility tree, the toast region and the live regions with it",
     "aria-labelledby": "the panel names its title part; a consumer who writes aria-label on the sheet instead keeps it",
     "aria-describedby": "the panel names its message part when one is present",
     "aria-haspopup": "dialog on the trigger",
@@ -177,7 +177,7 @@
     "reason": "drawer's mount axis, passed through"
   },
   "modal": {
-    "true": "the page is inert, the scroll is locked, focus is contained, the scrim is painted and aria-modal is written",
+    "true": "the page is inert, the scroll is locked, focus is contained and the scrim is painted",
     "false": "the page stays operable, nothing is contained or locked, and no scrim is painted: the family passes drawer a scrimFrom above every extent, so drawer's root carries data-undimmed and lets the press through. A press outside still closes the sheet under outsidePress=close"
   },
   "stateAttributes": {

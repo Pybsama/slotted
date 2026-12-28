@@ -39,7 +39,7 @@ On `top` and `bottom` the drawer is as tall as its content, up to 4rem short of 
 
 ## Non-modal
 
-`modal={false}` leaves the page behind interactive: nothing is made inert, the page scroll is not locked, focus can leave the panel, and the panel has no `aria-modal`. The scrim still covers the page and still takes a pointer press, so add `scrimFrom={1}` to remove it and `outsidePress="none"` so working on the page does not close the drawer. Here the reader types a rate from the drawer into the field behind it.
+`modal={false}` leaves the page behind interactive: nothing is made inert, the page scroll is not locked, and focus can leave the panel. The scrim still covers the page and still takes a pointer press, so add `scrimFrom={1}` to remove it and `outsidePress="none"` so working on the page does not close the drawer. Here the reader types a rate from the drawer into the field behind it.
 
 <Example name="non-modal" />
 

@@ -103,7 +103,7 @@ const anatomy: AnatomyRow[] = [
     'content',
     'div',
     true,
-    'The surface. role="dialog" with search; on its own, with data-ui, it is the panel on the page. In the sheet it is a dialog, aria-modal and named by the title, that holds the header, the breadcrumb, one level of the tree and the footer.',
+    'The surface. role="dialog" with search; on its own, with data-ui, it is the panel on the page. In the sheet it is a dialog, named by the title, that holds the header, the breadcrumb, one level of the tree and the footer.',
   ),
   row(
     'grip',

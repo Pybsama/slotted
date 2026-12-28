@@ -43,9 +43,7 @@ export class SlTourCard {
 
 /**
  * The card. `role="dialog"`, named by the title part and described by the
- * description part when the step has one; `aria-modal` only on a modal step,
- * the only state in which the page behind is actually inert. The arrow keys
- * are read here. A role or an `aria-label` the consumer wrote survives.
+ * description part when the step has one. The arrow keys are read here. A role or an `aria-label` the consumer wrote survives.
  */
 @Directive({
   selector: '[slTourContent]',
@@ -57,7 +55,6 @@ export class SlTourCard {
     '[attr.role]': 'role ?? "dialog"',
     '[attr.aria-labelledby]': 'label === null ? tour.titleId : null',
     '[attr.aria-describedby]': 'tour.hasDescription() ? tour.descriptionId : null',
-    '[attr.aria-modal]': 'tour.modal() ? "true" : null',
     '(keydown)': 'tour.onKeyDown($event)',
   },
 })

@@ -387,7 +387,7 @@ describe('SlUpload', () => {
 
     const panel = document.body.querySelector('[data-ui="dialog"] [data-part="content"]');
     expect(panel?.getAttribute('role')).toBe('dialog');
-    expect(panel?.getAttribute('aria-modal')).toBe('true');
+    expect(panel?.closest('[data-modal]')).not.toBeNull();
     expect(panel?.querySelector('[data-part="viewer"]')).not.toBeNull();
 
     const title = layerPart('viewerTitle') as HTMLElement;

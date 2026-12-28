@@ -45,7 +45,6 @@ export function PickerLayer({ children, label, layer, onApply }: PickerLayerProp
       {layer.sheet && <div aria-hidden="true" data-part="backdrop" data-part-backdrop="" />}
       <div
         aria-label={label}
-        aria-modal={layer.sheet ? true : undefined}
         data-part="content"
         data-part-content=""
         data-sheet-panel={layer.sheet ? '' : undefined}

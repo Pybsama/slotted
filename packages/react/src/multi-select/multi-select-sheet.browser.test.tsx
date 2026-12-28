@@ -37,7 +37,6 @@ describe('the listbox of a multi-select on a phone', () => {
 
     expect(layer()!.dataset['presentation']).toBe('sheet');
     expect(panel.getAttribute('role')).toBe('dialog');
-    expect(panel.getAttribute('aria-modal')).toBe('true');
     expect(heading.textContent).toBe('Accounts');
     expect(field.closest('[data-part="header"]')).not.toBeNull();
     expect(document.activeElement).toBe(panel.querySelector('[role="listbox"]'));

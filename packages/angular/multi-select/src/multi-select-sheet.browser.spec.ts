@@ -47,7 +47,7 @@ describe('the listbox of a multi-select on a phone', () => {
     const search = panel.querySelector<HTMLInputElement>('[data-part="search-input"]')!;
 
     expect(layer()!.dataset['presentation']).toBe('sheet');
-    expect(panel.getAttribute('aria-modal')).toBe('true');
+    expect(document.querySelector('[inert]')).not.toBeNull();
     expect(heading.textContent?.trim()).toBe('Accounts');
     expect(search.closest('[data-part="header"]')).not.toBeNull();
     expect(document.activeElement).toBe(panel.querySelector('[role="listbox"]'));

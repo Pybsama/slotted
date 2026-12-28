@@ -513,7 +513,6 @@ describe('Dialog', () => {
 
     const content = panel() as HTMLElement;
     expect(content).toHaveAttribute('role', 'dialog');
-    expect(content).toHaveAttribute('aria-modal', 'true');
     expect(
       document.getElementById(content.getAttribute('aria-labelledby') ?? ''),
     ).toHaveTextContent('Edit project');
@@ -536,14 +535,10 @@ describe('Dialog', () => {
     expect(panel()).toHaveAttribute('aria-label', 'Quick note');
   });
 
-  /**
-   * The APG warns that marking a dialog modal without making the background
-   * inert has severe consequences for the readers who rely on the mark.
-   */
-  it('writes no aria-modal on a layer that leaves the background reachable', () => {
+  it('leaves the background reachable when it is not modal', () => {
     render(<Basic defaultOpen modal={false} />);
 
-    expect(panel()).not.toHaveAttribute('aria-modal');
+    expect(document.querySelector('[inert]')).toBeNull();
     expect(layer()).not.toHaveAttribute('data-modal');
   });
 
@@ -625,7 +620,7 @@ describe('Dialog', () => {
 
     expect(layer()?.dataset['surface']).toBe('plain');
     expect(document.querySelector('[data-part="backdrop"]')).not.toBeNull();
-    expect(panel()).toHaveAttribute('aria-modal', 'true');
+    expect(layer()).toHaveAttribute('data-modal');
     expect(panel()?.contains(document.activeElement)).toBe(true);
   });
 
@@ -820,7 +815,7 @@ describe('AlertDialog', () => {
 
   it('is modal whatever the consumer asks for', () => {
     render(<Confirm defaultOpen />);
-    expect(panel()).toHaveAttribute('aria-modal', 'true');
+    expect(layer()).toHaveAttribute('data-modal');
   });
 
   /** The APG's own advice for a step that is not easily reversible. */

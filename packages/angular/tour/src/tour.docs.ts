@@ -78,7 +78,7 @@ const anatomy: AnatomyRow[] = [
     element: '[slTourContent]',
     required: true,
     purpose:
-      'The card: role="dialog" unless the template writes a role, named by the title unless the template writes aria-label, aria-modal on a modal step. Reads the arrow keys. It draws no padding: slTourHeader, slTourBody and slTourFooter carry the card inset, set by --slotted-tour-padding-inline and --slotted-tour-padding-block.',
+      'The card: role="dialog" unless the template writes a role, named by the title unless the template writes aria-label. Reads the arrow keys. It draws no padding: slTourHeader, slTourBody and slTourFooter carry the card inset, set by --slotted-tour-padding-inline and --slotted-tour-padding-block.',
   },
   {
     part: 'media',
@@ -624,7 +624,7 @@ export const ANGULAR_TOUR_DOCS = {
       ],
     ]),
     accessibility: [
-      'The APG has no tour pattern. A modal step answers its Dialog (Modal) pattern: the page behind becomes inert — out of reach of the pointer, Tab and a screen reader, not only dimmed — Tab and Shift+Tab stay in the card, and aria-modal is written only while that is true.',
+      'The APG has no tour pattern. A modal step answers its Dialog (Modal) pattern: the page behind becomes inert — out of reach of the pointer, Tab and a screen reader, not only dimmed — and Tab and Shift+Tab stay in the card.',
       'The card is a dialog named by the step’s title and described by its description. It takes focus itself when the tour opens, so a reader hears the step before the buttons and Skip does not arrive armed; closing gives focus back to the element that had it.',
       'Focus follows the reader rather than the tour: a step change moves focus to the new card only when it was in the old one. A reader operating an interactive target keeps their place, and the new step is read out once through the shared polite live region.',
       'ArrowRight and ArrowLeft go on and back from the card, mirrored in a right-to-left document, and are left to a text field inside it. Escape closes from the topmost layer only.',
@@ -639,13 +639,7 @@ export const ANGULAR_TOUR_DOCS = {
   <div data-part="backdrop" aria-hidden="true"><div data-part="spotlight"></div></div>
   <div data-part="surface" data-side="bottom" data-align="center">
     <div data-part="arrow"></div>
-    <div
-      data-part="content"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="slotted-tour-1-title"
-      tabindex="-1"
-    >
+    <div data-part="content" role="dialog" aria-labelledby="slotted-tour-1-title" tabindex="-1">
       <div data-part="header">
         <p data-part="progress">2 of 5</p>
         <button data-part="close" aria-label="Close tour"></button>

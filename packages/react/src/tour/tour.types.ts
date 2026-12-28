@@ -215,7 +215,6 @@ type PartRootProps = HTMLAttributes<HTMLElement> & {
 export interface TourContentRootProps extends PartRootProps {
   'aria-describedby'?: string | undefined;
   'aria-labelledby'?: string | undefined;
-  'aria-modal'?: boolean | 'true' | 'false' | undefined;
   'data-part': 'content';
   role: string;
   tabIndex: -1;

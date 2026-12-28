@@ -88,6 +88,8 @@ describe.each<[ToastAttach, 'before' | 'after']>([
 
     expect(regions.length).toBeGreaterThan(0);
     expect(regions.every((region) => region.closest('[inert]') === null)).toBe(true);
+    /* WebKit takes everything outside such a node out of the accessibility tree. */
+    expect(document.querySelector('[aria-modal="true"]')).toBeNull();
     expect(document.getElementById('page')!.closest('[inert]')).not.toBeNull();
   });
 });

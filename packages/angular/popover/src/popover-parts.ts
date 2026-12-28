@@ -641,8 +641,7 @@ export class SlPopoverClose {
 
 /**
  * The panel. `role="dialog"`, named by its title and described by its
- * description when those parts are present, and `aria-modal` is never written —
- * saying it would tell a reader the rest of the page is gone while it is not.
+ * description when those parts are present.
  *
  * A popover with no title gets no `aria-labelledby`; the family invents no
  * name, and a consumer writes `aria-label` here instead — which is why the
@@ -695,7 +694,6 @@ export class SlPopoverClose {
     '[attr.role]': 'role()',
     '[attr.id]': 'popover.contentId',
     '[attr.aria-labelledby]': 'labelledBy()',
-    '[attr.aria-modal]': "popover.sheet() ? 'true' : null",
     '[attr.data-sheet-panel]': "popover.sheet() ? '' : null",
     '[attr.aria-describedby]': 'describedBy()',
   },

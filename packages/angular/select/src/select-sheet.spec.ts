@@ -73,7 +73,6 @@ describe('the listbox of a select on a phone', () => {
     const choices = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
 
     expect(layer()!.dataset['presentation']).toBe('sheet');
-    expect(dialog.getAttribute('aria-modal')).toBe('true');
     expect(heading?.textContent?.trim()).toBe('Group by');
     expect(choices.map((option) => option.textContent?.trim())).toEqual(['Day', 'Week', 'Month']);
     expect(document.activeElement).toBe(list);
@@ -178,7 +177,7 @@ describe('the listbox of a select on a phone', () => {
     await open(attributes, phone);
 
     expect(layer()!.dataset['presentation']).toBe('popover');
-    expect(layer()!.querySelector('[data-part="backdrop"], [aria-modal]')).toBeNull();
+    expect(layer()!.querySelector('[data-part="backdrop"]')).toBeNull();
     expect(document.querySelector('[inert]')).toBeNull();
   });
 });

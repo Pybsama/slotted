@@ -31,8 +31,7 @@ test('cites the pattern it actually answers, and says what it is not', () => {
   assert.equal(contract.pattern, 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/');
   assert.equal(contract.roles.content, 'dialog');
   assert.equal(contract.modal, false);
-  assert.match(contract.wiring['aria-modal'], /never/i);
-  assert.match(contract.wiring['aria-modal'], /the sheet is modal/i);
+  assert.match(contract.wiring['aria-modal'], /^never written/);
   assert.equal(contract.declined.modal.deferTo, 'dialog');
 });
 
