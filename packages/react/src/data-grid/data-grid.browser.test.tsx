@@ -455,6 +455,63 @@ describe('DataGrid numeric column header', () => {
   );
 });
 
+/**
+ * The frame's corners are round and its cells were square, so the ring of the cell in a corner drew
+ * a square one over it.
+ */
+describe('the corners of a framed DataGrid', () => {
+  const draw = (props: Partial<DataGridProps<Entry>> = {}) =>
+    render(
+      <div style={{ '--slotted-data-grid-radius': '10px' } as CSSProperties}>
+        <DataGrid<Entry>
+          aria-label="Entries"
+          columns={COLUMNS}
+          rowKey="id"
+          rows={ROWS.slice(0, 3)}
+          selectionMode="multiple"
+          variant="framed"
+          virtualize={false}
+          {...props}
+        />
+      </div>,
+    ).container;
+  const corners = (cell: Element) => {
+    const style = getComputedStyle(cell);
+
+    return [
+      style.borderStartStartRadius,
+      style.borderStartEndRadius,
+      style.borderEndStartRadius,
+      style.borderEndEndRadius,
+    ].join(' ');
+  };
+  const cells = (container: Element) =>
+    [...container.querySelectorAll('[role="row"]')].map((row) => [...row.children].map(corners));
+  const SQUARE = '0px 0px 0px 0px';
+
+  it('are followed by the cells that stand in them, and by no other', () => {
+    const [head, ...body] = cells(draw());
+    const last = body.pop();
+
+    expect(head).toEqual(['9px 0px 0px 0px', SQUARE, '0px 9px 0px 0px']);
+    expect(last).toEqual(['0px 0px 9px 0px', SQUARE, '0px 0px 0px 9px']);
+    for (const row of body) expect(row).toEqual([SQUARE, SQUARE, SQUARE]);
+  });
+
+  it('are the footer’s where there is one', () => {
+    const rows = cells(draw({ footer: 'Three entries' }));
+
+    expect(rows[0]).toEqual(['9px 0px 0px 0px', SQUARE, '0px 9px 0px 0px']);
+    expect(rows.at(-1)).toEqual([SQUARE, SQUARE, SQUARE]);
+  });
+
+  it('are square where the grid draws no frame', () => {
+    for (const row of cells(draw({ variant: 'ruled' }))) {
+      expect(row).toEqual([SQUARE, SQUARE, SQUARE]);
+    }
+  });
+});
+
 /** The color an element shows: its own background, or the first opaque one of its ancestors. */
 function groundBehind(element: HTMLElement): string {
   for (let node: HTMLElement | null = element; node; node = node.parentElement) {

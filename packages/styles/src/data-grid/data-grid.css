@@ -1620,6 +1620,48 @@
     outline-offset: calc(var(--_ring-width) * -1);
   }
 
+  /**
+   * The ring follows the radius of its own cell, and a cell is square: in a
+   * corner of the frame it drew a square corner over the round one. The cells
+   * of the first header row take the frame's inner radius, and so do the cells
+   * of the last row where no footer stands between it and the frame.
+   */
+  [data-ui-data-grid][data-variant='framed'] {
+    --_corner: calc(var(--_radius) - var(--_rule-width));
+  }
+
+  [data-ui-data-grid][data-variant='framed']
+    > [data-part-scroll]
+    > [data-part-head]
+    > [role='row']:first-child
+    > :first-child {
+    border-start-start-radius: var(--_corner);
+  }
+
+  [data-ui-data-grid][data-variant='framed']
+    > [data-part-scroll]
+    > [data-part-head]
+    > [role='row']:first-child
+    > :last-child {
+    border-start-end-radius: var(--_corner);
+  }
+
+  [data-ui-data-grid][data-variant='framed']
+    > [data-part-scroll]:last-child
+    > :last-child
+    > [role='row']:last-child
+    > :first-child {
+    border-end-start-radius: var(--_corner);
+  }
+
+  [data-ui-data-grid][data-variant='framed']
+    > [data-part-scroll]:last-child
+    > :last-child
+    > [role='row']:last-child
+    > :last-child {
+    border-end-end-radius: var(--_corner);
+  }
+
   /* A widget the cursor landed on draws its own ring; the cell around it
      draws none, so there are not two. A cell in edit and a filter cell are
      the other way round — the control inside is silenced and the cell draws
