@@ -8,7 +8,7 @@
    * decides it hands to each row through the binding, as a `data-` attribute
    * the row's own stylesheet reads.
    *
-   * The one thing the two sheets share is a counter name. `slotted-list-item`
+   * The sheets share the frame's inner radii and a counter name. `slotted-list-item`
    * is reset here, on the root and on every nested group, and incremented by
    * the row; a counter is not a selector, so neither family's DOM becomes part
    * of the other's contract.
@@ -121,6 +121,10 @@
    * `plain` and `ruled` draw nothing on the set.
    */
   [data-ui-list][data-part-root][data-variant='framed'] {
+    /* An inset ring follows the inner edge of the border. A single row can
+       meet the frame at both ends. */
+    --_list-start-radius: max(0px, var(--_frame-radius) - var(--_frame-width));
+    --_list-end-radius: var(--_list-start-radius);
     background-color: var(--_surface);
     border: var(--_frame-width) solid var(--_frame-color);
     border-radius: var(--_frame-radius);
@@ -145,9 +149,15 @@
    * hears a heading inside a set rather than a set with a name.
    */
   [data-ui-list] [data-part-section] {
+    /* The heading sits above the first row of every section. */
+    --_list-start-radius: 0px;
     display: flex;
     flex-direction: column;
     min-inline-size: 0;
+  }
+
+  [data-ui-list] [data-part-section]:not(:last-child) {
+    --_list-end-radius: 0px;
   }
 
   /* A separated set gaps its groups too, and a group gaps its own rows. Both

@@ -163,3 +163,73 @@ describe('a list with the inset fill in a page container', () => {
     expect(box('[data-ui="list"]').left).toBeCloseTo(text.left, 1);
   });
 });
+
+describe('the corners of a framed list', () => {
+  const frame = {
+    '--slotted-list-border-width': '2px',
+    '--slotted-list-radius': '12px',
+  } as CSSProperties;
+
+  function corners(row: Element) {
+    const style = getComputedStyle(row);
+    return [
+      style.borderStartStartRadius,
+      style.borderStartEndRadius,
+      style.borderEndStartRadius,
+      style.borderEndEndRadius,
+    ];
+  }
+
+  it('fits the first and last row rings to the inside of the frame', () => {
+    const { container } = render(
+      <List style={frame} variant="framed">
+        <ListItem current selected>
+          First
+        </ListItem>
+        <ListItem>Second</ListItem>
+        <ListItem selected>Third</ListItem>
+      </List>,
+    );
+
+    const rows = container.querySelectorAll('[data-ui="list-item"]');
+    expect(Array.from(rows, corners)).toEqual([
+      ['10px', '10px', '0px', '0px'],
+      ['0px', '0px', '0px', '0px'],
+      ['0px', '0px', '10px', '10px'],
+    ]);
+  });
+
+  it('rounds all four corners when one row fills the frame', () => {
+    const { container } = render(
+      <List style={frame} variant="framed">
+        <ListItem current>Only</ListItem>
+      </List>,
+    );
+
+    expect(corners(container.querySelector('[data-ui="list-item"]')!)).toEqual([
+      '10px',
+      '10px',
+      '10px',
+      '10px',
+    ]);
+  });
+
+  it('keeps the corners next to section headings square', () => {
+    const { container } = render(
+      <List style={frame} variant="framed">
+        <ListSection label="Today">
+          <ListItem selected>First</ListItem>
+        </ListSection>
+        <ListSection label="Yesterday">
+          <ListItem selected>Last</ListItem>
+        </ListSection>
+      </List>,
+    );
+
+    const rows = container.querySelectorAll('[data-ui="list-item"]');
+    expect(Array.from(rows, corners)).toEqual([
+      ['0px', '0px', '0px', '0px'],
+      ['0px', '0px', '10px', '10px'],
+    ]);
+  });
+});

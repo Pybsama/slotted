@@ -479,11 +479,21 @@
    * surface — round it, which is what a selected row in a sidebar looks like
    * everywhere it is done well.
    *
-   * `framed` clips its own corners at the set, so the first and last rows are
-   * rounded by the box rather than by themselves.
+   * The frame clips a square fill but would cut through an inset ring. Only
+   * the corners that meet the frame follow its inner edge.
    */
   [data-ui-list-item]:is([data-variant='ruled'], [data-variant='framed']) {
     border-radius: 0;
+  }
+
+  [data-ui-list-item][data-variant='framed']:first-child {
+    border-start-start-radius: var(--_list-start-radius, 0px);
+    border-start-end-radius: var(--_list-start-radius, 0px);
+  }
+
+  [data-ui-list-item][data-variant='framed']:last-child {
+    border-end-start-radius: var(--_list-end-radius, 0px);
+    border-end-end-radius: var(--_list-end-radius, 0px);
   }
 
   /* A row whose whole box resolves somewhere, or runs a command, is a target
